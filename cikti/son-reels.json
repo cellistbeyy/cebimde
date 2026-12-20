@@ -1,51 +1,55 @@
 {
   "paylas": true,
   "tur": "reel",
-  "dosya": "cikti/reels-20261220-2200.mp4",
-  "sure": 48.2,
-  "caption": "🎬 Antalya'da bugün: günün 3 haberi (20 Aralık Pazar)\n\n1️⃣ Kepez'de Kaçak Atığa 10,8 Milyon Lira Ceza\n2️⃣ Antalya-Alanya Otoyolu İçin 2027 Hedefi\n3️⃣ Antalya-Alanya Otoyolu İçin Hedef 2027\n\nKaynaklar: Habertürk, Akdeniz Gerçek, Gazete Alanya\nTemsili görseller: RitaE / Pixabay; katetrysh / Pixabay; illusion-X / Pixabay\n\nHer akşam günün özeti burada. Takip et, Antalya'yı kaçırma 📍\n\n#antalya #antalyahaber #antalyacebimde #gününözeti #reels #kepez #alanya",
+  "gunluk": "reels",
+  "dosya": "cikti/reels-20261220-2233.mp4",
+  "sure": 52.1,
+  "caption": "🎬 Antalya'da bugün: günün 3 haberi (20 Aralık Pazar)\n\n1️⃣ Kepez'de Kaçak Atık Dökümüne 10,8 Milyon Lira Ceza\n2️⃣ Serik'te Çiftçilerin Seralarda Zorlu Soğuk Mesaisi\n3️⃣ Antalya'da Art Arda Küçük Depremler Kaydedildi\n\nKaynaklar: Habertürk, Saray Medya, Yeni Alanya\nTemsili görseller: khoinguyenfoto / Pixabay; kie-ker / Pixabay; Tumisu / Pixabay\n\nHer akşam günün özeti burada. Takip et, Antalya'yı kaçırma 📍\n\n#antalya #antalyahaber #antalyacebimde #gününözeti #reels #kepez #serik",
   "haberler": [
     {
       "uygun": true,
-      "baslik": "Kepez'de Kaçak Atığa 10,8 Milyon Lira Ceza",
-      "seslendirme": "Kepez'de kaçak atık döken iki yüz on bir araç fotokapan kameralarıyla tek tek tespit edildi. Çevreyi kirleten bu araçlara toplam on milyon sekiz yüz bin lirayı aşan ceza kesildi.",
+      "baslik": "Kepez'de Kaçak Atık Dökümüne 10,8 Milyon Lira Ceza",
+      "seslendirme": "Antalya'da kaçak atık döktüğü fotokapanla saptanan iki yüz on bir araca on milyon lirayı aşan ceza kesildi. Kepez Belediyesi, çevre kirliliğiyle mücadele amacıyla teknolojik denetim kameralarının sayısını artıracağını duyurdu.",
       "kategori": "Belediye",
       "ilce": "Kepez",
       "gorsel": [
-        "illegal waste dumping",
-        "trail camera surveillance night",
-        "construction waste pollution truck"
+        "illegal waste dumping night",
+        "surveillance camera outdoors",
+        "construction rubble environment"
       ],
       "kaynak": "Habertürk",
-      "adres": "https://www.haberturk.com/gundem/antalya-da-kacak-atik-dokumune-10-8-milyon-liralik-ceza-3936455"
+      "adres": "https://www.haberturk.com/gundem/antalya-da-kacak-atik-dokumune-10-8-milyon-liralik-ceza-3936455",
+      "orijinal": "Antalya'da kaçak atık dökümüne 10,8 milyon liralık ceza"
     },
     {
       "uygun": true,
-      "baslik": "Antalya-Alanya Otoyolu İçin 2027 Hedefi",
-      "seslendirme": "Antalya'nın ulaşım projeleri Meclis'te görüşülürken, Bakanlık Antalya-Alanya otoyolunu iki bin yirmi yedi yılında açmayı hedeflediklerini duyurdu. Ayrıca Alacabel Tüneli'nin ocak ayı başında hizmete girmesinin planlandığı belirtildi.",
-      "kategori": "Ulaşım",
-      "ilce": "",
+      "baslik": "Serik'te Çiftçilerin Seralarda Zorlu Soğuk Mesaisi",
+      "seslendirme": "Antalya Serik'te domates üreticileri, ürünlerini dondan korumak için geceleri seralarda soba yakıyor. Gündüzleri ise hasat yapan çiftçiler, harcadıkları emeğin karşılığında makul satış fiyatları talep ediyor.",
+      "kategori": "Ekonomi",
+      "ilce": "Serik",
       "gorsel": [
-        "highway construction aerial view",
-        "mountain tunnel road",
-        "parliament building session"
+        "greenhouse heater winter tomato",
+        "greenhouse tomato harvest",
+        "farmer harvesting vegetables"
       ],
-      "kaynak": "Akdeniz Gerçek",
-      "adres": "https://www.akdenizgercek.com.tr/video/antalya/1-dakikada-antalyanin-10-ulasim-sorunu-tbmmde-vekil-sordu-bakan-tarih-verdi/391832"
+      "kaynak": "Saray Medya",
+      "adres": "https://www.saraymedya.com/haber/antalya-da-ureticiler-geceleri-sobayla-gunduzleri-hasatla-mucadele-ediyor_336550/",
+      "orijinal": "Antalya'da üreticiler geceleri sobayla, gündüzleri hasatla mücadele ediyor"
     },
     {
       "uygun": true,
-      "baslik": "Antalya-Alanya Otoyolu İçin Hedef 2027",
-      "seslendirme": "Antalya Alanya otoyolunun iki bin yirmi yedi yılında etaplar halinde açılması hedefleniyor. Ayrıca bölgedeki Alacabel Tüneli'nin de yıl sonu veya ocak ayı başında hizmete gireceği duyuruldu.",
-      "kategori": "Ulaşım",
-      "ilce": "Alanya",
+      "baslik": "Antalya'da Art Arda Küçük Depremler Kaydedildi",
+      "seslendirme": "Antalya'da yirmi Aralık pazar günü büyüklükleri iki ile iki virgül iki arasında değişen üç ayrı sarsıntı kaydedildi. AFAD ve Kandilli Rasathanesi depremlerin Kepez, Döşemealtı ve Alanya merkezli gerçekleştiğini açıkladı.",
+      "kategori": "Gündem",
+      "ilce": "Kepez",
       "gorsel": [
-        "modern highway aerial view",
-        "highway road construction project",
-        "mountain tunnel road traffic"
+        "seismograph earthquake measurement device",
+        "seismic activity data screen",
+        "antalya city map aerial"
       ],
-      "kaynak": "Gazete Alanya",
-      "adres": "https://www.gazetealanya.com/antalya-alanya-otoyolu-icin-2027-hedefi"
+      "kaynak": "Yeni Alanya",
+      "adres": "https://www.yenialanya.com/antalya-kepezde-deprem-mi-oldu-afad-ve-kandilli-verileri-aciklandi",
+      "orijinal": "Antalya Kepez'de saat 17.59'da yeni deprem: Sarsıntıların tam listesi"
     }
   ]
 }
