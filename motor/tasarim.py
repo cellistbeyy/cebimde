@@ -1,6 +1,6 @@
 """Cebimde gönderi şablonları: 1080x1350 (4:5) JPEG üretir."""
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 KOK = Path(__file__).resolve().parent.parent
 FONT = KOK / "fonts"
@@ -215,7 +215,7 @@ def haber_karti_fotolu(kategori, baslik, ozet, kaynak, cikis, foto=None, temsili
     # Fotoğrafın altını koyulaştıran geçiş
     gecis = Image.new("L", (1, FY))
     for yy in range(FY):
-        t = max(0.0, (yy - FY * 0.35) / (FY * 0.65))
+        t = max(0.0, (yy - FY * 0.25) / (FY * 0.75))
         gecis.putpixel((0, yy), int(255 * min(1.0, t ** 1.4)))
     katman = Image.new("RGB", (W, FY), KOYU_KIRMIZI)
     img.paste(katman, (0, 0), gecis.resize((W, FY)))
@@ -253,6 +253,17 @@ def haber_karti_fotolu(kategori, baslik, ozet, kaynak, cikis, foto=None, temsili
     satir_y = int(boyut * 1.18)
     y = FY - 40 - len(satirlar) * satir_y
     # başlığın solunda kırmızı çizgi
+    d.rectangle((M - 24, y + 14, M - 14, y + len(satirlar) * satir_y - 10), fill=KIRMIZI)
+    # Başlığa yumuşak gölge: parlak fotoğraflarda da okunsun
+    golge = Image.new("L", (W, H), 0)
+    gd = ImageDraw.Draw(golge)
+    gy = y
+    for s in satirlar:
+        gd.text((M + 3, gy + 4), s, font=bf, fill=200)
+        gy += satir_y
+    golge = golge.filter(ImageFilter.GaussianBlur(8))
+    img.paste(Image.new("RGB", (W, H), (30, 0, 4)), (0, 0), golge)
+    d = ImageDraw.Draw(img)
     d.rectangle((M - 24, y + 14, M - 14, y + len(satirlar) * satir_y - 10), fill=KIRMIZI)
     for s in satirlar:
         d.text((M, y), s, font=bf, fill=BEYAZ)
