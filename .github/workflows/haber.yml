@@ -35,6 +35,7 @@ jobs:
         run: |
           git config user.name "cebimde-bot"
           git config user.email "cebimde-bot@users.noreply.github.com"
+          mkdir -p cikti durum && touch durum/.keep
           git add cikti durum
           git commit -m "Haber botu $(date +%F-%H%M)" || echo "degisiklik yok"
           git pull --rebase -q || true
