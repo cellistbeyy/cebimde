@@ -116,7 +116,7 @@ def metni_al(link):
         from googlenewsdecoder import gnewsdecoder
         import trafilatura
         sonuc = gnewsdecoder(link, interval=1)
-        if not sonuc.get("status"):
+        if not (sonuc.get("status") or sonuc.get("success")):
             print("  adres çözülemedi:", str(sonuc.get("message", sonuc))[:200])
             return None, None
         adres = sonuc["decoded_url"]
