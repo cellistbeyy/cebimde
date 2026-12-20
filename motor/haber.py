@@ -117,10 +117,15 @@ def metni_al(link):
         import trafilatura
         sonuc = gnewsdecoder(link, interval=1)
         if not sonuc.get("status"):
+            print("  adres çözülemedi:", str(sonuc.get("message", sonuc))[:200])
             return None, None
         adres = sonuc["decoded_url"]
         sayfa = trafilatura.fetch_url(adres)
-        metin = trafilatura.extract(sayfa, include_comments=False, include_tables=False) if sayfa else None
+        if not sayfa:
+            print("  sayfa indirilemedi:", adres)
+            return adres, None
+        metin = trafilatura.extract(sayfa, include_comments=False, include_tables=False)
+        print(f"  metin: {len(metin or '')} karakter <- {adres}")
         return adres, metin
     except Exception as e:
         print("Metin alınamadı:", e)
