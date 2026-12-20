@@ -1,0 +1,14 @@
+name: Reels webhook ornek veri (tek seferlik)
+on: workflow_dispatch
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make'e ornek veri yolla (Instagram'da paylasim olmaz)
+        env:
+          URL: ${{ secrets.MAKE_REELS_WEBHOOK_URL }}
+          KEY: ${{ secrets.MAKE_API_KEY }}
+        run: |
+          if [ -z "$URL" ]; then echo "MAKE_REELS_WEBHOOK_URL yok"; exit 1; fi
+          curl -sS -X POST "$URL" -H "Content-Type: application/json" -H "x-make-apikey: $KEY" \
+            --data '{"video_url":"https://cdn.jsdelivr.net/gh/cellistbeyy/cebimde@main/cikti/ornek.mp4","caption":"ornek aciklama"}' -w "\nHTTP %{http_code}\n"
