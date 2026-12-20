@@ -30,6 +30,7 @@ jobs:
       - name: Haberleri tara, sec, yaz, gorsel uret
         env:
           GEMINI_KEY: ${{ secrets.GEMINI_KEY || secrets.GEMINI }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY || secrets.PIXABAY }}
           PEXELS_KEY: ${{ secrets.PEXELS_KEY || secrets.PEXELS }}
           ONIZLEME: ${{ github.event_name == 'workflow_dispatch' && inputs.paylas == '0' && '1' || '0' }}
         run: python motor/haber.py

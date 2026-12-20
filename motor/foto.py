@@ -1,8 +1,9 @@
 """Habere uygun, kullanım izni olan (lisanslı) temsili fotoğraf bulur.
 
 Sıra:
-1. Pexels (PEXELS_KEY varsa) - ücretsiz, ticari kullanım serbest, kalite yüksek
-2. Openverse (anahtarsız) - Wikimedia/Flickr'daki ticari kullanıma açık CC görseller
+1. Pixabay (PIXABAY_KEY varsa) - ücretsiz, ticari kullanım serbest
+2. Pexels (PEXELS_KEY varsa) - ücretsiz, ticari kullanım serbest, kalite yüksek
+3. Openverse (anahtarsız) - Wikimedia/Flickr'daki ticari kullanıma açık CC görseller
 Haber sitelerinin kendi fotoğrafları telif nedeniyle KULLANILMAZ.
 """
 import os
@@ -40,6 +41,23 @@ def _pexels(sorgu, kullanilan):
     return None
 
 
+def _pixabay(sorgu, kullanilan):
+    anahtar = os.environ.get("PIXABAY_KEY", "").strip()
+    if not anahtar:
+        return None
+    r = requests.get("https://pixabay.com/api/", timeout=20, params={
+        "key": anahtar, "q": sorgu, "image_type": "photo", "orientation": "horizontal",
+        "safesearch": "true", "per_page": 20, "min_width": 1200, "lang": "en"})
+    r.raise_for_status()
+    for p in r.json().get("hits", []):
+        pid = f"pixabay-{p['id']}"
+        if pid in kullanilan:
+            continue
+        return {"id": pid, "yol": _indir(p["largeImageURL"]),
+                "kredi": f"Görsel: {p.get('user', 'Pixabay')} / Pixabay"}
+    return None
+
+
 def _openverse(sorgu, kullanilan):
     r = requests.get("https://api.openverse.org/v1/images/", headers=UA, timeout=20, params={
         "q": sorgu, "license_type": "commercial", "mature": "false",
@@ -71,7 +89,7 @@ def foto_bul(sorgular, kullanilan=()):
     """sorgular: en özelden genele İngilizce arama kelimeleri listesi."""
     kullanilan = set(kullanilan)
     for sorgu in sorgular:
-        for kaynak in (_pexels, _openverse):
+        for kaynak in (_pixabay, _pexels, _openverse):
             try:
                 sonuc = kaynak(sorgu, kullanilan)
             except Exception as e:  # bir kaynak çökerse diğerini dene
