@@ -27,7 +27,7 @@ def topla():
 
 def _kelimeler(t):
     import re
-    return {k for k in re.findall(r"[a-zçğıöşü0-9]+", t.lower().replace("İ", "i").replace("I", "ı")) if len(k) > 2}
+    return {k for k in re.findall(r"[a-zçğıöşü0-9]+", t.lower().replace("İ", "i").replace("I", "ı")) if len(k) > 2 and k not in ("antalya", "için", "ile", "bir")}
 
 
 def benzer(a, b):
