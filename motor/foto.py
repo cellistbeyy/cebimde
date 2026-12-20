@@ -49,6 +49,14 @@ def _openverse(sorgu, kullanilan):
         gid = f"ov-{g['id']}"
         if gid in kullanilan or (g.get("width") or 0) < 1000:
             continue
+        # İlgisiz sonuçları ele: arama kelimelerinin çoğu başlıkta/etiketlerde geçmeli
+        metin = (g.get("title") or "").lower() + " " + " ".join(
+            (t.get("name") or "").lower() for t in (g.get("tags") or []))
+        kelimeler = [k for k in sorgu.lower().split() if len(k) > 2]
+        if sum(k in metin for k in kelimeler) < max(1, len(kelimeler) - 1):
+            continue
+        if (g.get("provider") or "") in ("thegetty", "rawpixel", "smithsonian", "met", "europeana"):
+            continue  # arşiv/müze görselleri haberle uyuşmuyor
         try:
             yol = _indir(g["url"])
         except Exception:
