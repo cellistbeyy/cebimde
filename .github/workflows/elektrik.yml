@@ -8,6 +8,9 @@ on:
       paylas:
         description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
         default: "1"
+      zorla:
+        description: "Bugun zaten paylasildiysa yine de paylas (1 = evet)"
+        default: "0"
 
 permissions:
   contents: write
@@ -27,6 +30,8 @@ jobs:
           python-version: "3.12"
       - run: pip install pillow requests
       - name: Veriyi cek, gorseli ve metni uret
+        env:
+          ZORLA: ${{ inputs.zorla || '0' }}
         run: python motor/elektrik.py
       - name: Ciktiyi depoya kaydet
         run: |

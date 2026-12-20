@@ -1,0 +1,25 @@
+"""Dış zamanlayıcının (cron-job.org) 30 dakikada bir çağırdığı dağıtıcı.
+Türkiye saatine göre hangi botların çalışacağına karar verir ve onları başlatır.
+Botların kendi sınırları (günlük sayı, aralık, günde-bir-kez koruması) tekrarları engeller."""
+import subprocess
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+simdi = datetime.now(ZoneInfo("Europe/Istanbul"))
+s = simdi.hour
+calisacak = []
+if 8 <= s < 23:
+    calisacak.append("haber.yml")
+if s in (10, 13, 16, 19, 21) and simdi.minute < 30:
+    calisacak.append("magazin.yml")
+if s in (10, 11, 12):        # ~10:40 hedef; günde-bir-kez koruması tekrarları engeller
+    calisacak.append("elektrik.yml")
+if s in (17, 18):            # ~17:30 hedef
+    calisacak.append("eczane.yml")
+if s in (19, 20):            # ~19:40 hedef
+    calisacak.append("reels.yml")
+
+print(f"Saat {simdi:%H:%M} (TR) -> {calisacak or 'çalışacak bot yok'}")
+for w in calisacak:
+    r = subprocess.run(["gh", "workflow", "run", w, "-f", "paylas=1"], capture_output=True, text=True)
+    print(w, "başlatıldı" if r.returncode == 0 else f"HATA: {r.stderr.strip()}")

@@ -16,6 +16,7 @@ from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, ILCELER, KATEGORILER, TR, etiket, metni_al  # noqa: E402
 import haber  # noqa: E402
 import reels_video  # noqa: E402
+import gunluk  # noqa: E402
 from ses import seslendir  # noqa: E402
 
 
@@ -59,6 +60,9 @@ def main():
     sonuc_yolu = CIKTI / "son-reels.json"
     sonuc_yolu.write_text(json.dumps({"paylas": False}), encoding="utf-8")
     simdi = datetime.now(TR)
+    if gunluk.yapildi("reels"):
+        print("Bugün zaten paylaşıldı, atlanıyor.")
+        return
     haberler = topla()
     print(f"{len(haberler)} başlık")
     if len(haberler) < 3:
@@ -108,7 +112,7 @@ def main():
     etiketler += [etiket(s["ilce"]) for s in secilen if s.get("ilce")][:3]
     satirlar.append(" ".join(dict.fromkeys(etiketler)))
     sonuc_yolu.write_text(json.dumps({
-        "paylas": True, "tur": "reel", "dosya": f"cikti/{dosya}", "sure": round(sure, 1),
+        "paylas": True, "tur": "reel", "gunluk": "reels", "dosya": f"cikti/{dosya}", "sure": round(sure, 1),
         "caption": "\n".join(satirlar),
         "haberler": [{k: v for k, v in s.items() if k != "foto"} for s in secilen],
     }, ensure_ascii=False, indent=2), encoding="utf-8")

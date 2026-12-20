@@ -11,6 +11,7 @@ from pathlib import Path
 import requests
 
 KOK = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def main(dosya="cikti/son-elektrik.json"):
@@ -46,6 +47,9 @@ def main(dosya="cikti/son-elektrik.json"):
             {"video_url": veri["video_url"], "caption": veri["caption"]}, ensure_ascii=False).encode("utf-8"))
         print("Make yanıtı:", r.status_code, r.text[:200])
         r.raise_for_status()
+        if veri.get("gunluk"):
+            import gunluk
+            gunluk.isaretle(veri["gunluk"])
         return
     if not url:
         sys.exit("MAKE_WEBHOOK_URL tanımlı değil (GitHub Secrets).")
@@ -68,6 +72,9 @@ def main(dosya="cikti/son-elektrik.json"):
                                  "story_url": veri.get("story_url") or veri["photo_url"]}, ensure_ascii=False).encode("utf-8"))
     print("Make yanıtı:", r.status_code, r.text[:200])
     r.raise_for_status()
+    if veri.get("gunluk"):
+        import gunluk
+        gunluk.isaretle(veri["gunluk"])
 
 
 if __name__ == "__main__":

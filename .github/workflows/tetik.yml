@@ -1,0 +1,23 @@
+name: Zamanlayici (dis tetik)
+
+# cron-job.org bu is akisini 30 dakikada bir baslatir; GitHub'in kendi zamanlayicisi da yedek olarak calisir.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "5,35 * * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  tetik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Saate gore botlari baslat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 motor/tetik.py

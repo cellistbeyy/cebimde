@@ -8,6 +8,9 @@ on:
       paylas:
         description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
         default: "1"
+      zorla:
+        description: "Bugun zaten paylasildiysa yine de paylas (1 = evet)"
+        default: "0"
 
 permissions:
   contents: write
@@ -28,6 +31,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Nobetci eczaneleri cek, gorsel uret
+        env:
+          ZORLA: ${{ inputs.zorla || '0' }}
         run: python motor/eczane.py
       - name: Ciktiyi depoya kaydet
         run: |

@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aedas import tr_baslik, tr_buyuk  # noqa: E402
 from elektrik import AYLAR, GUNLER, hashtag  # noqa: E402
 import hikaye  # noqa: E402
+import gunluk  # noqa: E402
 from tasarim import eczane_gonderisi  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
@@ -106,6 +107,10 @@ def metin_olustur(aralik, kayitlar):
 
 def main():
     simdi = datetime.now(ZoneInfo("Europe/Istanbul"))
+    if gunluk.yapildi("eczane"):
+        (CIKTI / "son-eczane.json").write_text(json.dumps({"paylas": False, "neden": "bugün zaten paylaşıldı"}), encoding="utf-8")
+        print("Bugün zaten paylaşıldı, atlanıyor.")
+        return
     yarin = simdi + timedelta(days=1)
     tarih_yazi = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
     aralik = (f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]} akşamından "
@@ -124,7 +129,7 @@ def main():
     dosya = f"eczane-{simdi.strftime('%Y-%m-%d')}.jpg"
     eczane_gonderisi(f"{simdi.day} {AYLAR[simdi.month - 1]} akşamı – {yarin.day} {AYLAR[yarin.month - 1]} sabahı", sirali, CIKTI / dosya)
     sonuc.write_text(json.dumps({
-        "paylas": True, "dosya": f"cikti/{dosya}",
+        "paylas": True, "gunluk": "eczane", "dosya": f"cikti/{dosya}",
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
         "story_url": hikaye.olustur(CIKTI / dosya, "genel"),
         "caption": metin_olustur(aralik, sirali), "kayitlar": sirali,

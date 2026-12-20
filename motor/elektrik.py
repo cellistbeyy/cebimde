@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aedas import kesintileri_getir  # noqa: E402
 import hikaye  # noqa: E402
+import gunluk  # noqa: E402
 from tasarim import kesinti_gonderisi  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
@@ -53,6 +54,10 @@ def metin_olustur(tarih_yazi, kayitlar):
 
 def main():
     simdi = datetime.now(ZoneInfo("Europe/Istanbul"))
+    if gunluk.yapildi("elektrik"):
+        (CIKTI / "son-elektrik.json").write_text(json.dumps({"paylas": False, "neden": "bugün zaten paylaşıldı"}), encoding="utf-8")
+        print("Bugün zaten paylaşıldı, atlanıyor.")
+        return
     tarih_yazi = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
     kayitlar = kesintileri_getir()
     print(f"{len(kayitlar)} ilçede planlı kesinti bulundu")
@@ -68,7 +73,7 @@ def main():
         ust="BUGÜN ELEKTRİK KESİNTİSİ", kaynak="Kaynak: AEDAŞ planlı bakım verisi",
     )
     ozet.update({
-        "paylas": True,
+        "paylas": True, "gunluk": "elektrik",
         "dosya": f"cikti/{dosya}",
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
         "story_url": hikaye.olustur(CIKTI / dosya, "genel"),
