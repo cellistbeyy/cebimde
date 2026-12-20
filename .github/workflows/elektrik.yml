@@ -7,7 +7,7 @@ on:
     inputs:
       paylas:
         description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
-        default: "0"
+        default: "1"
 
 permissions:
   contents: write
@@ -40,5 +40,6 @@ jobs:
         env:
           MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
           MAKE_API_KEY: ${{ secrets.MAKE_API_KEY }}
-          PAYLAS: ${{ github.event_name == 'schedule' && vars.OTOMATIK_PAYLAS || inputs.paylas }}
+          # Zamanlanmis calismalar otomatik paylasir. Durdurmak icin: Settings > Variables > OTOMATIK_PAYLAS = 0
+          PAYLAS: ${{ github.event_name == 'schedule' && (vars.OTOMATIK_PAYLAS == '0' && '0' || '1') || inputs.paylas }}
         run: python motor/paylas.py cikti/son-elektrik.json
