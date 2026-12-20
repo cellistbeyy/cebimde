@@ -451,9 +451,9 @@ def magazin_karti(etiket, baslik, ozet, kaynak, cikis, unlu="", foto=None, plaka
     for boyut in (38, 35, 32, 29, 27):
         of = f("Inter-Regular.otf", boyut)
         osat = sar(d, ozet, of, W - 2 * M)
-        if y_alt + 30 + len(osat) * boyut * 1.45 <= alt - 16:
+        if y_alt + 44 + len(osat) * boyut * 1.45 <= alt - 16:
             break
-    oy = y_alt + 30
+    oy = y_alt + 44
     for s_ in osat:
         if oy + boyut * 1.45 > alt - 16:
             break
