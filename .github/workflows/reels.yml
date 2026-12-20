@@ -1,0 +1,52 @@
+name: Gunun 3 haberi (Reels)
+
+on:
+  schedule:
+    - cron: "40 16 * * *"   # her aksam ~19:40 (TR)
+  workflow_dispatch:
+    inputs:
+      paylas:
+        description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
+        default: "1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: depo-yazma
+  cancel-in-progress: false
+
+jobs:
+  reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Haberleri sec, seslendir, videoyu uret
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY || secrets.GEMINI }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY || secrets.PIXABAY }}
+          PEXELS_KEY: ${{ secrets.PEXELS_KEY || secrets.PEXELS }}
+          SES_MOTORU: ${{ vars.SES_MOTORU || 'gemini' }}
+        run: python motor/reels.py
+      - name: Videoyu depoya kaydet
+        run: |
+          git config user.name "cebimde-bot"
+          git config user.email "cebimde-bot@users.noreply.github.com"
+          git add cikti
+          git commit -m "Reels $(date +%F-%H%M)" || echo "degisiklik yok"
+          git pull --rebase -q || true
+          git push
+          echo "COMMIT_SHA=$(git rev-parse HEAD)" >> $GITHUB_ENV
+      - name: Make uzerinden Reels olarak gonder
+        env:
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_REELS_WEBHOOK_URL }}
+          MAKE_API_KEY: ${{ secrets.MAKE_API_KEY }}
+          PAYLAS: ${{ github.event_name == 'schedule' && (vars.REELS_PAYLAS == '0' && '0' || '1') || inputs.paylas }}
+        run: python motor/paylas.py cikti/son-reels.json

@@ -2,3 +2,4 @@ pillow
 requests
 trafilatura
 googlenewsdecoder
+edge-tts

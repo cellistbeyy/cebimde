@@ -61,7 +61,7 @@ def durum_yaz(d):
     (DURUM / "haber.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def haberleri_topla(gorulen):
+def haberleri_topla(gorulen, saat=8):
     r = requests.get(RSS, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
     r.raise_for_status()
     kok = ET.fromstring(r.content)
@@ -77,7 +77,7 @@ def haberleri_topla(gorulen):
             zaman = parsedate_to_datetime(item.findtext("pubDate"))
         except Exception:
             continue
-        if simdi - zaman > timedelta(hours=8):
+        if simdi - zaman > timedelta(hours=saat):
             continue
         k = kimlik(baslik)
         if k in gorulen:

@@ -22,6 +22,31 @@ def main(dosya="cikti/son-elektrik.json"):
         print("Deneme modu: gönderi hazır ama Instagram'a yollanmadı.")
         return
     url, anahtar = os.environ.get("MAKE_WEBHOOK_URL"), os.environ.get("MAKE_API_KEY")
+    if veri.get("tur") == "reel":
+        if not url:
+            print("Reels webhook'u (MAKE_REELS_WEBHOOK_URL) henüz eklenmemiş; video hazır ama gönderilmedi.")
+            return
+        depo = os.environ.get("GITHUB_REPOSITORY", "cellistbeyy/cebimde")
+        sha = os.environ.get("COMMIT_SHA", "main")
+        # jsDelivr videoyu doğru dosya türüyle (video/mp4) sunar; Instagram bunu ister
+        veri["video_url"] = f"https://cdn.jsdelivr.net/gh/{depo}@{sha}/{veri['dosya']}"
+        for _ in range(18):
+            try:
+                if requests.head(veri["video_url"], timeout=30).status_code == 200:
+                    break
+            except requests.RequestException:
+                pass
+            time.sleep(10)
+        else:
+            sys.exit(f"Video adresi açılmadı: {veri['video_url']}")
+        basliklar = {"Content-Type": "application/json"}
+        if anahtar:
+            basliklar["x-make-apikey"] = anahtar
+        r = requests.post(url, headers=basliklar, timeout=60, data=json.dumps(
+            {"video_url": veri["video_url"], "caption": veri["caption"]}, ensure_ascii=False).encode("utf-8"))
+        print("Make yanıtı:", r.status_code, r.text[:200])
+        r.raise_for_status()
+        return
     if not url:
         sys.exit("MAKE_WEBHOOK_URL tanımlı değil (GitHub Secrets).")
 
