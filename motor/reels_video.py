@@ -386,15 +386,10 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis):
             kare_sayisi += 1
     p.stdin.close()
     p.wait()
-    import muzik
-    muzik.uret(kare_sayisi / FPS + 1, muzik_yolu)
-    # Ses: hafif gürültü temizliği + seviye; müzik çok kısık ve konuşurken daha da kısılıyor (ducking)
+    # Fon müziği yok (istek üzerine); yalnız temizlenmiş seslendirme
     filtre = ("[1:a]aresample=48000,highpass=f=70,afftdn=nf=-28,dynaudnorm=f=150:g=9,"
-              "aformat=channel_layouts=stereo,asplit=2[ses][yan];"
-              "[2:a]volume=0.16[muz];"
-              "[muz][yan]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[muzk];"
-              "[ses][muzk]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(sessiz), "-i", str(ses), "-i", str(muzik_yolu),
+              "aformat=channel_layouts=stereo,alimiter=limit=0.95[a]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(sessiz), "-i", str(ses),
                     "-filter_complex", filtre, "-map", "0:v", "-map", "[a]",
                     "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-b:a", "128k", "-shortest",
                     "-movflags", "+faststart", str(cikis)], check=True)
