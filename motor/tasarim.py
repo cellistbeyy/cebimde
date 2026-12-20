@@ -90,7 +90,7 @@ def kesinti_gonderisi(baslik_tarih, kayitlar, cikis, plaka="07", tur="elektrik",
     ilce_f = f("Poppins-Bold.ttf", 40)
     saat_f = f("Inter-Bold.otf", 30)
     mah_f = f("Inter-Regular.otf", 29)
-    sinir = kart_alt - 110
+    sinir = kart_alt - 150
     gosterilen = 0
     for k in kayitlar:
         mah = ", ".join(k["mahalleler"])
@@ -114,9 +114,17 @@ def kesinti_gonderisi(baslik_tarih, kayitlar, cikis, plaka="07", tur="elektrik",
         y += 20
         gosterilen += 1
 
-    kalan = len(kayitlar) - gosterilen
-    alt_not = f"+{kalan} ilçe daha · tam liste açıklamada" if kalan > 0 else "Tam mahalle listesi açıklamada"
-    d.text((W / 2, kart_alt - 62), alt_not, font=f("Inter-SemiBold.otf", 28), fill=TURKUAZ, anchor="mm")
+    kalanlar = [k["ilce"] for k in kayitlar[gosterilen:]]
+    not_f = f("Inter-SemiBold.otf", 28)
+    if kalanlar:
+        satirlar = sar(d, "Ayrıca: " + ", ".join(kalanlar), not_f, x1 - x0)[:2]
+        satirlar.append("Tam mahalle listesi açıklamada")
+    else:
+        satirlar = ["Tam mahalle listesi açıklamada"]
+    ny = kart_alt - 40 - len(satirlar) * 40
+    for s in satirlar:
+        d.text((W / 2, ny), s, font=not_f, fill=TURKUAZ, anchor="mm")
+        ny += 40
 
     # Alt şerit
     imza(img, M, H - 112, plaka=plaka, yukseklik=64)

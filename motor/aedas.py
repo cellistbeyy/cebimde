@@ -27,6 +27,31 @@ def tr_baslik(s):
     return " ".join(kelimeler)
 
 
+ALFABE = "abcçdefgğhıijklmnoöprsştuüvwxyz"
+KATLA = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
+
+
+def tr_sira(s):
+    s = s.replace("İ", "i").replace("I", "ı").lower()
+    return [ALFABE.index(c) if c in ALFABE else 100 + ord(c) for c in s]
+
+
+def mahalle_temizle(adlar):
+    """Boş/çöp kayıtları atar, 'Agullu'/'Ağullu' gibi tekrarları birleştirir."""
+    secilen = {}
+    for ad in adlar:
+        ad = ad.replace("_", " ").strip(" -.,")
+        if len(ad) < 2:
+            continue
+        ad = tr_baslik(ad)
+        anahtar = ad.translate(KATLA).lower().replace(" ", "")
+        onceki = secilen.get(anahtar)
+        turkce = sum(c in "çğıöşüÇĞİÖŞÜ" for c in ad)
+        if onceki is None or turkce > sum(c in "çğıöşüÇĞİÖŞÜ" for c in onceki):
+            secilen[anahtar] = ad
+    return sorted(secilen.values(), key=tr_sira)
+
+
 def _konum(tm):
     try:
         r = OTURUM.get(f"{API}/GetLocation", params={"tmno": tm}, timeout=20)
@@ -63,17 +88,18 @@ def kesintileri_getir(sadece_bildirimli=True):
                     continue
                 i = ilceler[ilce]
                 if yer.get("mahalle"):
-                    i["mahalleler"].add(tr_baslik(yer["mahalle"]))
+                    i["mahalleler"].add(yer["mahalle"])
                 i["bas"] = k["bas"] if i["bas"] is None else min(i["bas"], k["bas"])
                 i["bit"] = k["bit"] if i["bit"] is None else max(i["bit"], k["bit"])
 
     sonuc = []
     for ilce, i in ilceler.items():
-        if not i["mahalleler"]:
+        mahalleler = mahalle_temizle(i["mahalleler"])
+        if not mahalleler:
             continue
         sonuc.append({
             "ilce": tr_baslik(ilce),
-            "mahalleler": sorted(i["mahalleler"], key=lambda m: m.replace("İ", "I").replace("Ç", "C").replace("Ş", "S").replace("Ö", "O").replace("Ü", "U").replace("Ğ", "G")),
+            "mahalleler": mahalleler,
             "bas": i["bas"].strftime("%H:%M"),
             "bit": i["bit"].strftime("%H:%M"),
             "saat": f"{i['bas'].strftime('%H:%M')} – {i['bit'].strftime('%H:%M')}",
