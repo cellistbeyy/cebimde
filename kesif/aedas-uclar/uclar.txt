@@ -1,0 +1,9 @@
+https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=${h}
+https://kesintiapi.ckenerji.com.tr/AEDAS/ILCELER?ilcode=
+https://kesintiapi.ckenerji.com.tr/AEDAS/ILLER
+https://kesintiapi.ckenerji.com.tr/AEDAS/KESINTIBILDIRIM
+https://kesintiapi.ckenerji.com.tr/AEDAS/KOYLER?ilcecode=
+https://kesintiapi.ckenerji.com.tr/AEDAS/MAHALLELER?koycode=
+https://kesintiapi.ckenerji.com.tr/AEDAS/RetrieveOutageTransformersList
+https://kesintiapi.ckenerji.com.tr/AEDAS/RetrieveOutages
+https://kesintiapi.ckenerji.com.tr/AEDAS/SOKAKLAR?mahallecode=

@@ -1,0 +1,1 @@
+{"type":"https://tools.ietf.org/html/rfc7231#section-6.5.1","title":"One or more validation errors occurred.","status":400,"traceId":"00-7d375996a733f66b83c82b1c44258c49-55b5769bbcecf086-00","errors":{"koycode":["The koycode field is required."]}}

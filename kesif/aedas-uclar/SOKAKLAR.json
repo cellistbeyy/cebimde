@@ -1,0 +1,1 @@
+{"type":"https://tools.ietf.org/html/rfc7231#section-6.5.1","title":"One or more validation errors occurred.","status":400,"traceId":"00-d5d841d3aba2cbae326d7e6d81b21e5d-42d33d26e1e29521-00","errors":{"mahallecode":["The mahallecode field is required."]}}
