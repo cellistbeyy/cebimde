@@ -69,7 +69,13 @@ def json_uret(istem, sicaklik=0.3):
                     continue
                 r.raise_for_status()
                 metin = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-                return json.loads(metin)
+                sonuc = json.loads(metin)
+                # Bazı modeller nesne yerine liste döndürüyor; çağıranlar hep sözlük bekliyor
+                if isinstance(sonuc, list):
+                    if len(sonuc) == 1 and isinstance(sonuc[0], dict):
+                        return sonuc[0]
+                    return {"secimler": sonuc, "_liste": sonuc}
+                return sonuc
             except (requests.RequestException, KeyError, IndexError, json.JSONDecodeError) as e:
                 son_hata = f"{model}: {e}"
                 time.sleep(4)
