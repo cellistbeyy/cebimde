@@ -19,6 +19,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gemini import json_uret  # noqa: E402
+import hikaye  # noqa: E402
 from tasarim import haber_karti_fotolu  # noqa: E402
 from foto import foto_bul  # noqa: E402
 
@@ -28,7 +29,7 @@ DEPO = os.environ.get("GITHUB_REPOSITORY", "cellistbeyy/cebimde")
 TR = ZoneInfo("Europe/Istanbul")
 RSS = "https://news.google.com/rss/search?q=Antalya%20when:1d&hl=tr&gl=TR&ceid=TR:tr"
 
-GUNLUK_SINIR = int(os.environ.get("HABER_GUNLUK_SINIR", "6"))
+GUNLUK_SINIR = int(os.environ.get("HABER_GUNLUK_SINIR", "5"))
 ARALIK_DK = 110          # iki haber arası en az süre
 SON_DAKIKA_ARALIK_DK = 30
 YAYIN_SAATLERI = (8, 23)  # 08:00 - 22:59 arası paylaşım
@@ -241,6 +242,7 @@ def main():
         sonuc_yolu.write_text(json.dumps({
             "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
             "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
+        "story_url": hikaye.olustur(CIKTI / dosya, "haber"),
             "kaynak_adres": adres, "orijinal_baslik": h["baslik"],
         }, ensure_ascii=False, indent=2), encoding="utf-8")
         durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": icerik["baslik"], "kaynak": h["kaynak"]})

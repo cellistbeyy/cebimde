@@ -16,6 +16,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aedas import tr_baslik, tr_buyuk  # noqa: E402
 from elektrik import AYLAR, GUNLER, hashtag  # noqa: E402
+import hikaye  # noqa: E402
 from tasarim import eczane_gonderisi  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
@@ -125,6 +126,7 @@ def main():
     sonuc.write_text(json.dumps({
         "paylas": True, "dosya": f"cikti/{dosya}",
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
+        "story_url": hikaye.olustur(CIKTI / dosya, "genel"),
         "caption": metin_olustur(aralik, sirali), "kayitlar": sirali,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Görsel ve metin hazır:", dosya)

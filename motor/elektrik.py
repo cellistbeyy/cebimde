@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aedas import kesintileri_getir  # noqa: E402
+import hikaye  # noqa: E402
 from tasarim import kesinti_gonderisi  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
@@ -70,6 +71,7 @@ def main():
         "paylas": True,
         "dosya": f"cikti/{dosya}",
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
+        "story_url": hikaye.olustur(CIKTI / dosya, "genel"),
         "caption": metin_olustur(tarih_yazi, kayitlar),
     })
     (CIKTI / "son-elektrik.json").write_text(json.dumps(ozet, ensure_ascii=False, indent=2), encoding="utf-8")

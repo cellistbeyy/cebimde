@@ -26,19 +26,21 @@ def main(dosya="cikti/son-elektrik.json"):
         sys.exit("MAKE_WEBHOOK_URL tanımlı değil (GitHub Secrets).")
 
     # Görselin GitHub'da yayına girmesini bekle
-    for _ in range(12):
-        r = requests.head(veri["photo_url"], timeout=20)
-        if r.status_code == 200:
-            break
-        time.sleep(10)
-    else:
-        sys.exit(f"Görsel adresi açılmadı: {veri['photo_url']}")
+    for adres in [veri["photo_url"]] + ([veri["story_url"]] if veri.get("story_url") else []):
+        for _ in range(12):
+            r = requests.head(adres, timeout=20)
+            if r.status_code == 200:
+                break
+            time.sleep(10)
+        else:
+            sys.exit(f"Görsel adresi açılmadı: {adres}")
 
     basliklar = {"Content-Type": "application/json"}
     if anahtar:
         basliklar["x-make-apikey"] = anahtar
     r = requests.post(url, headers=basliklar, timeout=60,
-                      data=json.dumps({"photo_url": veri["photo_url"], "caption": veri["caption"]}, ensure_ascii=False).encode("utf-8"))
+                      data=json.dumps({"photo_url": veri["photo_url"], "caption": veri["caption"],
+                                 "story_url": veri.get("story_url") or veri["photo_url"]}, ensure_ascii=False).encode("utf-8"))
     print("Make yanıtı:", r.status_code, r.text[:200])
     r.raise_for_status()
 
