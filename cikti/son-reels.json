@@ -1,0 +1,51 @@
+{
+  "paylas": true,
+  "tur": "reel",
+  "dosya": "cikti/reels-20261220-2112.mp4",
+  "sure": 84.8,
+  "caption": "🎬 Antalya'da bugün: günün 3 haberi (20 Aralık Pazar)\n\n1️⃣ Antalya-Alanya Otoyolu için 2027 Hedefi\n2️⃣ Kaleiçi Yat Limanı'nda İlaçlama Çalışması\n3️⃣ Kepez'de kaçak atık dökümüne 10,8 milyon lira ceza\n\nKaynaklar: Gazete Alanya, Son Dakika, Habertürk\nTemsili görseller: katetrysh / Pixabay; Erik_Karits / Pixabay; HarryStueber / Pixabay\n\nHer akşam günün özeti burada. Takip et, Antalya'yı kaçırma 📍\n\n#antalya #antalyahaber #antalyacebimde #gününözeti #reels #alanya #muratpasa #kepez",
+  "haberler": [
+    {
+      "uygun": true,
+      "baslik": "Antalya-Alanya Otoyolu için 2027 Hedefi",
+      "seslendirme": "Antalya-Alanya Otoyolu'nun planlanandan önce, iki bin yirmi yedi yılında etaplar halinde hizmete açılması hedefleniyor. Öte yandan Alacabel Tüneli'nin de ocak ayının ilk haftalarında tamamlanarak açılacağı bildirildi.",
+      "kategori": "Ulaşım",
+      "ilce": "Alanya",
+      "gorsel": [
+        "highway construction aerial",
+        "modern highway road",
+        "mountain road tunnel"
+      ],
+      "kaynak": "Gazete Alanya",
+      "adres": "https://www.gazetealanya.com/antalya-alanya-otoyolu-icin-2027-hedefi"
+    },
+    {
+      "uygun": true,
+      "baslik": "Kaleiçi Yat Limanı'nda İlaçlama Çalışması",
+      "seslendirme": "Antalya Büyükşehir Belediyesi ekipleri, Kaleiçi Yat Limanı'nda halk sağlığını korumak için kemirgenlere karşı ilaçlama çalışması yaptı. Özel formüllü briketlerin yerleştirildiği uygulamayla bölgedeki fare popülasyonunun kontrol altına alınması hedefleniyor.",
+      "kategori": "Belediye",
+      "ilce": "Muratpaşa",
+      "gorsel": [
+        "pest control team",
+        "marina harbor port",
+        "rodent control bait"
+      ],
+      "kaynak": "Son Dakika",
+      "adres": "https://www.sondakika.com/cevre/haber-antalya-buyuksehir-belediyesi-kaleici-yat-limani-20544520/"
+    },
+    {
+      "uygun": true,
+      "baslik": "Kepez'de kaçak atık dökümüne 10,8 milyon lira ceza",
+      "seslendirme": "Antalya Kepez'de fotokapanlarla kaçak atık döktüğü belirlenen iki yüz on bir araca ceza kesildi. Teknolojik denetimlerle çevre kirliliğine yol açanlara toplam on milyon lirayı aşan ceza uygulandı.",
+      "kategori": "Belediye",
+      "ilce": "Kepez",
+      "gorsel": [
+        "security trail camera surveillance",
+        "illegal waste dumping site",
+        "environmental pollution monitoring"
+      ],
+      "kaynak": "Habertürk",
+      "adres": "https://www.haberturk.com/gundem/antalya-da-kacak-atik-dokumune-10-8-milyon-liralik-ceza-3936455"
+    }
+  ]
+}
