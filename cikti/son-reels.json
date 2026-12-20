@@ -1,51 +1,51 @@
 {
   "paylas": true,
   "tur": "reel",
-  "dosya": "cikti/reels-20261220-2123.mp4",
-  "sure": 49.8,
-  "caption": "🎬 Antalya'da bugün: günün 3 haberi (20 Aralık Pazar)\n\n1️⃣ Antalya'da Art Arda Küçük Depremler Kaydedildi\n2️⃣ Antalya'da 5 Günde 4 Şirket İçin Konkordato Kararı\n3️⃣ Kepez'de Kaçak Atık Dökümüne 10,8 Milyon Lira Ceza\n\nKaynaklar: Yeni Alanya, Akdeniz Gerçek, Habertürk\nTemsili görseller: Tumisu / Pixabay; qimono / Pixabay; khoinguyenfoto / Pixabay\n\nHer akşam günün özeti burada. Takip et, Antalya'yı kaçırma 📍\n\n#antalya #antalyahaber #antalyacebimde #gününözeti #reels #kepez",
+  "dosya": "cikti/reels-20261220-2200.mp4",
+  "sure": 48.2,
+  "caption": "🎬 Antalya'da bugün: günün 3 haberi (20 Aralık Pazar)\n\n1️⃣ Kepez'de Kaçak Atığa 10,8 Milyon Lira Ceza\n2️⃣ Antalya-Alanya Otoyolu İçin 2027 Hedefi\n3️⃣ Antalya-Alanya Otoyolu İçin Hedef 2027\n\nKaynaklar: Habertürk, Akdeniz Gerçek, Gazete Alanya\nTemsili görseller: RitaE / Pixabay; katetrysh / Pixabay; illusion-X / Pixabay\n\nHer akşam günün özeti burada. Takip et, Antalya'yı kaçırma 📍\n\n#antalya #antalyahaber #antalyacebimde #gününözeti #reels #kepez #alanya",
   "haberler": [
     {
       "uygun": true,
-      "baslik": "Antalya'da Art Arda Küçük Depremler Kaydedildi",
-      "seslendirme": "Antalya'da yirmi Aralık pazar günü büyüklükleri iki ile iki virgül iki arasında değişen üç sarsıntı meydana geldi. AFAD ve Kandilli verilerine göre depremler Kepez, Döşemealtı ve Alanya'da kaydedildi.",
-      "kategori": "Gündem",
-      "ilce": "Kepez",
-      "gorsel": [
-        "earthquake seismograph recording line",
-        "seismometer graph digital screen",
-        "earthquake warning map illustration"
-      ],
-      "kaynak": "Yeni Alanya",
-      "adres": "https://www.yenialanya.com/antalya-kepezde-deprem-mi-oldu-afad-ve-kandilli-verileri-aciklandi"
-    },
-    {
-      "uygun": true,
-      "baslik": "Antalya'da 5 Günde 4 Şirket İçin Konkordato Kararı",
-      "seslendirme": "Antalya'da mahkemeler son beş günde dört farklı firma için bir iflas ve üç mühlet kararı verdi. Tekstil sektöründe bir firmanın iflasına karar verilirken tarım ve kırtasiye şirketlerine mühlet tanındı.",
-      "kategori": "Ekonomi",
-      "ilce": "",
-      "gorsel": [
-        "courtroom gavel financial crisis",
-        "bankruptcy document signed",
-        "business finance economic struggle"
-      ],
-      "kaynak": "Akdeniz Gerçek",
-      "adres": "https://www.akdenizgercek.com.tr/antalya/antalyada-5-gunde-4-firmaya-konkordato-karari-1-iflas-3-muhlet/391840"
-    },
-    {
-      "uygun": true,
-      "baslik": "Kepez'de Kaçak Atık Dökümüne 10,8 Milyon Lira Ceza",
-      "seslendirme": "Kepez'de kurulan fotokapanlar sayesinde kaçak atık döken iki yüz on bir araç tespit edildi. Çevreyi kirleten bu araçlara toplam on milyon sekiz yüz bin lirayı aşan ceza kesildi.",
+      "baslik": "Kepez'de Kaçak Atığa 10,8 Milyon Lira Ceza",
+      "seslendirme": "Kepez'de kaçak atık döken iki yüz on bir araç fotokapan kameralarıyla tek tek tespit edildi. Çevreyi kirleten bu araçlara toplam on milyon sekiz yüz bin lirayı aşan ceza kesildi.",
       "kategori": "Belediye",
       "ilce": "Kepez",
       "gorsel": [
-        "illegal waste dumping camera",
-        "trail camera environmental surveillance",
-        "garbage dumping pollution control"
+        "illegal waste dumping",
+        "trail camera surveillance night",
+        "construction waste pollution truck"
       ],
       "kaynak": "Habertürk",
       "adres": "https://www.haberturk.com/gundem/antalya-da-kacak-atik-dokumune-10-8-milyon-liralik-ceza-3936455"
+    },
+    {
+      "uygun": true,
+      "baslik": "Antalya-Alanya Otoyolu İçin 2027 Hedefi",
+      "seslendirme": "Antalya'nın ulaşım projeleri Meclis'te görüşülürken, Bakanlık Antalya-Alanya otoyolunu iki bin yirmi yedi yılında açmayı hedeflediklerini duyurdu. Ayrıca Alacabel Tüneli'nin ocak ayı başında hizmete girmesinin planlandığı belirtildi.",
+      "kategori": "Ulaşım",
+      "ilce": "",
+      "gorsel": [
+        "highway construction aerial view",
+        "mountain tunnel road",
+        "parliament building session"
+      ],
+      "kaynak": "Akdeniz Gerçek",
+      "adres": "https://www.akdenizgercek.com.tr/video/antalya/1-dakikada-antalyanin-10-ulasim-sorunu-tbmmde-vekil-sordu-bakan-tarih-verdi/391832"
+    },
+    {
+      "uygun": true,
+      "baslik": "Antalya-Alanya Otoyolu İçin Hedef 2027",
+      "seslendirme": "Antalya Alanya otoyolunun iki bin yirmi yedi yılında etaplar halinde açılması hedefleniyor. Ayrıca bölgedeki Alacabel Tüneli'nin de yıl sonu veya ocak ayı başında hizmete gireceği duyuruldu.",
+      "kategori": "Ulaşım",
+      "ilce": "Alanya",
+      "gorsel": [
+        "modern highway aerial view",
+        "highway road construction project",
+        "mountain tunnel road traffic"
+      ],
+      "kaynak": "Gazete Alanya",
+      "adres": "https://www.gazetealanya.com/antalya-alanya-otoyolu-icin-2027-hedefi"
     }
   ]
 }
