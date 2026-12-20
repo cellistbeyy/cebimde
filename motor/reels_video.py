@@ -138,7 +138,7 @@ class Giris:
             olcek = 0.5 + 0.5 * p + 0.08 * math.sin(min(1, p) * math.pi)
             uc = self.uc.resize((max(1, int(self.uc.width * olcek)), max(1, int(self.uc.height * olcek))))
             im.paste(uc, (int(60 + self.uc.width / 2 - uc.width / 2), int(360 + self.uc.height / 2 - uc.height / 2)), uc)
-        hedef = 60 + self.uc.width - 4
+        hedef = 60 + self.uc.width + 14
         x2 = int(VW + 40 - (VW + 40 - hedef) * yumusak((t - 0.25) / 0.35))
         im.paste(self.haberi, (x2, 360), self.haberi)
         ta = yumusak((t - 0.5) / 0.4)
