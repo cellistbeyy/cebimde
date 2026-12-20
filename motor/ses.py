@@ -30,14 +30,14 @@ def _tts_modeli():
 
 
 def _gemini_parca(model, metin, cikis):
-    for deneme in range(4):
+    for deneme in range(2):
         r = requests.post(
             f"{TABAN}/models/{model}:generateContent", params={"key": _anahtar()}, timeout=120,
             json={"contents": [{"parts": [{"text": YONERGE + metin}]}],
                   "generationConfig": {"responseModalities": ["AUDIO"],
                                        "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_SES}}}}})
         if r.status_code in (429, 500, 502, 503, 504):
-            time.sleep(10 * (deneme + 1))
+            time.sleep(6)
             continue
         r.raise_for_status()
         veri = base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
