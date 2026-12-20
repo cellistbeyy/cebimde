@@ -1,0 +1,233 @@
+"""
+Antalya haber botu: Google Haberler'den yeni Antalya haberlerini toplar, Gemini ile
+en önemlisini seçer, haberi kendi cümleleriyle yeniden yazdırır ve gönderi üretir.
+Çıktı: cikti/haber-*.jpg ve cikti/son-haber.json  |  Durum: durum/haber.json
+"""
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gemini import json_uret  # noqa: E402
+from tasarim import haber_gonderisi  # noqa: E402
+
+KOK = Path(__file__).resolve().parent.parent
+CIKTI, DURUM = KOK / "cikti", KOK / "durum"
+DEPO = os.environ.get("GITHUB_REPOSITORY", "cellistbeyy/cebimde")
+TR = ZoneInfo("Europe/Istanbul")
+RSS = "https://news.google.com/rss/search?q=Antalya%20when:1d&hl=tr&gl=TR&ceid=TR:tr"
+
+GUNLUK_SINIR = int(os.environ.get("HABER_GUNLUK_SINIR", "6"))
+ARALIK_DK = 110          # iki haber arası en az süre
+SON_DAKIKA_ARALIK_DK = 30
+YAYIN_SAATLERI = (8, 23)  # 08:00 - 22:59 arası paylaşım
+EN_DUSUK_PUAN = 6
+KATEGORILER = ["Gündem", "Trafik", "Ulaşım", "Hava", "Ekonomi", "Turizm", "Eğitim", "Sağlık",
+               "Etkinlik", "Spor", "Belediye", "Asayiş", "Kültür"]
+ILCELER = ["Akseki", "Aksu", "Alanya", "Demre", "Döşemealtı", "Elmalı", "Finike", "Gazipaşa",
+           "Gündoğmuş", "İbradı", "Kaş", "Kemer", "Kepez", "Konyaaltı", "Korkuteli", "Kumluca",
+           "Manavgat", "Muratpaşa", "Serik"]
+
+
+def kimlik(baslik):
+    sade = re.sub(r"[^a-z0-9çğıöşü]+", "", baslik.lower())
+    return hashlib.sha1(sade.encode()).hexdigest()[:16]
+
+
+def durum_oku():
+    yol = DURUM / "haber.json"
+    if yol.exists():
+        return json.loads(yol.read_text(encoding="utf-8"))
+    return {"gorulen": {}, "paylasilan": []}
+
+
+def durum_yaz(d):
+    DURUM.mkdir(exist_ok=True)
+    sinir = (datetime.now(timezone.utc) - timedelta(days=3)).isoformat()
+    d["gorulen"] = {k: v for k, v in d["gorulen"].items() if v > sinir}
+    d["paylasilan"] = d["paylasilan"][-60:]
+    (DURUM / "haber.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def haberleri_topla(gorulen):
+    r = requests.get(RSS, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    kok = ET.fromstring(r.content)
+    simdi = datetime.now(timezone.utc)
+    haberler = []
+    for item in kok.iter("item"):
+        baslik = html.unescape(item.findtext("title", ""))
+        kaynak = item.findtext("source", "").strip()
+        if kaynak and baslik.endswith(f" - {kaynak}"):
+            baslik = baslik[: -len(kaynak) - 3]
+        baslik = re.sub(r"\s*\|\s*(Son dakika.*|.*haberleri.*)$", "", baslik, flags=re.I).strip()
+        try:
+            zaman = parsedate_to_datetime(item.findtext("pubDate"))
+        except Exception:
+            continue
+        if simdi - zaman > timedelta(hours=8):
+            continue
+        k = kimlik(baslik)
+        if k in gorulen:
+            continue
+        haberler.append({"id": k, "baslik": baslik, "kaynak": kaynak, "link": item.findtext("link", ""),
+                         "zaman": zaman.isoformat()})
+    haberler.sort(key=lambda h: h["zaman"], reverse=True)
+    return haberler[:40]
+
+
+def sec(haberler, son_paylasilanlar):
+    liste = "\n".join(f"{i}. {h['baslik']} ({h['kaynak']})" for i, h in enumerate(haberler))
+    onceki = "\n".join(f"- {p['baslik']}" for p in son_paylasilanlar[-12:]) or "(yok)"
+    istem = f"""Sen "Antalya Cebimde" adlı yerel Instagram haber sayfasının editörüsün. Okurlar Antalya'da yaşayan sıradan insanlar.
+Aşağıdaki yeni haber başlıklarını değerlendir.
+
+Kurallar:
+- Sadece doğrudan Antalya'yı ya da Antalya'da yaşayanları ilgilendiren haberleri seç. Antalya sadece geçen ulusal/dış haberleri, reklam ve tanıtım yazılarını, burç/magazin dedikodusunu, köşe yazılarını ele.
+- Aynı olayı anlatan birden fazla başlık varsa yalnız birini seç.
+- Daha önce paylaşılan haberlerle aynı olayı anlatanları seçme.
+- Puan (1-10): yerel önem, kaç kişiyi ilgilendirdiği, merak uyandırması, yeniliği.
+- son_dakika: yalnızca şu an gelişen, çok sayıda kişiyi ilgilendiren acil olaylar için true (büyük yangın, deprem, sel, ana yol kapanması gibi).
+
+Daha önce paylaşılanlar:
+{onceki}
+
+Yeni başlıklar:
+{liste}
+
+JSON döndür: {{"secimler": [{{"no": sayı, "puan": sayı, "son_dakika": true/false}}], "elenenler": [sayılar]}}
+"secimler" en iyi 3 haberi puan sırasıyla içersin; uygun haber yoksa boş liste ver."""
+    return json_uret(istem)
+
+
+def metni_al(link):
+    """Google Haberler bağlantısını gerçek adrese çevirip haber metnini çıkarır."""
+    try:
+        from googlenewsdecoder import gnewsdecoder
+        import trafilatura
+        sonuc = gnewsdecoder(link, interval=1)
+        if not sonuc.get("status"):
+            return None, None
+        adres = sonuc["decoded_url"]
+        sayfa = trafilatura.fetch_url(adres)
+        metin = trafilatura.extract(sayfa, include_comments=False, include_tables=False) if sayfa else None
+        return adres, metin
+    except Exception as e:
+        print("Metin alınamadı:", e)
+        return None, None
+
+
+def yaz(haber, metin):
+    istem = f"""Sen "Antalya Cebimde" Instagram sayfası için haber yazıyorsun. Aşağıdaki haber metnini kullanarak Instagram kartı için içerik hazırla.
+
+Kesin kurallar:
+- Yalnızca metinde açıkça yazan bilgileri kullan. Tahmin, yorum, abartı ekleme. Rakam, yer ve saatleri metindeki gibi aktar.
+- Cümleleri kaynaktan kopyalama; tamamen kendi cümlelerinle, sade ve tarafsız bir dille yeniden yaz.
+- Olaya karışan sıradan kişilerin (mağdur, şüpheli, yaralı, ölen, tanık) adını ve soyadını yazma; yaş, meslek ya da "bir kişi" gibi ifadeler kullan. Kamu görevlilerinin (vali, başkan vb.) adı yazılabilir.
+- Suç haberlerinde kişileri suçlu ilan etme; "şüpheli", "iddiaya göre", "gözaltına alındı" gibi ifadeler kullan.
+- Kanlı/korkutucu ayrıntı verme.
+- Metin bu başlığın haberini içermiyorsa, bir reklam/tanıtım yazısıysa ya da bilgiler belirsizse "uygun": false ver.
+
+Başlık: {haber['baslik']}
+Kaynak: {haber['kaynak']}
+Haber metni:
+{metin[:6000]}
+
+JSON döndür:
+{{"uygun": true/false,
+ "baslik": "en fazla 70 karakterlik çarpıcı ama doğru başlık",
+ "ozet": "2-3 cümle, en fazla 320 karakter",
+ "kategori": "{'/'.join(KATEGORILER)} kategorilerinden biri",
+ "ilce": "haberin geçtiği Antalya ilçesi ({', '.join(ILCELER)}) ya da boş"}}"""
+    return json_uret(istem, sicaklik=0.4)
+
+
+def etiket(s):
+    return "#" + s.translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")).replace(" ", "").lower()
+
+
+def main():
+    if not os.environ.get("GEMINI_KEY"):
+        print("GEMINI_KEY henüz eklenmemiş; haber botu bekliyor.")
+        (CIKTI).mkdir(exist_ok=True)
+        (CIKTI / "son-haber.json").write_text(json.dumps({"paylas": False}), encoding="utf-8")
+        return
+    simdi = datetime.now(TR)
+    durum = durum_oku()
+    CIKTI.mkdir(exist_ok=True)
+    sonuc_yolu = CIKTI / "son-haber.json"
+    sonuc_yolu.write_text(json.dumps({"paylas": False}), encoding="utf-8")
+
+    if not (YAYIN_SAATLERI[0] <= simdi.hour < YAYIN_SAATLERI[1]):
+        print("Yayın saatleri dışında.")
+        return
+    bugun = simdi.date().isoformat()
+    bugunku = [p for p in durum["paylasilan"] if p["zaman"].startswith(bugun)]
+    if len(bugunku) >= GUNLUK_SINIR:
+        print("Günlük haber sınırına ulaşıldı.")
+        return
+    son = max((datetime.fromisoformat(p["zaman"]) for p in durum["paylasilan"]), default=None)
+    gecen_dk = (simdi - son).total_seconds() / 60 if son else 10_000
+    if gecen_dk < SON_DAKIKA_ARALIK_DK:
+        print(f"Son haberden bu yana {gecen_dk:.0f} dk geçti, bekleniyor.")
+        return
+
+    haberler = haberleri_topla(durum["gorulen"])
+    print(f"{len(haberler)} yeni haber başlığı")
+    if not haberler:
+        return
+    secim = sec(haberler, durum["paylasilan"])
+    damga = datetime.now(timezone.utc).isoformat()
+    for no in secim.get("elenenler", []):
+        if isinstance(no, int) and 0 <= no < len(haberler):
+            durum["gorulen"][haberler[no]["id"]] = damga
+
+    for s in secim.get("secimler", []):
+        no = s.get("no")
+        if not isinstance(no, int) or not 0 <= no < len(haberler) or s.get("puan", 0) < EN_DUSUK_PUAN:
+            continue
+        son_dakika = bool(s.get("son_dakika")) and s.get("puan", 0) >= 9
+        if gecen_dk < ARALIK_DK and not son_dakika:
+            print("Aralık dolmadı ve son dakika değil; sonraki turda tekrar değerlendirilecek.")
+            break
+        h = haberler[no]
+        adres, metin = metni_al(h["link"])
+        durum["gorulen"][h["id"]] = damga
+        if not metin or len(metin) < 300:
+            print("Metin alınamadı, atlandı:", h["baslik"])
+            continue
+        icerik = yaz(h, metin)
+        if not icerik.get("uygun"):
+            print("Uygun bulunmadı, atlandı:", h["baslik"])
+            continue
+        dosya = f"haber-{simdi.strftime('%Y%m%d-%H%M')}.jpg"
+        kategori = icerik.get("kategori") or "Gündem"
+        haber_gonderisi(kategori, icerik["baslik"], icerik["ozet"], h["kaynak"], CIKTI / dosya, son_dakika=son_dakika)
+        etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde", etiket(kategori)]
+        if icerik.get("ilce"):
+            etiketler.append(etiket(icerik["ilce"]))
+        caption = (f"{'🔴 SON DAKİKA · ' if son_dakika else '📰 '}{icerik['baslik']}\n\n{icerik['ozet']}\n\n"
+                   f"Kaynak: {h['kaynak']}\n\nAntalya'da bugün ne oluyor? Takipte kal 📍\n\n" + " ".join(etiketler))
+        sonuc_yolu.write_text(json.dumps({
+            "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
+            "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
+            "kaynak_adres": adres, "orijinal_baslik": h["baslik"],
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": icerik["baslik"], "kaynak": h["kaynak"]})
+        print("Gönderi hazır:", icerik["baslik"])
+        break
+    durum_yaz(durum)
+
+
+if __name__ == "__main__":
+    main()

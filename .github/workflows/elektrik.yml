@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: elektrik
+  group: depo-yazma
   cancel-in-progress: false
 
 jobs:

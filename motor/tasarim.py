@@ -135,6 +135,55 @@ def kesinti_gonderisi(baslik_tarih, kayitlar, cikis, plaka="07", tur="elektrik",
     return cikis
 
 
+
+def haber_gonderisi(kategori, baslik, ozet, kaynak, cikis, plaka="07", son_dakika=False):
+    """Haber kartı: üstte kategori ve büyük başlık, beyaz kartta özet."""
+    img = Image.new("RGB", (W, H), TURKUAZ)
+    d = ImageDraw.Draw(img)
+    M = 64
+    kirmizi = (226, 52, 52)
+    etiket = "SON DAKİKA" if son_dakika else kategori.replace("i", "İ").replace("ı", "I").upper()
+    ef = f("Inter-Bold.otf", 26)
+    ew = yazi_genislik(d, etiket, ef) + 48
+    d.rounded_rectangle((M, 70, M + ew, 124), radius=27, fill=kirmizi if son_dakika else TURUNCU)
+    d.text((M + ew / 2, 97), etiket, font=ef, fill=BEYAZ, anchor="mm")
+
+    # Başlık: 4 satıra sığana kadar küçült
+    for boyut in (76, 70, 64, 58, 52):
+        bf = f("Poppins-Bold.ttf", boyut)
+        satirlar = sar(d, baslik, bf, W - 2 * M)
+        if len(satirlar) <= 4:
+            break
+    satirlar = satirlar[:4]
+    y = 160
+    for s in satirlar:
+        d.text((M, y), s, font=bf, fill=BEYAZ)
+        y += int(boyut * 1.22)
+
+    kart_ust = max(y + 40, 520)
+    kart_alt = H - 150
+    d.rounded_rectangle((M - 16, kart_ust, W - M + 16, kart_alt), radius=36, fill=BEYAZ)
+    x0, x1 = M + 24, W - M - 24
+    for boyut in (46, 42, 38, 34, 30):
+        of = f("Inter-Regular.otf", boyut)
+        osat = sar(d, ozet, of, x1 - x0)
+        if kart_ust + 50 + len(osat) * boyut * 1.5 <= kart_alt - 90:
+            break
+    oy = kart_ust + 50
+    sinir = kart_alt - 90
+    for i, s in enumerate(osat):
+        if oy + boyut * 1.5 > sinir:
+            break
+        d.text((x0, oy), s, font=of, fill=YAZI)
+        oy += int(boyut * 1.5)
+    d.text((x0, kart_alt - 56), f"Kaynak: {kaynak}", font=f("Inter-Medium.otf", 26), fill=GRI, anchor="lm")
+
+    imza(img, M, H - 112, plaka=plaka, yukseklik=64)
+    d.text((W - M, H - 92), "Takip et, gelişmeleri kaçırma", font=f("Inter-SemiBold.otf", 28), fill=BEYAZ, anchor="ra")
+    d.text((W - M, H - 52), "Antalya'da bugün ne oluyor?", font=f("Inter-Regular.otf", 24), fill=ACIK, anchor="ra")
+    img.save(cikis, "JPEG", quality=90)
+    return cikis
+
 if __name__ == "__main__":
     ornek = [
         {"ilce": "Kepez", "mahalleler": ["Ahatlı", "Göksu", "Habibler", "Varsak Karşıyaka"], "saat": "09:00 – 16:00"},
