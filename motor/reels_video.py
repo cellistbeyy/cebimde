@@ -158,7 +158,7 @@ class Haber:
         self.parcalar, parca = [], []
         for k in kelimeler:
             parca.append(k)
-            if len(" ".join(parca)) > 18 or k.endswith((".", ",", "?", "!")) and len(parca) >= 2:
+            if len(" ".join(parca)) > 18 or k.endswith((".", "?", "!")) or (k.endswith(",") and len(parca) >= 2):
                 self.parcalar.append(parca)
                 parca = []
         if parca:
