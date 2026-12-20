@@ -2,20 +2,24 @@
   "paylas": true,
   "tur": "reel",
   "gunluk": "reels",
-  "dosya": "cikti/reels-20261220-2233.mp4",
-  "sure": 52.1,
-  "caption": "🎬 Antalya'da bugün: günün 3 haberi (20 Aralık Pazar)\n\n1️⃣ Kepez'de Kaçak Atık Dökümüne 10,8 Milyon Lira Ceza\n2️⃣ Serik'te Çiftçilerin Seralarda Zorlu Soğuk Mesaisi\n3️⃣ Antalya'da Art Arda Küçük Depremler Kaydedildi\n\nKaynaklar: Habertürk, Saray Medya, Yeni Alanya\nTemsili görseller: khoinguyenfoto / Pixabay; kie-ker / Pixabay; Tumisu / Pixabay\n\nHer akşam günün özeti burada. Takip et, Antalya'yı kaçırma 📍\n\n#antalya #antalyahaber #antalyacebimde #gününözeti #reels #kepez #serik",
+  "dosya": "cikti/reels-20261220-2307.mp4",
+  "sure": 47.2,
+  "caption": "🎬 Antalya'da bugün: günün 3 haberi (20 Aralık Pazar)\n\n1️⃣ Kepez'de Kaçak Atığa 10,8 Milyon Lira Ceza!\n2️⃣ Serik'te seralarda don ve hasat nöbeti\n3️⃣ Antalya'da Art Arda Depremler\n\nKaynaklar: Habertürk, Saray Medya, Yeni Alanya\nTemsili görseller: RitaE / Pixabay; Katya_Ershova / Pixabay; Tumisu / Pixabay\n\nHer akşam günün özeti burada. Takip et, Antalya'yı kaçırma 📍\n\n#antalya #antalyahaber #antalyacebimde #gününözeti #reels #kepez #serik #alanya",
   "haberler": [
     {
       "uygun": true,
-      "baslik": "Kepez'de Kaçak Atık Dökümüne 10,8 Milyon Lira Ceza",
-      "seslendirme": "Antalya'da kaçak atık döktüğü fotokapanla saptanan iki yüz on bir araca on milyon lirayı aşan ceza kesildi. Kepez Belediyesi, çevre kirliliğiyle mücadele amacıyla teknolojik denetim kameralarının sayısını artıracağını duyurdu.",
+      "baslik": "Kepez'de Kaçak Atığa 10,8 Milyon Lira Ceza!",
+      "seslendirme": "Kepez'de fotokapanlarla tespit edilen kaçak atık döken iki yüz on bir araca ceza kesildi. Çevre kirliliğiyle mücadelede toplam ceza tutarı on milyon sekiz yüz bin lirayı buldu.",
       "kategori": "Belediye",
       "ilce": "Kepez",
+      "vurgu": {
+        "deger": "10,8 milyon TL",
+        "etiket": "kesilen toplam ceza"
+      },
       "gorsel": [
-        "illegal waste dumping night",
-        "surveillance camera outdoors",
-        "construction rubble environment"
+        "illegal waste dumping",
+        "surveillance camera night",
+        "dump truck pollution"
       ],
       "kaynak": "Habertürk",
       "adres": "https://www.haberturk.com/gundem/antalya-da-kacak-atik-dokumune-10-8-milyon-liralik-ceza-3936455",
@@ -23,14 +27,18 @@
     },
     {
       "uygun": true,
-      "baslik": "Serik'te Çiftçilerin Seralarda Zorlu Soğuk Mesaisi",
-      "seslendirme": "Antalya Serik'te domates üreticileri, ürünlerini dondan korumak için geceleri seralarda soba yakıyor. Gündüzleri ise hasat yapan çiftçiler, harcadıkları emeğin karşılığında makul satış fiyatları talep ediyor.",
+      "baslik": "Serik'te seralarda don ve hasat nöbeti",
+      "seslendirme": "Serik'te domates üreticileri, dondurucu kış gecelerinde seralarını sobalarla ısıtarak ürünlerini dondan koruyor, gündüzleri ise aralıksız hasada devam ediyor. Çiftçiler zorlu kış şartlarında verdikleri emeğin karşılığı olarak makul fiyatlar bekliyor.",
       "kategori": "Ekonomi",
       "ilce": "Serik",
+      "vurgu": {
+        "deger": "Sera nöbeti",
+        "etiket": "soğukla mücadele"
+      },
       "gorsel": [
-        "greenhouse heater winter tomato",
-        "greenhouse tomato harvest",
-        "farmer harvesting vegetables"
+        "greenhouse tomato farming",
+        "stove heating greenhouse",
+        "winter vegetable harvest"
       ],
       "kaynak": "Saray Medya",
       "adres": "https://www.saraymedya.com/haber/antalya-da-ureticiler-geceleri-sobayla-gunduzleri-hasatla-mucadele-ediyor_336550/",
@@ -38,14 +46,18 @@
     },
     {
       "uygun": true,
-      "baslik": "Antalya'da Art Arda Küçük Depremler Kaydedildi",
-      "seslendirme": "Antalya'da yirmi Aralık pazar günü büyüklükleri iki ile iki virgül iki arasında değişen üç ayrı sarsıntı kaydedildi. AFAD ve Kandilli Rasathanesi depremlerin Kepez, Döşemealtı ve Alanya merkezli gerçekleştiğini açıkladı.",
+      "baslik": "Antalya'da Art Arda Depremler",
+      "seslendirme": "Yirmilik Aralık iki bin yirmi altı Pazar günü Antalya'da iki ve üzeri büyüklükte üç sarsıntı kaydedildi. AFAD verilerine göre en büyük deprem iki nokta iki büyüklükteydi.",
       "kategori": "Gündem",
-      "ilce": "Kepez",
+      "ilce": "Alanya",
+      "vurgu": {
+        "deger": "2,2 büyüklüğünde",
+        "etiket": "en büyük deprem"
+      },
       "gorsel": [
-        "seismograph earthquake measurement device",
-        "seismic activity data screen",
-        "antalya city map aerial"
+        "seismograph measuring earthquake data",
+        "earthquake seismograph machine",
+        "seismology equipment screen"
       ],
       "kaynak": "Yeni Alanya",
       "adres": "https://www.yenialanya.com/antalya-kepezde-deprem-mi-oldu-afad-ve-kandilli-verileri-aciklandi",
