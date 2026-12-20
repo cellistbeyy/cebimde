@@ -112,15 +112,6 @@
       "saat": "09:10 – 16:00"
     },
     {
-      "ilce": "Finike",
-      "mahalleler": [
-        "Günçalı"
-      ],
-      "bas": "09:47",
-      "bit": "16:00",
-      "saat": "09:47 – 16:00"
-    },
-    {
       "ilce": "Korkuteli",
       "mahalleler": [
         "Taşkesiği"
@@ -128,6 +119,15 @@
       "bas": "10:02",
       "bit": "13:00",
       "saat": "10:02 – 13:00"
+    },
+    {
+      "ilce": "Finike",
+      "mahalleler": [
+        "Günçalı"
+      ],
+      "bas": "09:47",
+      "bit": "16:00",
+      "saat": "09:47 – 16:00"
     },
     {
       "ilce": "Kumluca",
@@ -160,5 +160,5 @@
   "paylas": true,
   "dosya": "cikti/elektrik-2026-12-20.jpg",
   "photo_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/elektrik-2026-12-20.jpg",
-  "caption": "⚡ BUGÜN ANTALYA'DA ELEKTRİK KESİNTİSİ · 20 Aralık Pazar\n\nElektrikler saat kaçta gelecek? AEDAŞ'ın planlı bakım verisine göre bugün kesinti olan bölgeler:\n\n📍 Elmalı (09:04–16:00): Afşar, Ahatlı, Akçainiş, Akçay, Armutlu, Bayralar, Beyler, Çaybaşı, Dereköy, Düden, Eskihisar, Eymir, Geçit, Göltarla, Hacımusalar, Hacıyusuflar, İmircik, İslamlar, Karamık, Karyağdı, Kışla, Kızılca, Kocapınar, Kuzköy, Macun, Mursal, Pirhasanlar, Salur, Sarılar, Tavullar, Tekke, Yakaçiftlikköyü, Yalnızdam, Yapraklı, Yeni, Yılmazlı, Yörenler, Yuva, Zümrütova\n📍 Kaş (09:02–16:00): Ağullu, Akörü, Beldibi, Cemre, Doğantaş, Gömbe, Karadağ, Kemer, Kızılagac Yaylası, Ova, Sütleğen, Uzumlu Yaylası, Yaylakılınçlı, Yeşilbarak, Y.cukurbag\n📍 Gazipaşa (09:25–16:00): Akoluk, Çile, Çimenbağ, Esenpınar, Hasdere, Karaçukur, Üçkonak, Yenigüney\n📍 Muratpaşa (10:00–16:00): Altındağ, Bahçelievler, Meltem, Varlık\n📍 Manavgat (09:10–16:00): Denizyaka, Gündoğdu, Kısalar\n📍 Finike (09:47–16:00): Günçalı\n📍 Korkuteli (10:02–13:00): Taşkesiği\n📍 Kumluca (09:15–16:00): Erentepe\n📍 Demre (09:38–16:00): Beymelek\n📍 Alanya (09:00–15:30): Avsallar\n\nSaatler tahminidir, çalışma erken biterse elektrik daha önce gelebilir. Arıza bildirimi: ALO 186\n\nKomşuna gönder, bilmeyen kalmasın 🔁\n\n#antalya #elektrikkesintisi #antalyaelektrikkesintisi #aedas #elmali #kas #gazipasa #muratpasa #manavgat #finike #korkuteli #kumluca"
+  "caption": "⚡ BUGÜN ANTALYA'DA ELEKTRİK KESİNTİSİ · 20 Aralık Pazar\n\nElektrikler saat kaçta gelecek? AEDAŞ'ın planlı bakım verisine göre bugün kesinti olan bölgeler:\n\n📍 Elmalı (09:04–16:00): Afşar, Ahatlı, Akçainiş, Akçay, Armutlu, Bayralar, Beyler, Çaybaşı, Dereköy, Düden, Eskihisar, Eymir, Geçit, Göltarla, Hacımusalar, Hacıyusuflar, İmircik, İslamlar, Karamık, Karyağdı, Kışla, Kızılca, Kocapınar, Kuzköy, Macun, Mursal, Pirhasanlar, Salur, Sarılar, Tavullar, Tekke, Yakaçiftlikköyü, Yalnızdam, Yapraklı, Yeni, Yılmazlı, Yörenler, Yuva, Zümrütova\n📍 Kaş (09:02–16:00): Ağullu, Akörü, Beldibi, Cemre, Doğantaş, Gömbe, Karadağ, Kemer, Kızılagac Yaylası, Ova, Sütleğen, Uzumlu Yaylası, Yaylakılınçlı, Yeşilbarak, Y.cukurbag\n📍 Gazipaşa (09:25–16:00): Akoluk, Çile, Çimenbağ, Esenpınar, Hasdere, Karaçukur, Üçkonak, Yenigüney\n📍 Muratpaşa (10:00–16:00): Altındağ, Bahçelievler, Meltem, Varlık\n📍 Manavgat (09:10–16:00): Denizyaka, Gündoğdu, Kısalar\n📍 Korkuteli (10:02–13:00): Taşkesiği\n📍 Finike (09:47–16:00): Günçalı\n📍 Kumluca (09:15–16:00): Erentepe\n📍 Demre (09:38–16:00): Beymelek\n📍 Alanya (09:00–15:30): Avsallar\n\nSaatler tahminidir, çalışma erken biterse elektrik daha önce gelebilir. Arıza bildirimi: ALO 186\n\nKomşuna gönder, bilmeyen kalmasın 🔁\n\n#antalya #elektrikkesintisi #antalyaelektrikkesintisi #aedas #elmali #kas #gazipasa #muratpasa #manavgat #korkuteli #finike #kumluca"
 }
