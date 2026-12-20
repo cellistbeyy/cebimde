@@ -1,0 +1,4 @@
+{
+  "durum": "yukleme hatasi: Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.akdenizedas.com.tr/elektrik-kesintisi-sorgulama\", waiting until \"networkidle\"\n | kayit hatasi: Page.content: Unable to retrieve content because the page is navigating and changing the content.",
+  "istekler": []
+}

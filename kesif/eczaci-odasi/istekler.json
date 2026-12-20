@@ -1,0 +1,109 @@
+{
+  "durum": "tamam",
+  "istekler": [
+    {
+      "tur": "document",
+      "yontem": "GET",
+      "url": "https://www.antalyaeo.org.tr/",
+      "durum": 301,
+      "post": null,
+      "icerik_turu": "text/html; charset=utf-8"
+    },
+    {
+      "tur": "document",
+      "yontem": "GET",
+      "url": "https://www.antalyaeo.org.tr/tr",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "text/html; charset=utf-8"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "POST",
+      "url": "https://ad.doubleclick.net/ccm/s/collect?auid=398047442.1797753113&gtm=45be6cg1v9192346485za208zd9192346485xecxf1&fmt=8",
+      "durum": 204,
+      "post": null,
+      "icerik_turu": ""
+    },
+    {
+      "tur": "fetch",
+      "yontem": "POST",
+      "url": "https://www.google.com/rmkt/collect/376594366/?random=1797753112960&cv=11&fst=1797753112960&fmt=8&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6cg1v9192346485za208zd9192346485xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115616986~115938466~115938468~120213116~120385423~123322201~125040403~125040411&u_w=1280&u_h=900&url=https%3A%2F%2Fwww.antalyaeo.org.tr%2Ftr&rcb=5&frm=0&tiba=Antalya%20Eczac%C4%B1%20Odas%C4%B1&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=398047442.1797753113&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&data=event%3Dgtag.config&ept=68&gcp=5",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": ""
+    },
+    {
+      "tur": "fetch",
+      "yontem": "POST",
+      "url": "https://www.google.com/ccm/collect?rcb=5&frm=0&apvc=1&auid=398047442.1797753113&dt=Antalya%20Eczac%C4%B1%20Odas%C4%B1&tid=AW-376594366&en=page_view&dl=https%3A%2F%2Fwww.antalyaeo.org.tr%2Ftr&scrsrc=www.googletagmanager.com&rnd=1089625708.1797753113&navt=n&npa=0&gtm=45be6cg1v9192346485za208zd9192346485xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115616986~115938466~115938468~120213116~120385423~123322201~125040403~125040411&tft=1797753112980&tfd=1589&tids=AW-376594366&fmt=8",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": ""
+    },
+    {
+      "tur": "fetch",
+      "yontem": "POST",
+      "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-9RHKS7H7XQ&gtm=45je6cg1v9171758992za208zb9192346485zd9192346485xf1&_p=1797753112765&gcd=13l3l3l3l1l1&npa=0&dma=0&cid=912268872.1797753113&frm=0&ngs=1&pscdl=noapi&rcb=0&sr=1280x900&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=tr-tr&_s=1&tag_exp=115938466~115938469~119404697~120213116~120385422~124411062~125040403~125040411&sid=1797753113&sct=1&seg=0&dl=https%3A%2F%2Fwww.antalyaeo.org.tr%2Ftr&dt=Antalya%20Eczac%C4%B1%20Odas%C4%B1&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&tfd=1682",
+      "durum": 204,
+      "post": null,
+      "icerik_turu": "text/plain"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "POST",
+      "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-JGX3GSFJHY&gtm=45je6cg1h1v9175453772za208zb9192346485zd9192346485xf1&_p=1797753112765&gcd=13l3l3l3l1l1&npa=0&dma=0&cid=912268872.1797753113&frm=0&ngs=1&pscdl=noapi&rcb=9&sr=1280x900&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=tr-tr&_s=1&tag_exp=115938466~115938468~120213116~120385422~125040403~125040411&sid=1797753113&sct=1&seg=0&dl=https%3A%2F%2Fwww.antalyaeo.org.tr%2Ftr&dt=Antalya%20Eczac%C4%B1%20Odas%C4%B1&en=page_view&_fv=1&_ss=1&_ee=1&tfd=1743",
+      "durum": 204,
+      "post": null,
+      "icerik_turu": "text/plain"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "POST",
+      "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-7XN0BTTVFE&gtm=45je6cg1v9109374693za20ozd9192346485xf1&_p=1797753112765&gcd=13l3l3l3l1l1&npa=0&dma=0&_eu=EAAI&cid=912268872.1797753113&frm=0&ir=1&ngs=1&pscdl=noapi&rcb=4&sr=1280x900&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=tr-tr&_s=1&tag_exp=115938466~115938469~120213116~120385422~125040403~125040411&sid=1797753113&sct=1&seg=0&dl=https%3A%2F%2Fwww.antalyaeo.org.tr%2Ftr&dt=Antalya%20Eczac%C4%B1%20Odas%C4%B1&en=page_view&_fv=1&_ss=1&tfd=1805",
+      "durum": 204,
+      "post": null,
+      "icerik_turu": "text/plain"
+    },
+    {
+      "tur": "xhr",
+      "yontem": "POST",
+      "url": "https://www.antalyaeo.org.tr/cdn-cgi/rum?",
+      "durum": 204,
+      "post": "{\"startTime\":1797753111393,\"pageloadId\":\"a2647eb9-6ed6-4878-8974-50b13709ad5e\",\"eventType\":1,\"nt\":\"navigate\",\"location\":\"https://www.antalyaeo.org.tr/tr\",\"versions\":{\"fl\":\"2024.11.0\",\"js\":\"2026.10.1\",\"timings\":2},\"bi\":{\"be\":\"Blink\",\"bev\":\"161\",\"bv\":\"161\"},\"memory\":{\"totalJSHeapSize\":29400000,\"usedJSHeapSize\":23100000,\"jsHeapSizeLimit\":3760000000},\"firstPaint\":1464,\"firstContentfulPaint\":1464,\"timingsV2\":{\"nextHopProtocol\":\"h2\",\"domainLookupStart\":426,\"domainLookupEnd\":426,\"connectStart\":426,\"connectEnd\":426,\"secureConnectionStart\":426,\"redirectStart\":1,\"redirectEnd\":426,\"requestStart\":427,\"responseStart\":720,\"responseEnd\":855,\"domInteractive\":1433,\"domComplete\":1813,\"loadEventStart\":1813,\"loadEventEnd\":1814,\"finalResponseHeadersStart\":720,\"firstInterimResponseStart\":0,\"transferSize\":14590,\"decodedBodySize\":95229},\"siteToken\":\"cd4d5ab5753f421ab65fba711176a3d1\",\"st\":2}",
+      "icerik_turu": "text/plain"
+    },
+    {
+      "tur": "document",
+      "yontem": "GET",
+      "url": "https://www.antalyaeo.org.tr/tr/nobetci-eczaneler",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "text/html; charset=utf-8"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "POST",
+      "url": "https://www.google.com/rmkt/collect/376594366/?random=1797753117738&cv=11&fst=1797753117738&fmt=8&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6cg1v9192346485za208zb9175453772zd9175453772xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938469~119404697~120213116~120385423~123322201~124411064~124896445~125040403~125040411&u_w=1280&u_h=900&url=https%3A%2F%2Fwww.antalyaeo.org.tr%2Ftr%2Fnobetci-eczaneler&ref=https%3A%2F%2Fwww.antalyaeo.org.tr%2Ftr&rcb=1&frm=0&tiba=N%C3%B6bet%C3%A7i%20Eczaneler%20%7C%20Antalya%20Eczac%C4%B1%20Odas%C4%B1&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=398047442.1797753113&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&data=event%3Dgtag.config&ept=68&gcp=5",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": ""
+    },
+    {
+      "tur": "fetch",
+      "yontem": "POST",
+      "url": "https://www.google.com/ccm/collect?rcb=1&frm=0&apvc=1&auid=398047442.1797753113&dt=N%C3%B6bet%C3%A7i%20Eczaneler%20%7C%20Antalya%20Eczac%C4%B1%20Odas%C4%B1&tid=AW-376594366&en=page_view&dl=https%3A%2F%2Fwww.antalyaeo.org.tr%2Ftr%2Fnobetci-eczaneler&dr=https%3A%2F%2Fwww.antalyaeo.org.tr%2Ftr&scrsrc=www.googletagmanager.com&rnd=1168697057.1797753118&navt=n&npa=0&gtm=45be6cg1v9192346485za208zb9175453772zd9175453772xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938469~119404697~120213116~120385423~123322201~124411064~124896445~125040403~125040411&tft=1797753117747&tfd=957&tids=AW-376594366&fmt=8",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": ""
+    },
+    {
+      "tur": "xhr",
+      "yontem": "POST",
+      "url": "https://www.antalyaeo.org.tr/cdn-cgi/rum?",
+      "durum": 204,
+      "post": "{\"startTime\":1797753116791,\"pageloadId\":\"048a814a-1270-483e-8a42-97577212ef31\",\"eventType\":1,\"nt\":\"navigate\",\"location\":\"https://www.antalyaeo.org.tr/tr/nobetci-eczaneler\",\"referrer\":\"https://www.antalyaeo.org.tr/tr\",\"versions\":{\"fl\":\"2024.11.0\",\"js\":\"2026.10.1\",\"timings\":2},\"bi\":{\"be\":\"Blink\",\"bev\":\"161\",\"bv\":\"161\"},\"memory\":{\"totalJSHeapSize\":29400000,\"usedJSHeapSize\":23100000,\"jsHeapSizeLimit\":3760000000},\"firstPaint\":804,\"firstContentfulPaint\":804,\"timingsV2\":{\"nextHopProtocol\":\"h3\",\"domainLookupStart\":2,\"domainLookupEnd\":2,\"connectStart\":2,\"connectEnd\":2,\"secureConnectionStart\":2,\"requestStart\":3,\"responseStart\":691,\"responseEnd\":825,\"domInteractive\":830,\"domComplete\":1076,\"loadEventStart\":1076,\"loadEventEnd\":1077,\"finalResponseHeadersStart\":691,\"firstInterimResponseStart\":0,\"transferSize\":11870,\"decodedBodySize\":106791},\"siteToken\":\"cd4d5ab5753f421ab65fba711176a3d1\",\"st\":2}",
+      "icerik_turu": "text/plain"
+    }
+  ]
+}

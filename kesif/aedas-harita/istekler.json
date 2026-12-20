@@ -1,0 +1,368 @@
+{
+  "durum": "yukleme hatasi: Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://kesinti.akdenizedas.com.tr/\", waiting until \"networkidle\"\n",
+  "istekler": [
+    {
+      "tur": "document",
+      "yontem": "GET",
+      "url": "https://kesinti.akdenizedas.com.tr/",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "text/html"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesinti.akdenizedas.com.tr/border.json",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json",
+      "dosya": "yanit-01-border_json.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesinti.akdenizedas.com.tr/border.json",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json",
+      "dosya": "yanit-02-border_json.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/RetrieveOutages",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json",
+      "dosya": "yanit-03-RetrieveOutages.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/RetrieveOutageTransformersList",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json",
+      "dosya": "yanit-04-RetrieveOutageTransformersList.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=734156",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-05-GetLocation_tmno_734156.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=734154",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-06-GetLocation_tmno_734154.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=734155",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-07-GetLocation_tmno_734155.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=734153",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-08-GetLocation_tmno_734153.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=734157",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-09-GetLocation_tmno_734157.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=613042",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-10-GetLocation_tmno_613042.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617475",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-11-GetLocation_tmno_617475.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617596",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-12-GetLocation_tmno_617596.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=613095",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-13-GetLocation_tmno_613095.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617717",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-14-GetLocation_tmno_617717.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617468",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-15-GetLocation_tmno_617468.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617591",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-16-GetLocation_tmno_617591.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=613079",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-17-GetLocation_tmno_613079.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=614233",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-18-GetLocation_tmno_614233.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617843",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-19-GetLocation_tmno_617843.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617161",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-20-GetLocation_tmno_617161.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617065",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-21-GetLocation_tmno_617065.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617066",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-22-GetLocation_tmno_617066.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=614205",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-23-GetLocation_tmno_614205.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617048",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-24-GetLocation_tmno_617048.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617798",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-25-GetLocation_tmno_617798.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=614121",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-26-GetLocation_tmno_614121.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617128",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-27-GetLocation_tmno_617128.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617043",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-28-GetLocation_tmno_617043.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617597",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-29-GetLocation_tmno_617597.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617054",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-30-GetLocation_tmno_617054.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617150",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-31-GetLocation_tmno_617150.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=614481",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-32-GetLocation_tmno_614481.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=614959",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-33-GetLocation_tmno_614959.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617155",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-34-GetLocation_tmno_617155.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=614144",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-35-GetLocation_tmno_614144.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617049",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-36-GetLocation_tmno_617049.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617701",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-37-GetLocation_tmno_617701.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=614967",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-38-GetLocation_tmno_614967.json"
+    },
+    {
+      "tur": "fetch",
+      "yontem": "GET",
+      "url": "https://kesintiapi.ckenerji.com.tr/AEDAS/GetLocation?tmno=617298",
+      "durum": 200,
+      "post": null,
+      "icerik_turu": "application/json; charset=utf-8",
+      "dosya": "yanit-39-GetLocation_tmno_617298.json"
+    },
+    {
+      "tiklama_hatasi": "Planlanan Bakımlar",
+      "hata": "Locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Planlanan Bakımlar\").first\n    - locator resolved to <div class=\"bedas-panel-link\" id=\"planned-outage-filter\">Planlanan Bakımlar</div>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and sta"
+    }
+  ]
+}

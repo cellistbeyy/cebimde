@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+	<meta name="description" content="AEDAŞ elektrik dağıtım şirketi tarafından sağlanan ANTALYA, BURDUR, ISPARTA için güncel elektrik kesinti bilgileri. Planlı kesintiler ve arızalar hakkında detaylı bilgi almak için ziyaret edin.">
+	<meta name="keywords" content="elektrik kesintisi, AEDAŞ, elektrik dağıtım, Antalya elektrik kesintisi, Burdur elektrik kesintisi, Isparta elektrik kesintisi, planlı kesinti, elektrik arıza, kesinti bilgileri, enerji dağıtımı">
+	<meta name="author" content="Message34">
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./typography.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.15.0/lodash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/locale/tr.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEDAŞ Elektrik Kesinti Haritası</title>
+  <script type="module" crossorigin="" src="/assets/index-DXgsTN83.js"></script>
+  <link rel="stylesheet" crossorigin="" href="/assets/index-CSy_vbSQ.css">
+</head>
+
+<body>
+  <div id="app">
+    <div class="w-100 m-0 p-0 bg-dark position-relative" id="map">
+
+      <div id="search-container" class="search-container" style="display: none">
+        <div class="input-group">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAYCAYAAAAPtVbGAAAAAXNSR0IArs4c6QAAA55JREFUSEutlV1oHFUUx/9nutlVW43Y+gGWIn5QaEHxxVKkog8iChIq1gcNoqQsYnYne2fb1J2xcNHspGKbu9mJUWMsaBCsQWofFBGhUAoi+JTogyaYSiu22tRuVWJms3PsnUy2m3Tz0a3nceZ/zu+ec885l7CEpYXzAAFJJt4Cxh0AmgCcADAK4q/LRuLwO/vl70vF0P+oniBl2a3EtAvg+5YJUCbQh+VEZffb+/b9uZj2Mkg6k1MgytQ4jAM4AsIIASc5wHUgPA9ge5SZlp4wArT09roj9UDzIKblvMHMnZFwgkCiqPJH6jkm9+xpTvixToB3R7BJqhhbi8WusYX6KsTM2DuZ8F4oIAzGeMpUSk0tV+9UJvcgEX0B4AYAEzFMbV7oF0Je2iVvaar4+kKvBWjIU3ldjhVbR0duS2DQ0cjf9VTeqXUOIaawexgQAM5UpuN39/fLv1dMiIRpyzHB3AvAX8XxWwsFeX4uRghJC/skgPUAOj3lvnmlAK1PJpNNidXrdDvfCKIOrydfrELaxd7NBirf6w8Vog39PXkNbMhMYQ8x0ErAp0XlPl2FmMJpYfBnAM56yr25oeiRk5mx25nQB2DcU+49VUhK5NoINAjwqKe6770qiLCfYeAQgAuecpsvQSxnBzF/AuAnT7kbrwaSEvazBHx0sZfOecpdW4WkRW4bQMcATK9tjq+RUs40CjIt+zVm7AUw4im3upLoBSmvub7k/wUgRgZtKx7IH28Ukhb2DwA2gXDQ63Hb5rewZX8JxmMEer+o8jsbgbRn7UeNAF9pX2be3lfo1s0UWjgnqcyrDxMFemJnAuaH3ip0f3MlICllfLLk6+Wo7/SP6X/O3j4wMFCeB4kGUpNbLs7mJGPVI33q9dGVglLCfle/O6Ge0eYV3IO1vtUFmc3KdX5QHgX4NgAlAncUVfcHS4GEkDfNwNdL9alI98vpU2N3DQ8PV+pCwmyyuU0I6HMgfAX1qY6TATnzb/zb2n2Wtl65nwNjBxFMAKtrAzLw8ZlTY621oMseLX26MspDBH5iQRZ63fwWdg+wpubfeWI2YdAGZnTNHo4Pnf51/Lk5UN3nN2wG4bwMcJaAOxcp2Y/EPMiVxIDnyQthJTK5AyCyZotwKaNFIXPdZ1rO1oCDjWBaTwZ8Bv0Mg77r2981UQ9uCmeQwbMzEmW0HGSlDVbVSSmNyZKv99fsFia8+L9DdFwpZexcqXyYwY8z48n/ADJWa4J6gJJ6AAAAAElFTkSuQmCC">
+          <input id="search-input" type="text" class="search-input" placeholder="Adresinizi yazın ya da sesli arama yapın">
+          <svg id="search-clear-button" style="cursor: pointer;" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#212529">
+            <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"></path>
+          </svg>
+          <div class="search-divider"></div>
+          <div id="search-city" class="search-city">
+            <div id="city-name"></div>
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAAXNSR0IArs4c6QAAAKFJREFUKFN90D2uQVEQAODPAtDSKzTCCtC/xE9iC3qF2IMo9PZBI/HorOA9O5CQsACNO8mV3NzcmO7MzJc5MyU0ccPD92jgVcITV/RTWMQ6+MU5wAJL/CfJHu450cYBVQwCRMyxwiUpdjOolUw+ooIRth9QhGppcxnjaI6mLIj3LBm9xh/qiOYhdp9v5kHkp9jERfCDfXanIhD1SbrHKX+yN0dhHSmw4LrSAAAAAElFTkSuQmCC">
+
+          </div>
+          <button id="search-button" class="search-button">
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAYCAYAAAD3Va0xAAAAAXNSR0IArs4c6QAAAYZJREFUOE/N1D9IllEUx/GPg0tDEDZGQwgVEREFBk2CIQ1CBA1JEBFUECJR0NRQuGngUEjRYBBEFIpTQbVFERQNumRTi06N/Zmqe+A+8fDwXM14E+/03Oec+72/c+45p8vKaycOZJf3+Fhy71qBcwHHGvYZ3G07UwLtxXjhkitYaNpKoDY11dknuPe3oKvoLyh62aa2pGhdQC8w0YnQOgZ6jpudUPT/QXuwH5/wNkuOohsoPP8zTGbbIfTiQzz/IC7hNW5khxM4WwBNpYvnsu06+iJnAQriLXxPTXkSP7AZd7ClAfuCc/iKTXiEbpyvCvJBgm1Fvfy3hQMOZtg7hJqlvA/g8eSzjDMV6Agu1+S+WWW8HMa17DOW8vmq3iIXMYRfmMZj/GwAw38YpxDffyJo9trpnKc4/zmBY5h9y7DISYS5Pe8f4n51UVvT7sYIdhTCiyl5OylbrNtL3R//9yHqpJqSs7lE5tcyISvfXbXiG/3XmR2wjQfqSf13NMf5ND1CVHbr+g0DvEuodX944wAAAABJRU5ErkJggg==">
+          </button>
+
+        </div>
+        <ul id="search-list" class="list-group overflow-auto d-none search-list"></ul>
+      </div>
+
+      <div class="button-container">
+        <button id="location-button" type="button" class="location-button btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="left" title="Konuma Git">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAAAAXNSR0IArs4c6QAAA+hJREFUSEu9lltoHFUYx///2fZFAwparYgVxQvFaqutrVB9UMRaqJKdbSoNO5v0ApoqPuiT+BCsPvigiGKtoinuzCRe2jkTGqSlwRcfIlq0aqWIaNQWioJaxUtJsnv+OrtNmt3MJBsLnodlh/Od73fOdyf+58X/wqMbHAJoZYr3zvf8/ICefz7+xFUkDwGQpHWonB7F0IN/twpuASjC7S8QdgfAO1MVC++L3AVTjOcCzw5s719Nx74O4CYAFsAIgWMiOhLFhPZJzjJAt9U+wQ8l9SD2Ps8CZwPzwRYSCSxH6Hk7seBZDHX+XAO5wbc1kxrvmpri+wYudhZWnxKwA8CYyO2IimEaNB1YCLdS6gPwu4QOxN7w9MMzgJOb+XADqbcAtInsRlQsN0NnAt1wLaEPAJySra7BYHfymoaVCUyk8uXrSOejOlS3Iyol/6dWE1CkGx4BsFwO1mKfN5JqlrpJrYx3baqvNgZ30CK59GEZb3U2sBBsovAOwTetKW7JcrzjBjstWUFU3Jkt478t8AEBG2C89yblGl5INxwGdLdkr0fc9fVcIT7rfsFfRfEwgEEZL58BDMYBHJXxVqYrS3IyeJLgIwD+IBDZ06d6ceDRsQzTfwNgsYzXNhPo9l9J2O8p7bFxaVsq0A0fJ/Rck09es8Z7KE3eyQcDIjarsuBy7N98spZSyY/jBmUBywDcAuA4gO+mK5CwB7Hn0/WPA7yiFlBV/EXiM0C/ypQugut3E+xuBOvqRP7fTP2Ewpc29roJiI4b9qleTVYCOgFwtBEog7j0Et3gRwCXKscbUKleQDojibxMaQkKYRelpkA7CwT5g6Ji4WzQuMFlBE4S8K3xulJNVAhflvRw02UeQ1x6IcOkgYiiKrnF2N/505RJpxzq+r8APCHjrUj1Yce7bU51/BVBSS2dkPQE4tKurGilGxwDsEjGW5QapU7e7xO5VcwtRdT51bmlRflmyvmUwG5rvKTG1lZjpXHDWwl9DNIk9s5O6vBpyFobl3qzXxceBLROtMsRdX2RDqx3gr0ANoroROQlhXjGOlNLs0ub628j+AaFchKZTWnUpK+jvIQV5ygISnZVWsVpoXgfATGmidzSyWDJfGFtww3zhAyA32TZicHigYZbNvfDyc32cD0dDQC4UNT9iEpDzebJbsD1vEoa8EIKL9pK7pnMBpz3L3HI3jMNeFzQdphSkOqOWSOxvX8FHfsqgDXZIwZvBJCMGMkaEW3P9CBp/YVTkpNDlHoA3JVyQUEYloPdiLzBuVKphaltmormMZHVe+CcN4q9m07PBZo9aOY4XR+EUZXx1rcKOifgfCHT5f8BdJi9LEMsnN8AAAAASUVORK5CYII=">
+        </button>
+        <div class="btn-group dropend">
+          <button type="button" class="location-button btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-map" style="color: #0052A3;"></i>
+          </button>
+          <ul class="dropdown-menu">
+            <li style="cursor: pointer;" id="google-street" class="dropdown-item">Google Sokak</li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li style="cursor: pointer;" id="google-hibrit" class="dropdown-item">Google Hibrit</li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li style="cursor: pointer;" id="carto-db-voyager" class="dropdown-item">CartoDB Voyager</li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li style="cursor: pointer;" id="carto-db-light" class="dropdown-item">CartoDB Light</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="outagePanel" class="outage-panel">
+        <div id="outagePanelMaximize" class="w-full d-flex justify-content-center mb-1" style="cursor: pointer;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAMCAYAAAB8xa1IAAAAAXNSR0IArs4c6QAAAJtJREFUOE+9k90NgzAQg89PLEE36CIsk59JomSZLsIGsAUSRkGiQlHaXkHKPcf+dPYFohxjzBPAC0BPciY5pJRGpVygfWitnUSkByAks2yOMT60ehWIJLz3a2G6hBA6ADv116hA2aTJRhnUrKMjmhyjNq5znO/orhp86+bsibuR1EA1T9wtuQaqecI5V57nX2dbgj59hXYbtepoA+1PkKOxt8uFAAAAAElFTkSuQmCC">
+        </div>
+        <div class="full-outage-inside">
+          <div class="poppins-bold blue" style="font-size:20px">
+            Kesintiler
+          </div>
+          <div class="m-2 d-flex flex-row gap-2 align-items-center">
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAVCAYAAABG1c6oAAAAAXNSR0IArs4c6QAAAa1JREFUOE/tlT1rVEEUhp93IAs22cCdubvBxoAIFqJFREhhkVaClhZ+FBbGStDKymhhuViIX53JLxC1tNhG0S6NhdZL2LljoxaC3D3uDRE2d1fCbp0p57znOWfe4cyICSvP85dAHmO8VA9775clvZD0OMa4VY9rEjCEkICs0Wj4Xq/3fVTjvb8p6XkFjTGuTwRmWXbSOXcLOAXIzFYkzUn6YGZ/akmLwAlgB/gK/Aa6ZvYkpfRT7Xb7WFmWX4Ajk7qdYu9jURQrCiE8Au4B7waDQUfSAHgtad45d7Esyx816JqkO8AbM+s45xbM7CmwKOm0vPebkq5Kuh5j3KySQwjfgCVgoSiKX6PAPM+vmdmrYcFOjPHunv4tcMHM1v4HbA+rz6eUKo/GVqvVOtfv9z/9C4QQ9gG3JF2pKprZ+yk8G5VuDC07u9vh3vGOzwjal2ZmGxWwC5wHtoHejODlahCAyxM9nBZa93Dslg+BBzpw6KF/JmndzO6nlB4eaNi4YC6E8Bk4Y2aryrJs1Tk36wyP4neazebS7hcQQrgxfKkfAEdn6LBK6Uq6HWPc/gv7A+GfDXrgsAAAAABJRU5ErkJggg==">
+            <div id="outage-date" class="outage-date">20 Aralık 2026</div>
+          </div>
+          <div class="d-flex gap-2 mb-3">
+              <div id="summary-box-planned" class="summary-box planned active">
+                  <div id="planned-outage-number" class="montserrat blue summary-box-number"></div>
+                  <div class="d-flex flex-column mb-2">
+                      <div class="montserrat blue summary-box-text">Bildirimli</div>
+                      <div class="montserrat blue summary-box-text">Kesinti</div>
+                  </div>
+                  <!-- ICON -->
+                  <div class="icon-container" style="display: block;"><i class="fas fa-check-circle icon"></i></div>
+              </div>
+              <div id="summary-box-reported" class="summary-box reported">
+                  <div id="unplanned-outage-number" class="montserrat blue summary-box-number"></div>
+                  <div class="d-flex flex-column mb-2">
+                      <div class="montserrat blue summary-box-text">Anlık</div>
+                      <div class="montserrat blue summary-box-text">Kesinti</div>
+                  </div>
+                  <!-- ICON -->
+                  <div class="icon-container" style="display: none;"><i class="fas fa-check-circle icon"></i></div>
+              </div>
+          </div>
+          <div id="local-outages-header" class="outage-panel-header d-none">
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAlCAYAAAAuqZsAAAAAAXNSR0IArs4c6QAAAwpJREFUWEftmD1oFFEQx/+za8AP8COQ9/awMGAjihEUCRGJ5wdRUQuxjZVYBcVGNF2CIJhOtLBRhMRGUtgICgaNaCWpRASJkkQ439wFOQjxUrg75h17YRMu2bu9JGdxU+3uvP/w23mzs+89QsSUUgccx9kRfbYa1yIyxcw/qolFdrDW+hSAYQDbqhFXOfaz67rnM5nMVCU6Ukq1EdEYgA2VCGocMwlgHzPPxsUhrfUbACcBFESk23Gc33Giav0ichTAHasjolvGmIG4GBbsD4BNAO4z8404QVK/1voLgL0AXjDzxbg4FkzCN+k3xvTFCZL6lVKjRNQJYJSZ03FxGmCNjMXVyFK/1vodgGMAJonoadQvIn8BjPu+/3J6enqmWPPrVfwRsJXeaVxEzmSz2e/rBhapsbhkf2XmtnUDi2SsbLvQWvcCuGupbdb+G7DW1taNhUKhEKazd93AKmkX0XpvgDUyFvfNl2mwGQApAM+YubucvuIa01q3E9HZaiGWjheR3fOdvQRzhZmfJAZTSl0ioucAnFrBIvpxZt4DwE8EppTqIqLXqwj0U0RGRKQ3l8uZ5eKuOJWe5x0WEfvD3QxglojOhfd2WZw2xoyuIvCiUGXBRKTPcZxhEfkAYHuYbpu5QETehqvc48YYC70mVhYMwGMAFwCo8H91OZvNDnmel6432EIWiOi2MeaefVBPMFvkXZG5ecDM10v3qVSqMwiCYl0R0QljTHFa18IWTWVzc/PWpqamR2HzG2JmO6UL1tLS4jmO8ysEq2hPmBR6EVglQZRSY0R0MKy990RU3PLVYDNEdM0YMxGNkQTsCBF9rAGknDQnIh12GV1yVg1mhalUapfv+z2O4+wXEbtzT2QiQuHG1+ongiDoKDXdRGCJKJYReZ7XIyIPw7r9Njc3157P5/N1B7NASqkBIroZsn9yXTft+37xFGg+pf3F87F6mdZ6MLLqsKdO9pyu/mAWwvO8VyJyOpocEblZ14xZGK31FgAjANpDuJzruofqDhZpFVeJaGcQBIO2hfwDJqPBQOSfxU4AAAAASUVORK5CYII=">
+            <div class="panel-header-lines">
+              <div class="panel-header-first-line">
+                Kesinti
+              </div>
+              <div class="panel-header-second-line">
+                Bildirimleriniz
+              </div>
+            </div>
+          </div>
+          <div class="d-none" id="local-outage-panels"> </div>
+          <div class="outage-panel-header">
+             <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAAAoCAYAAACb3CikAAAAAXNSR0IArs4c6QAABRBJREFUWEfNlwfMZlMQhp9ltRBB9CXaxmrRCbHKIrroRFYNsnoLVu9iCdESluiid6Imeq+rRO+JLrog+nn+zJHjuN+9327+WJP8yf/dM2fue8/MvPOeIfxPbMgk4JgH2BzYAFgQmBv4E/gYeAe4HbgZ+HRiYk8MkJHAIcBGQNe+P4AbgZOBCf0A6gpoDH1OBw6oAn4CPAO8C0wBLACsBMxW+R0FnNgFpguI6xcBOxeBLgVOA17pEXwp4HBg62L9PGDPNjBdQI5OJ3JcBPAENgOe6vq6WF8LuA6YJX6PBU7ttbcNyLrpqO+Oja8Dq6ev+rxPENnNwn4AGB4FbYxHmmL0AjIN8B4wF/A1sCzwfkOAhVLq5i3ANnXKwlFLMwJvA4sAv9exegE5oiiw7YArq40GvxZYunj+K3AW4N5fKv8xwPh4ti9wTr9A3orjfBlYstq0KPAwMGuPNL2UTmBD4MNifargGE/PTluxHyDmUyDagcAZxaYZghf00a4GLon8bwrsFc9N44jqZI5PKbGVJb+ZEx18W4JpSs2OgC2q+ULZMtv2iU0vjx/HJP4weGnjALtD2zVaP6+vkNj46fgh6Fu7gIg6v2DqlHNzn826kB8sSjuiLjr9vwKmj48p+Wd24LMItF9q67O7gJyZOkVHARi4NFtxDeAxQMpvsmfTvFkOuA9Yu3CQfTNwqV/S+9uaUlOS2ExVLu+IYfcl4Bc6U0qzKP1qa0Ay26ZYnKMYhAcHO7cC2S1N1AvCY/GUileLYHsXrXcKcGgFROb0JdouwMXF+vLRMT4aDVzVdSKy34PhtANwRbFhuiAlR792S3SOjOvX7x7PLfDFqq7ZI53iubEuqOe6gAwFfkgjXHa9IQ23raqvXjUA5BlS14kzyTp6s1pwXDg2bFtTZxu3psbFe4B1gO8TI86ZdMiPVdBhwAlJAnhiU8baFwHcIZm7I2/zxT6zhuraGfDpRfHm98KI4vh2jDeZp2YKvqv4pva1Q06Kh1sktr6pdmgbenaGfKDwydOzB57Wx6b6o+gyT8X6qrutVfJJOPvEK7ZNU/OaSUEBlJ12bKFv/hGuTY/IEx8A04YkcHaULNsPLke/c8caUU7MH2n8194uhWZBHhm7Dgrt2g+A7CPXKLi1xvGfHbuAOG3fiLz+lLpiiaiZfsA45JSVvuO1dMVQy/Y80S4gvnBL4Pp480PBEV1A7CZ1iQJKWyXRweNtm0og6o5lKmcvS14l7kxft36stbVz3u5Qy/R/fjCuLSw3leaJDciGDETEj/ZArI/a1euDRWeKVGkWcpM5edUdTlsL1XklkX3Tw189PCEDKQVP6a+2tMi0jZOIvi3+F5QyoA6uFHwyauo3wDp5IfZIkBJlbQPUkIGotuxxzRliqzWZaVI+aubcmZILUMmgHs0ysq1LPGHvytphiSLGZSDqzp1SXn8GnLC9zLlyf/pbLRwui33+vCudxnrx3BHvqG8zT8x4So4xGUhWXi9WV4SmQJ6YNeCdRnOvpLdy/H4+usSPajMvbZLkvU7lDMTLlKynoFXYdpnH/0TDlcJZYrE6W7osywLlwgiB+OeFyOGkXq1v/b0CClwFNioclA4q9/I+0wbGia6QUscOFcR8xXVy/7itdX3NYKzLH14/tGECKaXhJkWLDsbL2mJ4LfF6oo0UiCrL6tfs9X7yOxggzYSdqo0WiNPVKTs5baxA1ozL0OQCYpuP6mf6/icA/wKqI/iG8Pv+twAAAABJRU5ErkJggg==">
+            <div class="panel-header-lines">
+              <div class="panel-header-first-line">
+                Hizmet Kesintisi Olan
+              </div>
+              <div class="panel-header-second-line">
+                İlçeler
+              </div>
+            </div>
+          </div>
+          <div id="feature-panels"></div>
+        </div>
+      </div>
+
+      <div id="outageContainer" class="outage-container">
+        <button id="outage-button" type="button" class="outage-button">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAAXNSR0IArs4c6QAAAi1JREFUSEvtljGMDFEYx3//cYdcopAQuTlXiYQWoSAS0SIuKhS6czMXudARBcVpFC7CzkQnEQqNEKVC0Gi0SFT23gmlhCCZT9662zybvZ3ZXXvFxWsmu/O97/e+/7z/+55YHHFq41HBtqXfvT6LiA+upo9l8xVP2ghD3MOYKAuu+t7g4Zr1nKnf0Pfl5ihO7BYwDXwSvKuafLk4Ezswtgjm5jOd7wT+AmyKjH31XK/7BcdTth/xEqPuco13Apt/6TKpX2hzvyRWmtNLXRrU7YKq5Fyd4Mg4FKoVWm2gFbf7REtWGyhY8DyEh1YbKLjVKaHVVhTsq1/a8f/B3Z4VbeJNcUIBmMsUtQaUSr11yvYCI92upIjYg3Ed8dbVtLMr8Fhi1wwudgv9yzpwdiHTncrg0dRmZMwBX4ENfmKrH8sW5A8Jl+l2u7i2UsepncS4D/xEHMZ4MajO1bSTjKMmHv0pkAmX6XGVLlNWfSepfwFDgH8OC5L5THlo9kH0asWp+fvW6cbKxFVX05WgoXtbyGVEoEbf7nc0v/HuSRt2EUcEn12uV2HiOLH3wHaJCyp40wP0W+t1qgnulCxOzF8C/WWw52HG7EKuy4GKDeVK71lxYucEJ3ohG+xqWNKYcbluhvumFNwLsFldagcwngFrEadcTQ8qSd0PNJD2GDRsWsg4buJJJan/CTy1FMOfZD+Add66A5U6XPRYYrMGlxb/u7tiYA8cnbaDgo1uM09/A8hRM2r1Ls/XAAAAAElFTkSuQmCC" id="outageButtonSvg">
+          <div style="margin-right: 6px;">Kesinti İhbar</div>
+        </button>
+      </div>
+
+      <div id="bedasPanel" class="bedas-panel">
+        <div class="d-flex justify-content-between align-items-center w-full">
+		<a href="https://www.akdenizedas.com.tr/" target="_blanck">
+          <img src="logo.svg" alt="logo">
+		   </a>
+          <img src="data:image/png;base64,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" id="bedasPanelCloseButton">
+        </div>
+        <div class="bedas-panel-body">
+            <div style="margin-bottom: 40px;" class="bedas-panel-section">
+                <a href="https://www.akdenizedas.com.tr/" class="bedas-panel-link">Ana Sayfa</a>
+                <div id="planned-outage-filter" class="bedas-panel-link">Planlanan Bakımlar</div>
+                <div id="unplanned-outage-filter" class="bedas-panel-link">Anlık Kesintiler</div>
+                <a href="https://www.akdenizedas.com.tr/elektrik-kesintisi-sorgulama" class="bedas-panel-link">Haftalık Planlı Bakımlar</a>
+                <!-- <a href="https://www.akdenizedas.com.tr/elektrik-kesintisi" class="bedas-panel-link">Elektrik Kesintisi</a> -->
+                <a href="https://www.akdenizedas.com.tr/formlar/1/bilgi-edinme-basvuru" class="bedas-panel-link">Başvuru Formları</a>
+
+                <a href="https://www.akdenizedas.com.tr/tum-duyurular" class="bedas-panel-link">Duyurular</a>
+                <!-- <a href="https://www.akdenizedas.com.tr/cerez-aydinlatma-metni" class="bedas-panel-link">İzinler</a> -->
+            </div>
+          <div class="bedas-panel-section">
+            <div style="cursor: default;color:#707070;font-size: 25px;" class="bedas-panel-link">İletişim </div>
+            <div style="cursor: default" class="d-flex gap-2">
+              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAAXNSR0IArs4c6QAAA2xJREFUSEvlll1oHFUUx//nums20KAWSv0orYgitYit2+zcO5NQg7QSRQTxoQ9KLaU+tYIBEUtVKCoiSFtoH/rlky++SJX6tuK0wt47iWNhjSCiUASxQtVYaCI7mXvkprt22cx+JJv64jzunPP/ne8dQo+P7/sbrMUzRDwKYCMz1jtXIvzMjO+YcUEInNVa/9KLJHUzUkqtthbvEmEPgFwX+4QIJ621B6IoutrJtiPY87x1gCgT4cG6yCRAnzDT+cHB/Pfut1qtttFaOwbQcwC21O2mkyS3I46/+rUdvC3YZcqMi4ArKf0gBPZWKpULnbJQSj3BjDMA7gFwydp06+Tk5O9ZPu3AQkpZBmgMQDVJao/HcXylW1vc++Hh4TtzuVyZGZsAfGGM3gHAtvpmgqWUEwB9ALjBsaUoin7rBdqw8TxvLZGIAGwgwn6t9bGu4HqJLwEYAni7Maa8FOgNePAkkf0cwJ/M9t7WYVuUseepl4hwAsA3xujicqB1H5JSTQN4iJleiKLKR81ai8BKqXPMeIoZ+6JIH+8DDKXUq8x4H6CPjans7Ab+iRn3EeEBrfWP/YB9399sLbvNmDZGP9wRLKVK3KEoFAbyYRjO9wMeGRm5Y34+/QPAX8bo27uB2RkYo7tetV6CklJl6i0Sb2fYCyTLpiPY84IxIj4EsJviwSaBi8boR5cDVUpN149Iw30OoJiID2qtz5NSqsQMt+yZz3JL3sg0Q5SFoMDtWghgG8CnkiT/VuOw91vyVv9icfSufD55B6DdAMoO7P6+hgqFgcEwDP9uRLjSYKdbLBZvy+dvnQFw1YEzp+5mgB28ofv/BC/0eHb22qpqtXrtZvY4CIKhNLWOt9DjLwE8BtDpNE3emJqautzci37XqeEfBMHdaZq+/e9U+76vrOXKf7nHAKuFk9l0ubYCKDQFUTVGP7JSl4sIXzPzm8aYMOtWfwbgaWa8HkX6vez7Kw8AdAhACuBsktR2x3E8u5QAF4FLpWBUCOuumftY36u1/rBZUEr/NYBbAzpsjJ7oC3x9sOSLAJ0EkG8nxmw3CSHWMCME6IoxlTV9g6/33VtHdMt+gJ8FcH+rqBBUAjBnLX+7ouB20UspjwL0cvN7ZhyJIv3KimTcTmR8fHxgZmZmghnPu0ow41MhsEtrPbcU8D9kwrTo93rLswAAAABJRU5ErkJggg==">
+              <div style="cursor: default" class="bedas-panel-link bold">ALO <a href="tel:186" style="color: #383839;">186</a> AEDAŞ </div>
+            </div>
+            <div class="d-flex gap-2">
+              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAAXNSR0IArs4c6QAAAlJJREFUSEvtVz2IE1EQ/uaRWKjgXWMhNoqdPwcWyXtJkBRno4U/hWB1jRb+VIqCFnqNP4dnd3CijZVYWIlgo4UE8mYr5bzGQtDisLDwFIUTsxkv2UQ2cXffPjm1yZa7M98337yZN7OEnI8x5ogIpgHs6bksEuGStfZJTogBM8rjpHVlBpCLSbYiuBEE9nIenLiNk7hUqhxUSnqq6FoY/pgrFAobReQYQFcBrCPCpLX2uQ+5k1hrwwDKRJi11l6Ig2tdOQnIXQDPmO3+tSb+CmADEbZaa5fi4PV6fWxl5fsnAJ+Z7dhaE38DsL5YLGxuNBof4+DVanVLGLY7wSQSG2MWRbAz5rMkgrkgsDedqS6XzQsi7APkNDPPD6ZazwJ0fvUonjLbA8OKtTaSnAU55yQ2xhwXwQMAX0TorFLyqN1uF5VS10VwJgKWQ8z8OI2Y2XZ5SqXahFLhKwDvncQdB60r9wA5kXKGd5jtqaRvfcV94ggrykIu4shBTxHRFRFs72oUvFl1nw6C5sO0osokrtVq461WeAvAUQDjCSAvme3e/vsUsNcAdqUFkKhYa3MfwFRGKyww24ks4oTqHYBLI14GsAmQbcz8ztWLSYr/KNU+QPHiiKsYETsKMWqnUapHVT2cgd5lEcYvlX/STq6jGByb0UBIu7l+++gDnmWbOSR828knqP9O3A9WBMtE6O5m3heIj+KsqfVXiYeDjK0+XcXdsagU7Wg2m299FPnaGmN2i2CBCB86xK5FwBffad/57aFo9WndBuhwyurjBPIw+LVX/wSPvYAGMTrWXwAAAABJRU5ErkJggg==">
+              <a href="https://www.akdenizedas.com.tr/iletisim-" class="bedas-panel-link bold">İşletme Müdürlükleri</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bedas-panel-button" class="bedas-panel-button">
+	  <a href="https://www.akdenizedas.com.tr/" target="_blanck">
+        <img src="logo.svg" alt="logo">
+		</a>
+        <div class="d-flex gap-2 align-items-center">
+          <div id="bedasPanelSearchButton" class="bedas-container-search" style="cursor: pointer;">
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAnCAYAAAAVW4iAAAAAAXNSR0IArs4c6QAABPJJREFUSEvtlltsFGUUx/9nplsu5Z5A5F4jRTRVScAUNdEA6oOSSEQ2dKa2O5dlQcUQNVWImgoxSlKjoKhlZ3e2687W1CjwACYkBGJsVaIxhkui1gTkYgQiAQqFtjNHZvbisna3sOiTfo/znXN+37nMOYdQ4Gze3D5iyLD+ZQBLEFAFxmQCTgHc5QAdAO8MKk/uLaSf+U75Ai2trdPKnLJGBhQAw4saIHQRcaPWULe1kNxVgBYzOUuEswegm9IKlwHsAuMLEvmg43APiOYQaAUYM7JGCc1ag9RIRJwPygJMs63ShrMPwHhPiGDYl2lNKCSdHuh1kVZrPjt4B8Cdafn39IC8akBAJBIZCWHoPgZmATjlsLB4uVrbOVh8W1pafGL5iDiAZa4sE0LBgLwlV8/zwDCtNwG8COCSQzR3eUA6OJjxzH1TU5MwZXpVO4AlAM72ifbMlfX1J7NJjkbbxztC3wkwyq4AXtIVecO1Gs/ImaY51Eb5LwAmgegNPSCtzQIiMUtjhgHgzKgK32S/399zvQBXPhxLPE9MzSCcPnZ40sSmpvn9XiojseQnzPwEQFFdkbRSjLs6LbGPbxHZ7vL0bfsOXa8/4AEM0/oewGwCr9SUug9LBaRz+QeAsUSo0wKylQLErKNgTGFgSVCRP7shQDRxCES3gfGcrspvZzxwK+Z2ZpKCqtR2QwDT+glAFYGe1RTp3VQOTGs3AwsYeDWoyOtLBWzatHPI8JFn3AIhEvjxTPtwAesYeAXAbl2RHywVEI5ajxFhm6svsDBNVWuPeh6EzcQ8An0FQr/IQpWi1B4uBWJErU4Q7rmSy/1XcplqH17HcWvYtPYS8AAYn2uK9OhATasYNBKz6pnRmpZZrSvyxqsAW8zE3QLoGy9+jC2qIq24VohpWlU28B2AkQB+tnu7Z4dCoYtXAbwajlovg5BOMu/wCXaooaHheLGXG2ZyMcAmgDHpcCiaIsdydbLtmpkp0tr2OpjXpAUuMmh9GfjTQEDqynjkTbrhfYsAXg1QTd4DLggsLFTVWjcaf+UgV8gwraUA3FdV5Hy/BMIBMMYBqHQLJeduu8DOOocE9yedDuA8gx8OKnVfZ5OcHwZ3+PSzvYGI3BYs5t8z0CMQ7YCNjZomfemF2PhoBolCBwMTAGQ9+dtMzjX2QTw+oZyF+9imSiaMJqbfmOwfR1cM6fT7/b35YMOIV0MUXeDojCdFAaX8D9FoW41Nzh4ChgE48o8DvHDFEgvBtJ3AP/wrgAHLtJRwXIvO/x4MGqX/QIjC8fjNZItd7nTVFWn5oDHJExg0RGEzsYlAdwGoEdg3VVX9p1K9J14tir7uPnZuBeH3MRW+Q2e7+/0EZyoLtCsYkN0ZkZpohc77ljXW14vjEGgeOdxMQIemyK95ANNy5+9st7GBhEZmZxExaphwjoB7Cfy0ptSFiwKMaGINQA/pqrwgbFqPEJDIrJcpAFUeOzJxrrsmuo95SpbPuPCImVzF4JCuyNUFAe3t7eXnLvQeAaiHgV8p5e39mRU97cFhXZFXe0ajyWYmfgbAt2AexySMCirSlIKAiGkFGHiLAW+Bco9AmMOMmVpAmhWJJbcSU5emSi+kQ3YSTGt1VTLCZtLd6pYWBRix5H6At+kB2d2ZvOOt+tR3FKClAGu5gIiZCDJoLYFPAHTeAVUXBVxvORaS/xO3GvWy1IZtwAAAAABJRU5ErkJggg==">
+
+          </div>
+          <div class="search-divider opacity-25" style="height: 48px;color: #BFBFBF;"></div>
+          <div id="bedasPanelButton" style="cursor: pointer;">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAnCAYAAACBvSFyAAAAAXNSR0IArs4c6QAAAx1JREFUWEftl09oFGcYxp/nm9nEkKTxTw6pLZKU6qFaBD2IUkpaPJj2EjAebKG0nkzcgZmkmN2NKXuIuwXt7sRJSsmppRTFaCmlLaXFQqEQURSCN3tp/YOakCCJySbZne+1uxIPIUim08Yc9jsNw/O+34/vfead9yMA2HaixTe4vvi8mkuJnu7PpH9g1E60gHKQYN1qApT2Ih5S+BMtJ7afVIdFUANALQeiyPy/BdQikWVjKUJRUz71dywKonasWRSLEKu6qIzZgdN9v5UgnvcqQyxWoHwSa+skuru762YWIh8q6KaQX0lEibrkun3fBs3Djs5P3lJ+vp2Kof2hRcbH7s51DQ9nc0FAaHXFX4OPDkCF+ndQCX3I1cFMuh+ABIIoijuc2KvgwnyQwKVaxcrq+trKW8lkcjZontAlCLrhcvoyxNrqE/9FTcPmeOoJx8lUhU0WNL5QGK/xvPQ4ox+faKIvcYH4AEL1imAQMqOgVEHyp2jZPe9D6XchXH4MC5Y5mFooULzE9lhsgzFndhF+lYD1wbKEUCuZgsasCbrlPlHuE0udVPZE2RNr1xPHnN7tCv4BL5v6bJHStmONPvmel02nQvTFFYU+uZV39hyiyHkh2wYyJy8W31lO4nsAb3vZVOm2HnV6Xze03pDLjY8MDQ3lrc7unaZwOi/mFoE/P+imL1tWslaMwq4Bt+93y7IqxKjb+2i9efnLZHLuWTQlCMuOt4H85p+Zd8xEblteqppJFCHmixBWZ2IAgh2AjAJ8B4WK3TAXiveLPQCuAXhTgC6SIxAZ2VRXEZmYmG2Aad42RDe57qd/rRTiNESuALgtZKsiL4jIsapI4cVc3pwi8AWIByI4CuI4BB9A5Ibnph3LTnwFkiA+X4SYnMxtFsP4OzhEofAGTPMmgF9ElEvqH+/f+fOFhpe3TkJwVqDOEf5GAxzxia9J/HEmk0qWTkpLvRKmtMKoFtmngJdADgeG8LKpxqgdb1VaX9cq8gqpf/ayqXWlmYM6A7AagmHPTR2xnMSvSyE8N33YcuIuwI8A3AOwbcUQK7Lw/yh6DGIdPzL3SCqCAAAAAElFTkSuQmCC">
+          </div>
+        </div>
+
+      </div>
+
+      
+    <div id="toast" class="toast toast-container fade hide" style="background-color: rgba(220, 53, 69, 0.85); color: rgb(255, 255, 255);"><div id="toast-body" class="toast-body">Özelliği kullanabilmek için konum kullanımına izin vermelisiniz.</div></div><div class="ol-viewport" style="position: relative; overflow: hidden; width: 100%; height: 100%;"><div class="ol-unselectable ol-layers" style="position: absolute; width: 100%; height: 100%; z-index: 0;"><div class="ol-layer" style="position: absolute; width: 100%; height: 100%;"><canvas width="1280" height="900" style="position: absolute; left: 0px; transform-origin: left top; transform: matrix(1, 0, 0, 1, 0, 0);"></canvas></div></div><div class="ol-overlaycontainer" style="position: absolute; z-index: 0; width: 100%; height: 100%; pointer-events: none;"></div><div class="ol-overlaycontainer-stopevent" style="position: absolute; z-index: 0; width: 100%; height: 100%; pointer-events: none;"><div class="ol-overlay-container ol-selectable" style="position: absolute; pointer-events: auto; display: none;"><div class="overlay-container" id="overlay">
+        <div id="overlay-close-button" class="overlay-close-button">
+          <svg id="search-clear-button" style="cursor: pointer;" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#212529">
+            <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z">
+            </path>
+          </svg>
+        </div>
+        <div id="overlay-header" class="overlay-header">
+            <div id="overlay-district" class="overlay-district"></div>
+            <div class="overlay-date">
+                <!-- BAŞLANGIÇ TARİH -->
+                 <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAAXNSR0IArs4c6QAAAMdJREFUKFM1z7Euw1EUB+DvRLdOBoPBIPEATUtCsIpFamGsiUXEC4ipD9CpScNmES+gVotOlUgkBqtBUl0sJtf/co3nnO93ck5AYg7n2MEsHnEcPOd5JBbwgAF6qFeojTPsBaOMrjANThNH2Ag6iS30g6WM3tEM3hKHBR2UMyZoZfSJxWCSaOIW68Fr4gW7Gd3jOuiX9DLGaOCuunU+o23cYD8YFriag7gMulGam/4e+MAXVnBR1SfB9y8qcKZav4YanoLp/+wH5z40UnQecW0AAAAASUVORK5CYII=">
+
+                Başlangıç Saati:<span id="overlay-date-first"> </span>
+            </div>
+
+            <!-- BİTİŞ TARİH -->
+            <div class="overlay-date">
+                 <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAAXNSR0IArs4c6QAAANpJREFUKFMt0DErxHEYwPHPj1PKZDAYDMoL0KEIqyxiYWRikbyB6+6hy2xSYrPo3gBWCxOlrgxWgzoWA0l37vd33+15nu/z9DxPkjky4kcVKxjGoz67qpq5nNSN+XUnOTXo2JchyaqOCtaF+yRc4EPYF3awIGyqWZKcCBNZelNSVvHqwLZOIW0Va9S0DJjK0ifGhZZQxhXmhRfhGWtZusWl6I7OhGk8YBI3GM3SMhrYEK574mzRyLlQT0Xy0KJ2ccA7vjGDs268J7T/pUxDv6a57lNKeBLdi3v8ATqtOdncJ5UHAAAAAElFTkSuQmCC">
+
+                Bitiş Saati:<span id="overlay-date-last"> </span>
+            </div>
+
+            <div class="overlay-conc">
+                <span></span><span id="overlay-conc"></span>
+            </div>
+        </div>
+        <div id="overlay-body" class="overlay-body">
+          <div class="header">Etkilenen Mahalleler</div>
+          <div id="chip-container" class="chip-container">
+
+          </div>
+        </div>
+        <div id="overlay-footer" class="overlay-footer">
+          <div class="header">Açıklama</div>
+          <div id="footer-desc" class="footer-desc"></div>
+        </div>
+      </div></div></div></div></div>
+
+  </div>
+
+  <div class="modal fade" id="outage-modal" data-bs-target="#outage-modal" tabindex="-1">
+    <div id="outage-dialog" class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable justify-content-center"><div class="modal-content">
+        <div class="modal-header d-flex justify-content-center align-items-center">
+          <svg width="71" height="67" viewBox="0 0 71 67" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M63.4953 16.4089H54.4333V7.43324C54.4308 5.46259 53.6393 3.57335 52.2325 2.17989C50.8256 0.786421 48.9182 0.00248116 46.9286 0H7.50473C5.51513 0.00248116 3.60774 0.786421 2.20088 2.17989C0.794017 3.57335 0.00254139 5.46259 3.6382e-05 7.43324V46.1442C-0.0036216 47.0416 0.268641 47.9188 0.780609 48.6591C1.29258 49.3994 2.01998 49.9678 2.86607 50.2887C3.38614 50.4882 3.93898 50.5907 4.4967 50.5911C5.1213 50.5916 5.73903 50.4621 6.30983 50.2109C6.88063 49.9597 7.39175 49.5925 7.81003 49.133L16.33 39.8503H16.5667V48.8259C16.5692 50.7966 17.3607 52.6858 18.7675 54.0793C20.1744 55.4728 22.0818 56.2567 24.0714 56.2592H54.67L63.19 65.542C63.6083 66.0013 64.1195 66.3684 64.6902 66.6196C65.261 66.8708 65.8787 67.0004 66.5033 67C67.061 66.9994 67.6138 66.8969 68.1339 66.6976C68.9804 66.3773 69.7082 65.8091 70.2202 65.0686C70.7323 64.3281 71.0043 63.4507 70.9999 62.5532V23.8422C70.9974 21.8715 70.206 19.9823 68.7991 18.5888C67.3923 17.1953 65.4849 16.4114 63.4953 16.4089ZM15.2768 35.162C14.9471 35.1619 14.621 35.23 14.3194 35.362C14.0178 35.494 13.7474 35.687 13.5255 35.9285L4.73336 45.509V7.43324C4.73399 6.70542 5.02617 6.00759 5.54577 5.49294C6.06536 4.97829 6.76991 4.68889 7.50473 4.68827H46.9262C47.6615 4.68826 48.3666 4.97739 48.8867 5.49211C49.4068 6.00682 49.6993 6.70502 49.7 7.43324V32.4147C49.6993 33.1425 49.4072 33.8403 48.8876 34.355C48.368 34.8696 47.6634 35.159 46.9286 35.1596H15.2745L15.2768 35.162ZM66.2666 61.9179L57.4745 52.3374C57.2526 52.0959 56.9821 51.9029 56.6806 51.7709C56.379 51.6389 56.0529 51.5708 55.7231 51.5709H24.0714C23.3366 51.5703 22.632 51.2809 22.1124 50.7663C21.5928 50.2516 21.3006 49.5538 21.3 48.8259V39.8503H46.9286C48.9182 39.8478 50.8256 39.0638 52.2325 37.6704C53.6393 36.2769 54.4308 34.3877 54.4333 32.417V21.0972H63.4953C64.2301 21.0978 64.9346 21.3872 65.4542 21.9019C65.9738 22.4165 66.266 23.1143 66.2666 23.8422V61.9179Z" fill="#0152A3"></path>
+          </svg>
+          <div class="modal-header-text">Kesinti Bildirimi</div>
+            <svg id="success-close" class="success-close" width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17.147 3.174C20.3784 3.17522 23.5093 4.29675 26.0065 6.34753C28.5037 8.3983 30.2126 11.2515 30.8421 14.4209C31.4716 17.5903 30.9828 20.88 29.4588 23.7294C27.9349 26.5789 25.4702 28.8118 22.4845 30.0478C19.4989 31.2838 16.1771 31.4464 13.085 30.5079C9.99298 29.5695 7.32193 27.588 5.52697 24.901C3.732 22.214 2.92417 18.9879 3.24108 15.7721C3.558 12.5563 4.98007 9.54988 7.26501 7.265C8.5598 5.96349 10.0999 4.93176 11.7962 4.22953C13.4924 3.5273 15.3111 3.16854 17.147 3.174ZM17.147 1C13.9534 1 10.8316 1.94701 8.17621 3.72126C5.52085 5.49552 3.45125 8.01733 2.22912 10.9678C1.007 13.9183 0.687232 17.1649 1.31027 20.2971C1.9333 23.4293 3.47116 26.3065 5.72935 28.5647C7.98755 30.8229 10.8647 32.3607 13.9969 32.9837C17.1291 33.6068 20.3757 33.287 23.3262 32.0649C26.2767 30.8428 28.7985 28.7732 30.5727 26.1178C32.347 23.4624 33.294 20.3406 33.294 17.147C33.2943 15.0265 32.8768 12.9267 32.0654 10.9675C31.2541 9.00834 30.0647 7.2282 28.5652 5.72876C27.0658 4.22932 25.2857 3.03995 23.3265 2.22858C21.3673 1.41721 19.2675 0.999737 17.147 1Z" fill="#6D717A" stroke="white"></path>
+              <path d="M23.2337 21.4003L18.9747 17.1413L23.2337 12.8823C23.4615 12.6371 23.5853 12.3131 23.5789 11.9785C23.5726 11.6439 23.4366 11.3248 23.1997 11.0884C22.9628 10.852 22.6434 10.7167 22.3088 10.7111C21.9742 10.7055 21.6504 10.83 21.4057 11.0583L17.1467 15.3173L12.8877 11.0583C12.6428 10.8303 12.3189 10.7062 11.9843 10.7121C11.6496 10.7181 11.3304 10.8537 11.0937 11.0903C10.8571 11.327 10.7215 11.6462 10.7155 11.9809C10.7095 12.3155 10.8337 12.6394 11.0617 12.8843L15.3207 17.1433L11.0627 21.4003C10.9375 21.5172 10.8377 21.6585 10.7695 21.8156C10.7012 21.9726 10.666 22.1421 10.666 22.3133C10.666 22.4846 10.7012 22.654 10.7695 22.811C10.8377 22.9681 10.9375 23.1095 11.0627 23.2263C11.182 23.3472 11.3242 23.4432 11.4809 23.5087C11.6377 23.5742 11.8058 23.6079 11.9757 23.6079C12.1456 23.6079 12.3137 23.5742 12.4705 23.5087C12.6272 23.4432 12.7694 23.3472 12.8887 23.2263L17.1477 18.9673L21.4057 23.2293C21.649 23.4693 21.977 23.6039 22.3187 23.6039C22.6604 23.6039 22.9884 23.4693 23.2317 23.2293C23.3532 23.1101 23.4497 22.9678 23.5156 22.8109C23.5816 22.6539 23.6156 22.4855 23.6158 22.3152C23.616 22.145 23.5823 21.9764 23.5167 21.8194C23.4511 21.6623 23.3549 21.5198 23.2337 21.4003Z" fill="#6D717A" stroke="white"></path>
+            </svg>
+        </div>
+        <div class="modal-body">
+          <form id="firstForm" class="d-flex flex-column align-items-center gap-4 gap-md-5">
+            <div class="d-flex flex-column w-100">
+              <div class="section-header">Kesinti Tipini Seçiniz</div>
+              <div class="d-flex justify-content-between gap-2 pe-1">
+                <label class="container">
+                  <input type="radio" name="outagetype" value="EVDE ENERJİ YOK" required="">
+                  <span class="checkmark">
+                    <img class="checkmark-icon-active" width="72" height="72" src="/radio-icons/home – 2.png" alt="Mahalle Icon">
+                    <img class="checkmark-icon-passive" width="72" height="72" src="/radio-icons/home – 3.png" alt="Mahalle Icon">
+                    <div class="radio-label">Binada</div>
+                    <div class="radio-label">Kesinti</div>
+                  </span>
+                </label>
+                <label class="container">
+                  <input type="radio" name="outagetype" value="SOKAKTA ENERJİ YOK">
+                  <span class="checkmark">
+                    <img class="checkmark-icon-active" width="72" height="72" src="/radio-icons/street – 2.png" alt="Mahalle Icon">
+                    <img class="checkmark-icon-passive" width="72" height="72" src="/radio-icons/street – 3.png" alt="Mahalle Icon">
+                    <div class="radio-label">Sokakta</div>
+                    <div class="radio-label">Kesinti</div>
+                  </span>
+                </label>
+                <label class="container">
+                  <input type="radio" name="outagetype" value="MAHALLEDE ENERJİ YOK">
+                  <span class="checkmark">
+                    <img class="checkmark-icon-active" width="72" height="72" src="/radio-icons/city – 2.png" alt="Mahalle Icon">
+                    <img class="checkmark-icon-passive" "="" width="72" height="72" src="/radio-icons/city – 3.png" alt="Mahalle Icon">
+                    <div class="radio-label">Mahallede</div>
+                    <div class="radio-label">Kesinti</div>
+                  </span>
+                </label>
+              </div>
+            </div>
+            <div class="d-flex flex-column w-100">
+              <div class="section-header">Kişisel Bilgiler</div>
+             <div class="custom-input-group" style="position: relative;">
+  <input minlength="10" maxlength="10" id="tesisat" type="text" placeholder="Tesisat Numaranız" required="">
+  <label>Tesisat Numaranız</label>
+  <span style="position: absolute; bottom: -20px; right: 0; font-size: 10px; color: red;">
+    Faturanızın Sağ Üst Köşesinde
+  </span>
+</div>
+
+              <div class="custom-input-group">
+                <input id="name" type="text" placeholder="Adınız Soyadınız" required="">
+                <label>Adınız Soyadınız</label>
+              </div>
+              <div class="custom-input-group">
+                <input id="tc" minlength="11" maxlength="11" type="text" placeholder="TC Kimlik No">
+                <label>TC Kimlik No</label>
+              </div>
+              <div class="custom-input-group">
+                <input type="email" id="email" placeholder="E-Posta Adresiniz">
+                <label>E-Posta Adresiniz</label>
+              </div>
+              <div class="custom-input-group">
+                <input id="tel" type="text" placeholder="Telefon Numaranız" required="">
+                <label>Telefon Numaranız </label>
+              </div>
+            </div>
+            <button>
+              <div class="button-text">Adres Bilgisi Girin</div>
+            </button>
+          </form>
+        </div>
+      </div></div>
+  </div>
+
+  <div id="loading-screen" class="loading-screen d-none">
+      <div class="loading-content">
+          <div class="poppins-bold blue" style="font-size:20px">Lütfen Bekleyiniz</div>
+          <img src="loading.svg" alt="logo" style="width: 30%; height: 35%;">
+          <div>Kesinti Bilgileri Yükleniyor</div>
+      </div>
+  </div>
+
+
+
+
+</body></html>

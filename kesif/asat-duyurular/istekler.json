@@ -1,0 +1,4 @@
+{
+  "durum": "yukleme hatasi: Page.goto: net::ERR_TIMED_OUT at https://www.asat.gov.tr/tr/1/duyurular\nCall log:\n  - navigating to \"https://www.asat.gov.tr/tr/1/duyurular\", waiting until \"networkidle\"\n",
+  "istekler": []
+}
