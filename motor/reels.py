@@ -17,6 +17,7 @@ from haber import CIKTI, DEPO, ILCELER, KATEGORILER, TR, etiket, metni_al  # noq
 import haber  # noqa: E402
 import reels_video  # noqa: E402
 import gunluk  # noqa: E402
+import kanca  # noqa: E402
 from ses import seslendir  # noqa: E402
 
 
@@ -52,12 +53,17 @@ Kurallar:
 - Kendi cümlelerinle yaz, kaynağı kopyalama.
 - Sıradan kişilerin adını yazma; suç haberlerinde "şüpheli", "iddiaya göre" kullan; kanlı ayrıntı verme.
 - Emin değilsen ya da reklamsa "uygun": false.
+{kanca.KURALLAR}
+Ekran başlığı için şu kalıplardan habere uyan 3 FARKLI aday yaz:
+{kanca.FORMULLER}
+Seslendirmede "Bugün", "Bu haberde" gibi dolgu girişler yok; doğrudan olayla başla.
 Başlık: {h['baslik']}
 Metin:
 {metin[:5000]}
 JSON:
 {{"uygun": true/false,
- "baslik": "ekranda görünecek, en fazla 55 karakter, çarpıcı ama doğru",
+ "basliklar": [{{"formul": "kalıp adı", "metin": "ekranda görünecek, en fazla 55 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
+ "baslik": "adaylardan en iyisi",
  "seslendirme": "spikerin okuyacağı 2 kısa cümle, toplam 22-30 kelime, konuşma dilinde akıcı Türkçe; rakamları okunuşlarıyla yaz (ör. 'on milyon lira')",
  "kategori": "{'/'.join(KATEGORILER)} içinden biri",
  "ilce": "{', '.join(ILCELER)} içinden biri ya da boş",
@@ -98,42 +104,65 @@ def main():
         if any(benzer(icerik["baslik"], x["baslik"]) or benzer(icerik["baslik"], x["orijinal"]) for x in secilen):
             print("Aynı olay, atlandı:", icerik["baslik"])
             continue
+        icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:70]
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
-        foto = foto_bul(sorgular, kullanilan_foto)
-        if foto:
+        fotolar = []
+        for _ in range(2):   # her ~4 sn'de görüntü değişsin diye 2 fotoğraf
+            foto = foto_bul(sorgular, kullanilan_foto)
+            if not foto:
+                break
             kullanilan_foto.append(foto["id"])
-        secilen.append({**icerik, "kaynak": h["kaynak"], "adres": adres, "foto": foto, "orijinal": h["baslik"]})
+            fotolar.append(foto)
+        foto = fotolar[0] if fotolar else None
+        secilen.append({**icerik, "kaynak": h["kaynak"], "adres": adres, "foto": foto, "fotolar": fotolar,
+                        "orijinal": h["baslik"]})
         print("Seçildi:", icerik["baslik"])
     if len(secilen) < 3:
         print("3 uygun haber çıkmadı, video üretilmedi.")
         return
 
     tarih = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
-    metinler = ["Antalya'da bugün öne çıkan üç haber. Hazırsan başlıyoruz."]
+    ozet = "\n".join(f"- {x['baslik']} | vurgu: {(x.get('vurgu') or {}).get('deger', '')}" for x in secilen)
+    try:
+        istem = (
+            "Bu 3 Antalya haberinden 'Günün 3 Haberi' Reels videosunun AÇILIŞ KANCASINI yaz.\n"
+            "Video ilk 2 saniyede izleyiciyi tutmalı. Selam, 'bu videoda', 'merhaba' YOK.\n"
+            "En çarpıcı somut bilgiyle (sayı, yer) doğrudan aç; sadece haberlerde olan bilgiyi kullan, abartma.\n"
+            + kanca.KURALLAR + "\nHaberler:\n" + ozet + "\n"
+            'JSON: {"ses": "spikerin ilk cümlesi, en fazla 14 kelime, rakamları okunuşuyla", '
+            '"ekran": "ekrandaki dev yazı, en fazla 6 kelime, rakamlar rakamla"}')
+        kk = json_uret(istem, sicaklik=0.5)
+    except Exception as e:
+        print("Kanca üretilemedi:", e)
+        kk = {}
+    ekran_kancasi = (kk.get("ekran") or secilen[0]["baslik"])[:48]
+    ses_kanca = (kk.get("ses") or "").strip()
+    print("Kanca:", ekran_kancasi, "|", ses_kanca)
+    metinler = [(ses_kanca + " " if ses_kanca else "") + "Antalya'da bugün konuşulan üç haber."]
     gecisler = ["İlk olarak, ", "Gelelim ikinci habere. ", "Ve son olarak, "]
     for i, s in enumerate(secilen):
         metinler.append(gecisler[i] + s["seslendirme"].strip())
     metinler += ["Antalya'yı kaçırmamak için takip et."]
     ses = seslendir(metinler)
     dosya = f"reels-{simdi.strftime('%Y%m%d-%H%M')}.mp4"
-    sure = reels_video.uret(tarih, secilen, [s["foto"]["yol"] if s["foto"] else None for s in secilen],
-                            ses, metinler, CIKTI / dosya)
+    sure = reels_video.uret(tarih, secilen, [[f["yol"] for f in s["fotolar"]] for s in secilen],
+                            ses, metinler, CIKTI / dosya, ekran_kancasi=ekran_kancasi)
 
-    satirlar = [f"🎬 Antalya'da bugün: günün 3 haberi ({tarih})", ""]
+    satirlar = [f"Antalya'da bugün: " + "; ".join(x["baslik"] for x in secilen) + ".", ""]
+    satirlar += [f"Antalya haberleri, {tarih}:"]
     for i, s in enumerate(secilen):
-        satirlar.append(f"{i + 1}️⃣ {s['baslik']}")
+        satirlar.append(f"{i + 1}. {s['baslik']}" + (f" ({s['ilce']})" if s.get("ilce") else ""))
     satirlar += ["", "Kaynaklar: " + ", ".join(dict.fromkeys(s["kaynak"] for s in secilen))]
-    kredi = [s["foto"]["kredi"] for s in secilen if s["foto"]]
+    kredi = [f["kredi"] for s in secilen for f in s["fotolar"]]
     if kredi:
         satirlar.append("Temsili görseller: " + "; ".join(k.replace("Görsel: ", "") for k in kredi))
-    satirlar += ["", "Her akşam günün özeti burada. Takip et, Antalya'yı kaçırma 📍", ""]
-    etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde", "#gününözeti", "#reels"]
-    etiketler += [etiket(s["ilce"]) for s in secilen if s.get("ilce")][:3]
-    satirlar.append(" ".join(dict.fromkeys(etiketler)))
+    satirlar += ["", "Her akşam Antalya'nın günü 1 dakikada burada. Takip et 📍", ""]
+    etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde"] + [etiket(s["ilce"]) for s in secilen if s.get("ilce")]
+    satirlar.append(" ".join(kanca.etiket_sinirla(etiketler)))
     sonuc_yolu.write_text(json.dumps({
         "paylas": True, "tur": "reel", "gunluk": "reels", "dosya": f"cikti/{dosya}", "sure": round(sure, 1),
         "caption": "\n".join(satirlar),
-        "haberler": [{k: v for k, v in s.items() if k != "foto"} for s in secilen],
+        "haberler": [{k: v for k, v in s.items() if k not in ("foto", "fotolar")} for s in secilen],
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Reels hazır:", dosya)
 

@@ -72,7 +72,7 @@ def kisa_adres(adres):
 
 
 def metin_olustur(aralik, kayitlar):
-    satirlar = [f"💊 ANTALYA NÖBETÇİ ECZANELER", aralik, ""]
+    satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}. Tüm ilçeler, telefon ve adresler aşağıda 👇", ""]
     for k in kayitlar:
         satirlar.append(f"📍 {tr_buyuk(k['ilce'])}")
         for e in k["eczaneler"]:
@@ -86,7 +86,7 @@ def metin_olustur(aralik, kayitlar):
     son = "\n\n" + " ".join(etiketler)
     if len(govde) + len(son) > 2150:
         # Sığmazsa adresleri çıkar, her eczane tek satır
-        satirlar = [f"💊 ANTALYA NÖBETÇİ ECZANELER", aralik, ""]
+        satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}. Tüm ilçeler ve telefonlar aşağıda 👇", ""]
         for k in kayitlar:
             satirlar.append(f"📍 {tr_buyuk(k['ilce'])}")
             satirlar += [f"• {e['ad']}" + (f" · {e['tel']}" if e["tel"] else "") for e in k["eczaneler"]]
@@ -94,7 +94,7 @@ def metin_olustur(aralik, kayitlar):
                      "Gitmeden önce telefonla teyit etmeni öneririz.", "", "Kaydet, gece lazım olur 🔖"]
         govde = "\n".join(satirlar)
     if len(govde) + len(son) > 2150:
-        satirlar = [f"💊 ANTALYA NÖBETÇİ ECZANELER", aralik, ""]
+        satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}.", ""]
         for k in kayitlar:
             satirlar.append(f"📍 {tr_buyuk(k['ilce'])}: " + " | ".join(f"{e['ad']} {e['tel']}" for e in k["eczaneler"]))
         satirlar += ["", "Gitmeden önce telefonla teyit etmeni öneririz. Kaynak: Antalya Eczacı Odası",

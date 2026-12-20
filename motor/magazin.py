@@ -21,6 +21,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hikaye  # noqa: E402
 from foto import foto_bul  # noqa: E402
+import kanca  # noqa: E402
 from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, DURUM, TR, etiket, kimlik, metni_al  # noqa: E402
 from haber import durum_oku as haber_durum_oku, durum_yaz as haber_durum_yaz  # noqa: E402
@@ -126,6 +127,10 @@ Kesin kurallar:
 - Tanınmış olmayan kişilerin ve çocukların adını yazma.
 - Metin bu başlığın haberini içermiyorsa, reklam/tanıtımsa, suç/kaza/ölüm içeriyorsa ya da dedikoduya dayanıyorsa "uygun": false ver.
 
+{kanca.KURALLAR}
+Başlık için şu kalıplardan habere uyan 3 FARKLI tanesiyle 3 aday yaz:
+{kanca.FORMULLER}
+
 Başlık: {haber['baslik']}
 Kaynak: {haber['kaynak']}
 Metin:
@@ -135,7 +140,8 @@ JSON döndür:
 {{"uygun": true/false,
  "unlu": "haberin merkezindeki TANINMIŞ kişinin adı soyadı (sanatçı, sporcu, oyuncu vb.); yoksa boş",
  "unlu_instagram": "metinde @ile ya da instagram.com/ ile AÇIKÇA geçen Instagram kullanıcı adı (@ olmadan); metinde yoksa boş — ASLA tahmin etme",
- "baslik": "en fazla 70 karakter, merak uyandıran ama doğru",
+ "basliklar": [{{"formul": "kalıp adı", "metin": "en fazla 65 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
+ "baslik": "adaylardan en iyisi",
  "ozet": "2-3 cümle, en fazla 260 karakter",
  "etiket": "{'/'.join(ETIKETLER)} içinden biri",
  "gorsel": ["TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, en özelden genele, 2-4 kelime; sahne/mekân/nesne anlat (ör. 'concert crowd lights', 'red carpet event', 'beach sunset antalya'); KİŞİ ADI YAZMA"]}}"""
@@ -202,6 +208,7 @@ def main():
         if not icerik.get("uygun"):
             print("Uygun bulunmadı:", h["baslik"])
             continue
+        icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
         unlu = (icerik.get("unlu") or "").strip()
         insta = instagram_dogrula(icerik.get("unlu_instagram"), metin)
         et = icerik.get("etiket") if icerik.get("etiket") in ETIKETLER else "Magazin"
@@ -217,6 +224,7 @@ def main():
         etiketler = ["#antalya", "#antalyamagazin", "#magazin", "#antalyacebimde", etiket(et)]
         if unlu:
             etiketler.append(etiket(unlu))
+        etiketler = kanca.etiket_sinirla(etiketler)
         satirlar = [f"✨ {icerik['baslik']}", "", icerik["ozet"], ""]
         if insta:
             satirlar += [f"📸 Paylaşımları için: @{insta}", ""]

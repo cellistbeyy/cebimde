@@ -29,10 +29,11 @@ def hashtag(s):
 
 
 def metin_olustur(tarih_yazi, kayitlar):
+    ilceler = ", ".join(k["ilce"] for k in kayitlar[:6]) + (" ve diğerleri" if len(kayitlar) > 6 else "")
     satirlar = [
-        f"⚡ BUGÜN ANTALYA'DA ELEKTRİK KESİNTİSİ · {tarih_yazi}",
+        f"⚡ Antalya elektrik kesintisi, {tarih_yazi}: {ilceler}. Saatler ve mahalleler aşağıda 👇",
         "",
-        "Elektrikler saat kaçta gelecek? AEDAŞ'ın planlı bakım verisine göre bugün kesinti olan bölgeler:",
+        "AEDAŞ'ın planlı bakım verisine göre bugün kesinti olan bölgeler ve elektriklerin geleceği saatler:",
         "",
     ]
     for k in kayitlar:
@@ -43,8 +44,7 @@ def metin_olustur(tarih_yazi, kayitlar):
         "",
         "Komşuna gönder, bilmeyen kalmasın 🔁",
     ]
-    etiketler = ["#antalya", "#elektrikkesintisi", "#antalyaelektrikkesintisi", "#aedas"]
-    etiketler += [hashtag(k["ilce"]) for k in kayitlar[:8]]
+    etiketler = ["#antalya", "#elektrikkesintisi", "#antalyaelektrikkesintisi", "#aedas", "#antalyacebimde"]
     govde = "\n".join(satirlar)
     son = "\n\n" + " ".join(etiketler)
     if len(govde) + len(son) > 2150:  # Instagram sınırı 2200

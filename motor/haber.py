@@ -22,6 +22,7 @@ from gemini import json_uret  # noqa: E402
 import hikaye  # noqa: E402
 from tasarim import haber_karti_fotolu  # noqa: E402
 from foto import foto_bul  # noqa: E402
+import kanca  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
 CIKTI, DURUM = KOK / "cikti", KOK / "durum"
@@ -145,6 +146,11 @@ Kesin kurallar:
 - Kanlı/korkutucu ayrıntı verme.
 - Metin bu başlığın haberini içermiyorsa, bir reklam/tanıtım yazısıysa ya da bilgiler belirsizse "uygun": false ver.
 
+{kanca.KURALLAR}
+Başlık için şu kalıplardan haberin gerçeğine uyan 3 FARKLI tanesiyle 3 aday yaz:
+{kanca.FORMULLER}
+Özetin ilk cümlesi en önemli bilgiyi versin (Instagram açıklamada ilk ~125 karakter görünüyor).
+
 Başlık: {haber['baslik']}
 Kaynak: {haber['kaynak']}
 Haber metni:
@@ -152,7 +158,8 @@ Haber metni:
 
 JSON döndür:
 {{"uygun": true/false,
- "baslik": "en fazla 70 karakterlik çarpıcı ama doğru başlık",
+ "basliklar": [{{"formul": "kalıp adı", "metin": "en fazla 65 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
+ "baslik": "adaylardan en iyisi",
  "ozet": "2-3 cümle, en fazla 320 karakter",
  "kategori": "{'/'.join(KATEGORILER)} kategorilerinden biri",
  "ilce": "haberin geçtiği Antalya ilçesi ({', '.join(ILCELER)}) ya da boş",
@@ -223,6 +230,8 @@ def main():
         if not icerik.get("uygun"):
             print("Uygun bulunmadı, atlandı:", h["baslik"])
             continue
+        icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
+        print("Başlık:", icerik["baslik"], "| puan", kanca.puan(icerik["baslik"]))
         dosya = f"haber-{simdi.strftime('%Y%m%d-%H%M')}.jpg"
         kategori = icerik.get("kategori") or "Gündem"
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()]
@@ -236,6 +245,7 @@ def main():
         etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde", etiket(kategori)]
         if icerik.get("ilce"):
             etiketler.append(etiket(icerik["ilce"]))
+        etiketler = kanca.etiket_sinirla(etiketler)
         caption = (f"{'🔴 SON DAKİKA · ' if son_dakika else '📰 '}{icerik['baslik']}\n\n{icerik['ozet']}\n\n"
                    f"Kaynak: {h['kaynak']}\n" + (f"{foto['kredi']} (temsili)\n" if foto else "") +
                    f"\nAntalya'da bugün ne oluyor? Takipte kal 📍\n\n" + " ".join(etiketler))
