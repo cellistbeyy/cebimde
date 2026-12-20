@@ -61,6 +61,7 @@ JSON:
  "seslendirme": "spikerin okuyacağı 2 kısa cümle, toplam 22-30 kelime, konuşma dilinde akıcı Türkçe; rakamları okunuşlarıyla yaz (ör. 'on milyon lira')",
  "kategori": "{'/'.join(KATEGORILER)} içinden biri",
  "ilce": "{', '.join(ILCELER)} içinden biri ya da boş",
+ "vurgu": {{"deger": "metindeki EN çarpıcı somut bilgi, en fazla 3 kelime (ör. '10,8 milyon TL', '4,1 büyüklüğünde', '27 lojman'); yoksa boş", "etiket": "bu bilginin ne olduğu, en fazla 4 kelime (ör. 'kesilen toplam ceza')"}},
  "gorsel": ["TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, özelden genele, 2-4 kelime, kişi adı yok"]}}"""
     return json_uret(istem, sicaklik=0.4)
 
@@ -108,8 +109,10 @@ def main():
         return
 
     tarih = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
-    metinler = ["Antalya'da bugün öne çıkan üç haber, kırk beş saniyede."]
-    metinler += [f"{['Bir', 'İki', 'Üç'][i]}. " + s["seslendirme"] for i, s in enumerate(secilen)]
+    metinler = ["Antalya'da bugün öne çıkan üç haber. Hazırsan başlıyoruz."]
+    gecisler = ["İlk olarak, ", "Gelelim ikinci habere. ", "Ve son olarak, "]
+    for i, s in enumerate(secilen):
+        metinler.append(gecisler[i] + s["seslendirme"].strip())
     metinler += ["Antalya'yı kaçırmamak için takip et."]
     ses = seslendir(metinler)
     dosya = f"reels-{simdi.strftime('%Y%m%d-%H%M')}.mp4"

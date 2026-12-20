@@ -3,3 +3,4 @@ requests
 trafilatura
 googlenewsdecoder
 edge-tts
+numpy

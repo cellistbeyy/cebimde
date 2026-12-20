@@ -13,7 +13,7 @@ KIRMIZI = (200, 16, 30)
 KOYU_KIRMIZI = (110, 6, 16)
 SARI = (255, 214, 0)
 PAD = 0.45          # her sahnenin sesinden sonra bırakılan sessizlik (sn)
-FOTO_Y = 1180       # fotoğraf alanının yüksekliği
+FOTO_Y = 1000       # fotoğraf alanının yüksekliği
 
 
 def yumusak(t):
@@ -82,30 +82,76 @@ def pin_katmani(ilce):
 
 # ---------------------------------------------------------------- sahneler
 class Giris:
-    def __init__(self, tarih, sure_sn):
+    """Kanca: üstte 'GÜNÜN 3 HABERİ', altta sırayla kayarak gelen 3 haber önizleme kartı."""
+
+    def __init__(self, tarih, sure_sn, haberler, fotolar):
         self.sure = sure_sn
         self.zemin = gecis_zemin(TURKUAZ, KOYU)
-        self.gunun = katman_metin(["GÜNÜN"], f("Poppins-Bold.ttf", 170), BEYAZ, 190)
-        self.uc = katman_metin(["3"], f("Poppins-Bold.ttf", 420), TURUNCU, 440)
-        self.haberi = katman_metin(["HABERİ"], f("Poppins-Bold.ttf", 170), BEYAZ, 190)
-        self.tarih = katman_metin([tarih], f("Poppins-Medium.ttf", 54), (225, 245, 248), 64, golge=False)
-        self.alt = katman_metin(["Antalya'da bugün neler oldu?"], f("Inter-SemiBold.otf", 48), BEYAZ, 60, golge=False)
+        bf = f("Poppins-Bold.ttf", 120)
+        self.gunun = katman_metin(["GÜNÜN"], bf, BEYAZ, 140)
+        self.uc = katman_metin(["3"], bf, TURUNCU, 140)
+        self.haberi = katman_metin(["HABERİ"], bf, BEYAZ, 140)
+        self.tarih = katman_metin([tarih + " · Antalya"], f("Poppins-Medium.ttf", 44), (225, 245, 248), 54,
+                                  golge=False)
+        self.kartlar = [self._kart(i + 1, h, fotolar[i]) for i, h in enumerate(haberler)]
+
+    def _kart(self, no, h, foto):
+        W_, H_ = 960, 250
+        k = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
+        d = ImageDraw.Draw(k)
+        d.rounded_rectangle((0, 0, W_ - 1, H_ - 1), radius=34, fill=(255, 255, 255, 245))
+        if foto:
+            fimg = Image.open(foto).convert("RGB")
+            oran = max(210 / fimg.width, 210 / fimg.height)
+            fimg = fimg.resize((int(fimg.width * oran) + 1, int(fimg.height * oran) + 1), Image.LANCZOS)
+            x, y = (fimg.width - 210) // 2, (fimg.height - 210) // 2
+            fimg = fimg.crop((x, y, x + 210, y + 210))
+        else:
+            fimg = gecis_zemin(KIRMIZI, KOYU_KIRMIZI).resize((210, 210))
+        m = Image.new("L", (210, 210), 0)
+        ImageDraw.Draw(m).rounded_rectangle((0, 0, 209, 209), radius=26, fill=255)
+        k.paste(fimg, (20, 20), m)
+        d.ellipse((150, 150, 222, 222), fill=KIRMIZI)
+        d.text((186, 187), str(no), font=f("Poppins-Bold.ttf", 44), fill=BEYAZ, anchor="mm")
+        kat = tr_buyuk(h.get("kategori") or "GÜNDEM")
+        d.text((260, 34), kat + (f"  ·  {h['ilce']}" if h.get("ilce") else ""), font=f("Inter-Bold.otf", 28),
+               fill=KIRMIZI)
+        for boyut in (44, 40, 36):
+            tf = f("Poppins-Bold.ttf", boyut)
+            sat = sar(d, h["baslik"], tf, W_ - 300)
+            if len(sat) <= 3:
+                break
+        y = 80
+        for s_ in sat[:3]:
+            d.text((260, y), s_, font=tf, fill=(30, 30, 36))
+            y += int(boyut * 1.18)
+        return k
 
     def kare(self, t):
         im = self.zemin.copy()
-        imza(im, 70, 120, yukseklik=80)
-        x = int(-700 + 770 * yumusak(t / 0.45))
-        im.paste(self.gunun, (x, 420), self.gunun)
-        p = yumusak((t - 0.25) / 0.4)
+        imza(im, 60, 110, yukseklik=72)
+        a = yumusak(t / 0.35)
+        x = int(-600 + 660 * a)
+        im.paste(self.gunun, (x, 220), self.gunun)
+        p = yumusak((t - 0.15) / 0.35)
         if p > 0:
-            olcek = 0.4 + 0.6 * p + 0.08 * math.sin(min(1, p) * math.pi)
+            olcek = 0.5 + 0.5 * p + 0.08 * math.sin(min(1, p) * math.pi)
             uc = self.uc.resize((max(1, int(self.uc.width * olcek)), max(1, int(self.uc.height * olcek))))
-            im.paste(uc, (int(540 - uc.width / 2), int(860 - uc.height / 2)), uc)
-        x2 = int(VW + 50 - (VW - 20) * yumusak((t - 0.45) / 0.45))
-        im.paste(self.haberi, (x2, 1100), self.haberi)
-        a = yumusak((t - 0.8) / 0.5)
-        im.paste(saydam(self.tarih, a), (75, 1360), saydam(self.tarih, a))
-        im.paste(saydam(self.alt, a), (75, 1450), saydam(self.alt, a))
+            im.paste(uc, (int(60 + self.uc.width / 2 - uc.width / 2), int(360 + self.uc.height / 2 - uc.height / 2)), uc)
+        hedef = 60 + self.uc.width - 4
+        x2 = int(VW + 40 - (VW + 40 - hedef) * yumusak((t - 0.25) / 0.35))
+        im.paste(self.haberi, (x2, 360), self.haberi)
+        ta = yumusak((t - 0.5) / 0.4)
+        s_ = saydam(self.tarih, ta)
+        im.paste(s_, (64, 545), s_)
+        for i, k in enumerate(self.kartlar):
+            ka = yumusak((t - 0.55 - i * 0.28) / 0.4)
+            if ka <= 0:
+                continue
+            kx = int(60 + (VW) * (1 - ka))
+            ky = 680 + i * 280
+            kk = saydam(k, ka)
+            im.paste(kk, (kx, ky), kk)
         return im
 
 
@@ -173,7 +219,29 @@ class Haber:
                 kz.append((an, an + dt))
                 an += dt
             self.zaman.append(kz)
-        self.alt_font = f("Poppins-Bold.ttf", 66)
+        self.alt_font = f("Poppins-Bold.ttf", 60)
+        # vurgu kartı: haberin en çarpıcı bilgisi (ör. "10,8 milyon TL" / "kesilen ceza")
+        v = h.get("vurgu") or {}
+        self.vurgu = None
+        if v.get("deger"):
+            self.vurgu = self._vurgu_karti(str(v["deger"]), str(v.get("etiket") or ""))
+        else:  # yedek: boşluk kalmasın
+            self.vurgu = self._vurgu_karti(h.get("ilce") or "Antalya", f"{(h.get('kategori') or 'Gündem').lower()} haberi")
+
+    def _vurgu_karti(self, deger, etiket):
+        W_, H_ = 960, 250
+        k = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
+        d = ImageDraw.Draw(k)
+        d.rounded_rectangle((0, 0, W_ - 1, H_ - 1), radius=34, fill=(255, 255, 255, 250))
+        d.rounded_rectangle((0, 0, 22, H_ - 1), radius=10, fill=KIRMIZI)
+        for boyut in (104, 92, 80, 68, 58):
+            df = f("Poppins-Bold.ttf", boyut)
+            if yazi_genislik(d, tr_buyuk(deger), df) <= W_ - 100:
+                break
+        d.text((56, 30), tr_buyuk(deger), font=df, fill=KIRMIZI)
+        if etiket:
+            d.text((58, 40 + int(boyut * 1.15)), etiket, font=f("Inter-SemiBold.otf", 40), fill=(70, 70, 80))
+        return k
 
     def kare(self, t):
         im = self.zemin.copy()
@@ -208,7 +276,12 @@ class Haber:
             if kz[0][0] <= t < (self.zaman[p_i + 1][0][0] if p_i + 1 < len(self.zaman) else self.sure):
                 self._altyazi(d, self.parcalar[p_i], kz, t)
                 break
-        im.paste(self.kaynak, (65, FOTO_Y + 70), self.kaynak)
+        im.paste(self.kaynak, (65, FOTO_Y + 60), self.kaynak)
+        if self.vurgu:
+            va = yumusak((t - 0.7) / 0.45)
+            if va > 0:
+                vk = saydam(self.vurgu, va)
+                im.paste(vk, (60, int(1130 + 80 * (1 - va))), vk)
         return im
 
     def _altyazi(self, d, kelimeler, kz, t):
@@ -223,10 +296,12 @@ class Haber:
             sw += (bosluk if sat else 0) + w
             sat.append(i)
         satirlar.append(sat)
-        y = 1400
+        y = 1420 if self.vurgu else 1200
+        kutu_y2 = y + 88 * len(satirlar) + 10
+        d.rounded_rectangle((70, y - 18, VW - 170, kutu_y2), radius=28, fill=(60, 4, 12))
         for s in satirlar:
             toplam = sum(genislikler[i] for i in s) + bosluk * (len(s) - 1)
-            x = (VW - toplam) / 2
+            x = (VW - 100 - toplam) / 2
             for i in s:
                 aktif = kz[i][0] <= t
                 d.text((x + 3, y + 4), kelimeler[i], font=font, fill=(40, 0, 6))
@@ -261,25 +336,45 @@ class Kapanis:
 
 # ---------------------------------------------------------------- üretim
 def ses_birlestir(parcalar, cikis):
+    """Parçaları tek tek temizler (baş/son tıslama ve tık sesleri), aralara sessizlik koyup birleştirir."""
+    import numpy as np
+    tum = []
+    for yol, _ in parcalar:
+        with wave.open(yol) as w:
+            x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32)
+        # baştaki/sondaki çok sessiz kısımları kırp (nefes/tıslama)
+        esik = 0.02 * max(1.0, np.abs(x).max())
+        dolu = np.where(np.abs(x) > esik)[0]
+        if len(dolu):
+            x = x[max(0, dolu[0] - 1200): dolu[-1] + 2400]
+        # yumuşak giriş/çıkış: parça geçişlerinde 'çıt' sesi olmasın
+        g = min(len(x) // 4, int(24000 * 0.03))
+        c = min(len(x) // 4, int(24000 * 0.08))
+        if g:
+            x[:g] *= np.linspace(0, 1, g)
+        if c:
+            x[-c:] *= np.linspace(1, 0, c)
+        tum.append(x)
+        tum.append(np.zeros(int(24000 * PAD), dtype=np.float32))
+    y = np.concatenate(tum)
     with wave.open(cikis, "wb") as o:
         o.setnchannels(1)
         o.setsampwidth(2)
         o.setframerate(24000)
-        for yol, _ in parcalar:
-            with wave.open(yol) as w:
-                o.writeframes(w.readframes(w.getnframes()))
-            o.writeframes(b"\x00\x00" * int(24000 * PAD))
+        o.writeframes(np.clip(y, -32768, 32767).astype("<i2").tobytes())
+    return [len(tum[2 * k]) / 24000 for k in range(len(parcalar))]
 
 
 def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis):
-    sahneler = [Giris(tarih, ses_parcalari[0][1] + PAD)]
-    for i, h in enumerate(haberler):
-        sahneler.append(Haber(i + 1, len(haberler), h, fotolar[i], ses_parcalari[i + 1][1] + PAD, ses_metinleri[i + 1]))
-    sahneler.append(Kapanis(ses_parcalari[-1][1] + PAD + 0.6))
     cikis = Path(cikis)
     sessiz = cikis.with_suffix(".sessiz.mp4")
     ses = cikis.with_suffix(".wav")
-    ses_birlestir(ses_parcalari, str(ses))
+    muzik_yolu = cikis.with_suffix(".muzik.wav")
+    sureler = ses_birlestir(ses_parcalari, str(ses))   # temizlenmiş gerçek süreler
+    sahneler = [Giris(tarih, sureler[0] + PAD, haberler, fotolar)]
+    for i, h in enumerate(haberler):
+        sahneler.append(Haber(i + 1, len(haberler), h, fotolar[i], sureler[i + 1] + PAD, ses_metinleri[i + 1]))
+    sahneler.append(Kapanis(sureler[-1] + PAD + 0.6))
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{VW}x{VH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
                           "-crf", "24", "-pix_fmt", "yuv420p", str(sessiz)], stdin=subprocess.PIPE)
@@ -291,10 +386,19 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis):
             kare_sayisi += 1
     p.stdin.close()
     p.wait()
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(sessiz), "-i", str(ses),
+    import muzik
+    muzik.uret(kare_sayisi / FPS + 1, muzik_yolu)
+    # Ses: hafif gürültü temizliği + seviye; müzik çok kısık ve konuşurken daha da kısılıyor (ducking)
+    filtre = ("[1:a]aresample=48000,highpass=f=70,afftdn=nf=-28,dynaudnorm=f=150:g=9,"
+              "aformat=channel_layouts=stereo,asplit=2[ses][yan];"
+              "[2:a]volume=0.16[muz];"
+              "[muz][yan]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[muzk];"
+              "[ses][muzk]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(sessiz), "-i", str(ses), "-i", str(muzik_yolu),
+                    "-filter_complex", filtre, "-map", "0:v", "-map", "[a]",
                     "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-b:a", "128k", "-shortest",
                     "-movflags", "+faststart", str(cikis)], check=True)
-    sessiz.unlink(missing_ok=True)
-    ses.unlink(missing_ok=True)
+    for gecici in (sessiz, ses, muzik_yolu):
+        gecici.unlink(missing_ok=True)
     print(f"Video hazır: {cikis} ({kare_sayisi / FPS:.1f} sn)")
     return kare_sayisi / FPS
