@@ -1,0 +1,245 @@
+"""
+Antalya Magazin & Yaşam botu: Antalya'daki ünlü, konser, festival, yeni mekân ve ilginç olay
+haberlerini toplar, Gemini ile en eğlencelisini seçip kendi cümleleriyle yazar.
+Ünlü fotoğrafı KULLANILMAZ (telif); ünlünün adı dev yazıyla görselin yıldızıdır,
+arkada konuya uygun lisanslı temsili stok fotoğraf durur.
+Çıktı: cikti/magazin-*.jpg ve cikti/son-magazin.json  |  Durum: durum/magazin.json
+"""
+import html
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from urllib.parse import quote
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hikaye  # noqa: E402
+from foto import foto_bul  # noqa: E402
+from gemini import json_uret  # noqa: E402
+from haber import CIKTI, DEPO, DURUM, TR, etiket, kimlik, metni_al  # noqa: E402
+from haber import durum_oku as haber_durum_oku, durum_yaz as haber_durum_yaz  # noqa: E402
+from tasarim import magazin_karti  # noqa: E402
+
+GUNLUK_SINIR = int(os.environ.get("MAGAZIN_GUNLUK_SINIR", "2"))
+ARALIK_DK = 180
+YAYIN_SAATLERI = (10, 23)
+EN_DUSUK_PUAN = 6
+ETIKETLER = ["Magazin", "Konser", "Festival", "Yeni Mekân", "İlginç", "Etkinlik", "Sanat"]
+SORGULAR = [
+    "Antalya ünlü",
+    "Antalya konser",
+    "Antalya festival",
+    "Antalya görüntülendi",
+    "Antalya ilginç",
+    "Antalya açıldı mekan",
+]
+
+
+def durum_oku():
+    yol = DURUM / "magazin.json"
+    if yol.exists():
+        return json.loads(yol.read_text(encoding="utf-8"))
+    return {"gorulen": {}, "paylasilan": []}
+
+
+def durum_yaz(d):
+    DURUM.mkdir(exist_ok=True)
+    sinir = (datetime.now(timezone.utc) - timedelta(days=4)).isoformat()
+    d["gorulen"] = {k: v for k, v in d["gorulen"].items() if v > sinir}
+    d["paylasilan"] = d["paylasilan"][-60:]
+    (DURUM / "magazin.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def topla(gorulen):
+    simdi = datetime.now(timezone.utc)
+    goruldu, haberler = set(), []
+    for sorgu in SORGULAR:
+        url = f"https://news.google.com/rss/search?q={quote(sorgu + ' when:2d')}&hl=tr&gl=TR&ceid=TR:tr"
+        try:
+            r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+            r.raise_for_status()
+            kok = ET.fromstring(r.content)
+        except Exception as e:
+            print("RSS hatası:", sorgu, e)
+            continue
+        for item in kok.iter("item"):
+            baslik = html.unescape(item.findtext("title", ""))
+            kaynak = item.findtext("source", "").strip()
+            if kaynak and baslik.endswith(f" - {kaynak}"):
+                baslik = baslik[: -len(kaynak) - 3]
+            try:
+                zaman = parsedate_to_datetime(item.findtext("pubDate"))
+            except Exception:
+                continue
+            if simdi - zaman > timedelta(hours=36):
+                continue
+            k = kimlik(baslik)
+            if k in gorulen or k in goruldu:
+                continue
+            goruldu.add(k)
+            haberler.append({"id": k, "baslik": baslik, "kaynak": kaynak,
+                             "link": item.findtext("link", ""), "zaman": zaman.isoformat()})
+    haberler.sort(key=lambda h: h["zaman"], reverse=True)
+    return haberler[:50]
+
+
+def sec(haberler, onceki):
+    liste = "\n".join(f"{i}. {h['baslik']} ({h['kaynak']})" for i, h in enumerate(haberler))
+    once = "\n".join(f"- {p['baslik']}" for p in onceki[-15:]) or "(yok)"
+    istem = f"""Sen "Antalya Cebimde" Instagram sayfasının MAGAZİN & YAŞAM editörüsün. Amaç: Antalya'da yaşayanların merak edip arkadaşına göndereceği, keyifli ve hafif içerikler.
+
+Seçilebilecekler: Antalya'ya gelen ya da Antalya'da görüntülenen tanınmış kişiler (sanatçı, sporcu, oyuncu), Antalya'daki konserler, festivaller, film festivali, sergiler, yeni açılan mekânlar, rekorlar, ilginç doğa/hayvan olayları, şaşırtıcı ama zararsız yerel hikâyeler.
+
+KESİNLİKLE ELE:
+- Suç, kaza, ölüm, yaralanma, yangın, hastalık, siyaset, dava/mahkeme haberleri.
+- Ünlülerin özel hayatı hakkında dedikodu, ilişki/ayrılık iddiaları, vücut/kilo yorumları, bikini galerileri.
+- Çocukları ya da tanınmamış sıradan kişileri konu alan haberler.
+- Antalya ile ilgisi zayıf (Antalya sadece geçen) haberler, reklam/tanıtım yazıları.
+- Daha önce paylaşılanlarla aynı olay.
+
+Puan (1-10): merak uyandırması, paylaşılabilirliği, Antalya'ya özgülüğü, tazeliği.
+
+Daha önce paylaşılanlar:
+{once}
+
+Başlıklar:
+{liste}
+
+JSON döndür: {{"secimler": [{{"no": sayı, "puan": sayı}}], "elenenler": [sayılar]}}
+"secimler" en iyi 3 haberi puan sırasıyla içersin; uygun yoksa boş liste."""
+    return json_uret(istem)
+
+
+def yaz(haber, metin):
+    istem = f"""Sen "Antalya Cebimde" Instagram sayfası için MAGAZİN & YAŞAM gönderisi yazıyorsun. Ton: samimi, merak uyandıran, hafif esprili; ama tamamen doğru.
+
+Kesin kurallar:
+- Yalnızca metinde açıkça yazan bilgileri kullan; uydurma, abartma, tahmin etme.
+- Cümleleri kopyalama; kendi cümlelerinle yaz.
+- Özel hayat dedikodusu, ilişki iddiası, vücut/görünüş yorumu YAPMA.
+- Tanınmış olmayan kişilerin ve çocukların adını yazma.
+- Metin bu başlığın haberini içermiyorsa, reklam/tanıtımsa, suç/kaza/ölüm içeriyorsa ya da dedikoduya dayanıyorsa "uygun": false ver.
+
+Başlık: {haber['baslik']}
+Kaynak: {haber['kaynak']}
+Metin:
+{metin[:6000]}
+
+JSON döndür:
+{{"uygun": true/false,
+ "unlu": "haberin merkezindeki TANINMIŞ kişinin adı soyadı (sanatçı, sporcu, oyuncu vb.); yoksa boş",
+ "unlu_instagram": "metinde @ile ya da instagram.com/ ile AÇIKÇA geçen Instagram kullanıcı adı (@ olmadan); metinde yoksa boş — ASLA tahmin etme",
+ "baslik": "en fazla 70 karakter, merak uyandıran ama doğru",
+ "ozet": "2-3 cümle, en fazla 260 karakter",
+ "etiket": "{'/'.join(ETIKETLER)} içinden biri",
+ "gorsel": ["TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, en özelden genele, 2-4 kelime; sahne/mekân/nesne anlat (ör. 'concert crowd lights', 'red carpet event', 'beach sunset antalya'); KİŞİ ADI YAZMA"]}}"""
+    return json_uret(istem, sicaklik=0.5)
+
+
+def instagram_dogrula(kullanici, metin):
+    if not kullanici:
+        return ""
+    k = kullanici.strip().lstrip("@").strip("/")
+    if not re.fullmatch(r"[A-Za-z0-9._]{2,30}", k):
+        return ""
+    desen = rf"(@{re.escape(k)}\b|instagram\.com/{re.escape(k)}\b)"
+    return k if re.search(desen, metin, flags=re.I) else ""
+
+
+def main():
+    CIKTI.mkdir(exist_ok=True)
+    sonuc_yolu = CIKTI / "son-magazin.json"
+    sonuc_yolu.write_text(json.dumps({"paylas": False}), encoding="utf-8")
+    if not os.environ.get("GEMINI_KEY"):
+        print("GEMINI_KEY yok.")
+        return
+    simdi = datetime.now(TR)
+    onizleme = os.environ.get("ONIZLEME") == "1"
+    durum = durum_oku()
+    if not onizleme:
+        if not (YAYIN_SAATLERI[0] <= simdi.hour < YAYIN_SAATLERI[1]):
+            print("Yayın saatleri dışında.")
+            return
+        bugunku = [p for p in durum["paylasilan"] if p["zaman"].startswith(simdi.date().isoformat())]
+        if len(bugunku) >= GUNLUK_SINIR:
+            print("Günlük magazin sınırı doldu.")
+            return
+        son = max((datetime.fromisoformat(p["zaman"]) for p in durum["paylasilan"]), default=None)
+        if son and (simdi - son).total_seconds() / 60 < ARALIK_DK:
+            print("Son magazin gönderisinden bu yana yeterli süre geçmedi.")
+            return
+    else:
+        print("ÖNİZLEME: sınırlar atlanıyor, durum kaydedilmeyecek.")
+
+    haber_durum = haber_durum_oku()
+    haberler = topla({**durum["gorulen"], **haber_durum["gorulen"]})
+    print(f"{len(haberler)} aday başlık")
+    if not haberler:
+        return
+    secim = sec(haberler, durum["paylasilan"])
+    damga = datetime.now(timezone.utc).isoformat()
+    for no in secim.get("elenenler", []):
+        if isinstance(no, int) and 0 <= no < len(haberler):
+            durum["gorulen"][haberler[no]["id"]] = damga
+
+    for s in secim.get("secimler", []):
+        no = s.get("no")
+        if not isinstance(no, int) or not 0 <= no < len(haberler) or s.get("puan", 0) < EN_DUSUK_PUAN:
+            continue
+        h = haberler[no]
+        adres, metin = metni_al(h["link"])
+        durum["gorulen"][h["id"]] = damga
+        if not metin or len(metin) < 300:
+            print("Metin alınamadı:", h["baslik"])
+            continue
+        icerik = yaz(h, metin)
+        if not icerik.get("uygun"):
+            print("Uygun bulunmadı:", h["baslik"])
+            continue
+        unlu = (icerik.get("unlu") or "").strip()
+        insta = instagram_dogrula(icerik.get("unlu_instagram"), metin)
+        et = icerik.get("etiket") if icerik.get("etiket") in ETIKETLER else "Magazin"
+        sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()]
+        sorgular.append("Antalya city night")
+        foto = foto_bul(sorgular, durum.get("fotolar", []))
+        dosya = f"magazin-{simdi.strftime('%Y%m%d-%H%M')}.jpg"
+        magazin_karti(et, icerik["baslik"], icerik["ozet"], h["kaynak"], CIKTI / dosya,
+                      unlu=unlu, foto=foto["yol"] if foto else None)
+        if foto:
+            durum.setdefault("fotolar", []).append(foto["id"])
+            durum["fotolar"] = durum["fotolar"][-200:]
+        etiketler = ["#antalya", "#antalyamagazin", "#magazin", "#antalyacebimde", etiket(et)]
+        if unlu:
+            etiketler.append(etiket(unlu))
+        satirlar = [f"✨ {icerik['baslik']}", "", icerik["ozet"], ""]
+        if insta:
+            satirlar += [f"📸 Paylaşımları için: @{insta}", ""]
+        satirlar += [f"Kaynak: {h['kaynak']}"]
+        if foto:
+            satirlar += [f"{foto['kredi']} (temsili)"]
+        satirlar += ["", "Antalya'da neler oluyor? Takipte kal ✨", "", " ".join(etiketler)]
+        sonuc_yolu.write_text(json.dumps({
+            "paylas": True, "dosya": f"cikti/{dosya}", "caption": "\n".join(satirlar),
+            "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
+            "story_url": hikaye.olustur(CIKTI / dosya, "magazin"),
+            "kaynak_adres": adres, "orijinal_baslik": h["baslik"], "unlu": unlu, "instagram": insta,
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": icerik["baslik"]})
+        print("Magazin gönderisi hazır:", icerik["baslik"], "| ünlü:", unlu or "-", "| ig:", insta or "-")
+        if not onizleme:
+            # Aynı haberi haber botu da ayrıca paylaşmasın
+            haber_durum["gorulen"][h["id"]] = damga
+            haber_durum_yaz(haber_durum)
+        break
+    if not onizleme:
+        durum_yaz(durum)
+
+
+if __name__ == "__main__":
+    main()

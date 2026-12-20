@@ -1,0 +1,52 @@
+name: Magazin gonderisi
+
+on:
+  schedule:
+    - cron: "20 7,10,13,16,18 * * *"   # 10:20 13:20 16:20 19:20 21:20 (TR)
+  workflow_dispatch:
+    inputs:
+      paylas:
+        description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
+        default: "1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: depo-yazma
+  cancel-in-progress: false
+
+jobs:
+  magazin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Magazin haberlerini tara, sec, yaz
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY || secrets.GEMINI }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY || secrets.PIXABAY }}
+          PEXELS_KEY: ${{ secrets.PEXELS_KEY || secrets.PEXELS }}
+          ONIZLEME: ${{ github.event_name == 'workflow_dispatch' && inputs.paylas == '0' && '1' || '0' }}
+        run: python motor/magazin.py
+      - name: Ciktiyi depoya kaydet
+        run: |
+          git config user.name "cebimde-bot"
+          git config user.email "cebimde-bot@users.noreply.github.com"
+          mkdir -p cikti durum && touch durum/.keep
+          git add cikti durum
+          git commit -m "Magazin botu $(date +%F-%H%M)" || echo "degisiklik yok"
+          git pull --rebase -q || true
+          git push
+      - name: Make uzerinden Instagram'a gonder
+        env:
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
+          MAKE_API_KEY: ${{ secrets.MAKE_API_KEY }}
+          # Zamanlanmis calismalar otomatik paylasir. Durdurmak icin: Variables > MAGAZIN_PAYLAS = 0
+          PAYLAS: ${{ github.event_name == 'schedule' && (vars.MAGAZIN_PAYLAS == '0' && '0' || '1') || inputs.paylas }}
+        run: python motor/paylas.py cikti/son-magazin.json

@@ -361,6 +361,115 @@ def eczane_gonderisi(alt_baslik, kayitlar, cikis, plaka="07"):
     img.save(cikis, "JPEG", quality=90)
     return cikis
 
+
+MOR = (76, 29, 149)
+PEMBE = (219, 39, 119)
+KOYU_MOR = (40, 12, 78)
+
+
+def magazin_karti(etiket, baslik, ozet, kaynak, cikis, unlu="", foto=None, plaka="07"):
+    """Magazin & Yaşam kartı: pembe-mor; ünlü varsa adı dev yazıyla görselin yıldızı."""
+    img = Image.new("RGB", (W, H), KOYU_MOR)
+    FY = 760
+    if foto:
+        img.paste(_kapla(Image.open(foto).convert("RGB"), W, FY), (0, 0))
+        # Fotoğrafı mor tona çek (marka rengi, temsili olduğu belli olsun)
+        ton = Image.new("RGB", (W, FY), MOR)
+        img.paste(Image.blend(img.crop((0, 0, W, FY)), ton, 0.35), (0, 0))
+    else:
+        for yy in range(FY):
+            t = yy / FY
+            c = tuple(int(PEMBE[i] * (1 - t) + MOR[i] * t) for i in range(3))
+            ImageDraw.Draw(img).line((0, yy, W, yy), fill=c)
+    gecis = Image.new("L", (1, FY))
+    for yy in range(FY):
+        t = max(0.0, (yy - FY * 0.3) / (FY * 0.7))
+        gecis.putpixel((0, yy), int(255 * min(1.0, t ** 1.3)))
+    img.paste(Image.new("RGB", (W, FY), KOYU_MOR), (0, 0), gecis.resize((W, FY)))
+    ust = Image.new("L", (1, 200))
+    for yy in range(200):
+        ust.putpixel((0, yy), int(120 * (1 - yy / 200)))
+    img.paste(Image.new("RGB", (W, 200), (0, 0, 0)), (0, 0), ust.resize((W, 200)))
+
+    d = ImageDraw.Draw(img)
+    M = 60
+    et = etiket.replace("i", "İ").replace("ı", "I").upper()
+    ef = f("Inter-Bold.otf", 28)
+    ew = yazi_genislik(d, et, ef) + 52
+    d.rounded_rectangle((M, 56, M + ew, 114), radius=29, fill=PEMBE)
+    d.text((M + ew / 2, 85), et, font=ef, fill=BEYAZ, anchor="mm")
+    logo = Image.open(KOK / "assets" / f"logo-{plaka}.png").convert("RGB").resize((84, 84), Image.LANCZOS)
+    maske = Image.new("L", (84, 84), 0)
+    ImageDraw.Draw(maske).ellipse((0, 0, 83, 83), fill=255)
+    img.paste(logo, (W - M - 84, 43), maske)
+    if foto:
+        d.text((W - M, 150), "Temsili görsel", font=f("Inter-Medium.otf", 22), fill=(235, 225, 245), anchor="ra")
+
+    # Yerleşim: ünlü adı (dev) + başlık, ya da yalnız başlık (büyük)
+    y_alt = FY + 40
+    bloklar = []
+    if unlu:
+        for boyut in (128, 116, 104, 92, 80, 70):
+            uf = f("Poppins-Bold.ttf", boyut)
+            us = sar(d, unlu.replace("i", "İ").replace("ı", "I").upper(), uf, W - 2 * M)
+            if len(us) <= 2:
+                break
+        bloklar.append((us[:2], uf, int(boyut * 1.02), PEMBE_ACIK))
+        for boyut in (46, 42, 38, 34):
+            bf = f("Poppins-Bold.ttf", boyut)
+            bs = sar(d, baslik, bf, W - 2 * M)
+            if len(bs) <= 2:
+                break
+        bloklar.append((bs[:2], bf, int(boyut * 1.2), BEYAZ))
+    else:
+        for boyut in (76, 70, 64, 58, 52):
+            bf = f("Poppins-Bold.ttf", boyut)
+            bs = sar(d, baslik, bf, W - 2 * M)
+            if len(bs) <= 3:
+                break
+        bloklar.append((bs[:3], bf, int(boyut * 1.16), BEYAZ))
+    toplam = sum(len(s) * a for s, _, a, _ in bloklar) + 10 * (len(bloklar) - 1)
+    y = y_alt - toplam
+    golge = Image.new("L", (W, H), 0)
+    gd = ImageDraw.Draw(golge)
+    gy = y
+    for satirlar, font, aralik, _ in bloklar:
+        for s_ in satirlar:
+            gd.text((M + 3, gy + 4), s_, font=font, fill=190)
+            gy += aralik
+        gy += 10
+    img.paste(Image.new("RGB", (W, H), (20, 0, 30)), (0, 0), golge.filter(ImageFilter.GaussianBlur(9)))
+    d = ImageDraw.Draw(img)
+    for satirlar, font, aralik, renk in bloklar:
+        for s_ in satirlar:
+            d.text((M, y), s_, font=font, fill=renk)
+            y += aralik
+        y += 10
+
+    # Özet
+    alt = H - 120
+    for boyut in (38, 35, 32, 29, 27):
+        of = f("Inter-Regular.otf", boyut)
+        osat = sar(d, ozet, of, W - 2 * M)
+        if y_alt + 30 + len(osat) * boyut * 1.45 <= alt - 16:
+            break
+    oy = y_alt + 30
+    for s_ in osat:
+        if oy + boyut * 1.45 > alt - 16:
+            break
+        d.text((M, oy), s_, font=of, fill=(240, 228, 250))
+        oy += int(boyut * 1.45)
+
+    d.rectangle((0, H - 104, W, H), fill=(30, 8, 58))
+    d.rectangle((0, H - 104, W, H - 98), fill=PEMBE)
+    imza(img, M, H - 84, plaka=plaka, yukseklik=64)
+    d.text((W - M, H - 52), f"Kaynak: {kaynak}", font=f("Inter-Medium.otf", 26), fill=(235, 210, 245), anchor="rm")
+    img.save(cikis, "JPEG", quality=90)
+    return cikis
+
+
+PEMBE_ACIK = (255, 170, 214)
+
 if __name__ == "__main__":
     ornek = [
         {"ilce": "Kepez", "mahalleler": ["Ahatlı", "Göksu", "Habibler", "Varsak Karşıyaka"], "saat": "09:00 – 16:00"},

@@ -17,7 +17,7 @@ def olustur(gonderi_yolu, tur="genel", plaka="07"):
     # Arka plan: gönderinin bulanık, koyulaştırılmış hali
     arka = post.resize((SW, int(post.height * SW / post.width) * 2 // 1), Image.LANCZOS)
     arka = arka.resize((SW, SH), Image.LANCZOS).filter(ImageFilter.GaussianBlur(40))
-    renk = (90, 4, 12) if tur == "haber" else tuple(int(c * 0.55) for c in TURKUAZ)
+    renk = {"haber": (90, 4, 12), "magazin": (50, 14, 96)}.get(tur, tuple(int(c * 0.55) for c in TURKUAZ))
     arka = Image.blend(arka, Image.new("RGB", (SW, SH), renk), 0.55)
 
     # Gönderiyi ortaya, gölgeli ve yuvarlatılmış köşeli yerleştir
@@ -38,7 +38,7 @@ def olustur(gonderi_yolu, tur="genel", plaka="07"):
     ef = f("Inter-Bold.otf", 28)
     ew = d.textlength(etiket, font=ef) + 48
     d.rounded_rectangle((SW - 70 - ew, 128, SW - 70, 184), radius=28, fill=BEYAZ)
-    d.text((SW - 70 - ew / 2, 156), etiket, font=ef, fill=(200, 16, 30) if tur == "haber" else TURKUAZ, anchor="mm")
+    d.text((SW - 70 - ew / 2, 156), etiket, font=ef, fill={"haber": (200, 16, 30), "magazin": (219, 39, 119)}.get(tur, TURKUAZ), anchor="mm")
     d.text((SW / 2, y + yuk + 110), "Detaylar profilde", font=f("Poppins-Bold.ttf", 44), fill=BEYAZ, anchor="mm")
     d.text((SW / 2, y + yuk + 168), "@antalyacebimde", font=f("Inter-Medium.otf", 32), fill=(235, 235, 235), anchor="mm")
 
