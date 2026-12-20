@@ -1,0 +1,46 @@
+name: Nobetci eczane gonderisi
+
+on:
+  schedule:
+    - cron: "30 14 * * *"   # her gun 17:30 (Turkiye saati)
+  workflow_dispatch:
+    inputs:
+      paylas:
+        description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
+        default: "1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: depo-yazma
+  cancel-in-progress: false
+
+jobs:
+  eczane:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Nobetci eczaneleri cek, gorsel uret
+        run: python motor/eczane.py
+      - name: Ciktiyi depoya kaydet
+        run: |
+          git config user.name "cebimde-bot"
+          git config user.email "cebimde-bot@users.noreply.github.com"
+          git add cikti
+          git commit -m "Eczane botu $(date +%F)" || echo "degisiklik yok"
+          git pull --rebase -q || true
+          git push
+      - name: Make uzerinden Instagram'a gonder
+        env:
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
+          MAKE_API_KEY: ${{ secrets.MAKE_API_KEY }}
+          # Durdurmak icin: Variables > ECZANE_PAYLAS = 0
+          PAYLAS: ${{ github.event_name == 'schedule' && (vars.ECZANE_PAYLAS == '0' && '0' || '1') || inputs.paylas }}
+        run: python motor/paylas.py cikti/son-eczane.json
