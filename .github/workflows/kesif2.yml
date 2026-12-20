@@ -1,0 +1,35 @@
+name: Kaynak kesfi 2 (AEDAS uclari)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kesif2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: AEDAS uygulama kodundan uclari cikar
+        run: |
+          mkdir -p kesif/aedas-uclar
+          cd kesif/aedas-uclar
+          JS=$(curl -sL https://kesinti.akdenizedas.com.tr/ | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1)
+          echo "js: $JS"
+          curl -sL "https://kesinti.akdenizedas.com.tr$JS" -o /tmp/app.js
+          grep -oE '[A-Za-z0-9_./:-]*(AEDAS|kesintiapi)[A-Za-z0-9_./:?=&${}-]*' /tmp/app.js | sort -u > uclar.txt || true
+          grep -oE '.{200}(kesintiapi|AEDAS/)[^"`]*.{300}' /tmp/app.js | head -40 > baglam.txt || true
+          for e in $(grep -oE 'AEDAS/[A-Za-z]+' /tmp/app.js | sort -u); do
+            ad=$(basename "$e")
+            curl -s -m 40 "https://kesintiapi.ckenerji.com.tr/$e" | head -c 400000 > "$ad.json" || true
+            echo "$e $(wc -c < "$ad.json")"
+          done
+      - name: Sonuclari kaydet
+        run: |
+          git config user.name "cebimde-bot"
+          git config user.email "cebimde-bot@users.noreply.github.com"
+          git add kesif
+          git commit -m "AEDAS uc kesfi" || echo "degisiklik yok"
+          git push
