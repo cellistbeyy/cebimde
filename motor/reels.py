@@ -132,6 +132,8 @@ def main():
             'JSON: {"ses": "spikerin ilk cümlesi, en fazla 14 kelime, rakamları okunuşuyla", '
             '"ekran": "ekrandaki dev yazı, en fazla 6 kelime, rakamlar rakamla"}')
         kk = json_uret(istem, sicaklik=0.5)
+        if isinstance(kk, list):
+            kk = kk[0] if kk and isinstance(kk[0], dict) else {}
     except Exception as e:
         print("Kanca üretilemedi:", e)
         kk = {}
