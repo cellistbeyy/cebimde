@@ -13,8 +13,7 @@ from gemini import TABAN, _anahtar
 
 GEMINI_SES = os.environ.get("GEMINI_SES", "Kore")
 EDGE_SES = os.environ.get("EDGE_SES", "tr-TR-EmelNeural")
-YONERGE = ("Bunu Türkçe, enerjik, akıcı ve hızlı bir haber spikeri tonuyla oku; "
-           "doğal nefes al, abartma, robotik olma: ")
+YONERGE = ""  # TTS modelleri yönergeyi de sesli okuyabiliyor; metin yalın gönderilir
 
 
 def _tts_modeli():
@@ -22,7 +21,8 @@ def _tts_modeli():
     r.raise_for_status()
     adaylar = [m["name"].split("/")[-1] for m in r.json().get("models", [])
                if "tts" in m["name"] and "generateContent" in m.get("supportedGenerationMethods", [])]
-    adaylar.sort(key=lambda a: ("pro" in a, "preview" in a, a), reverse=False)
+    from gemini import _surum
+    adaylar.sort(key=lambda a: ("pro" in a, "lite" in a, "preview" in a, -_surum(a)))
     print("TTS modelleri:", adaylar)
     if not adaylar:
         raise RuntimeError("TTS modeli yok")
