@@ -41,7 +41,10 @@ def modeller():
         adaylar.append(ad)
     # Önce kararlı sürümler, sonra önizlemeler; aynı grupta yeni sürüm önce
     adaylar.sort(key=lambda a: ("preview" in a, "lite" in a, -_surum(a)))
-    _modeller = adaylar[:4] or ["gemini-flash-latest"]
+    # Önce en iyi 3 normal model, sonra kota dolarsa ayrı kotası olan 'lite' modeller
+    normal = [a for a in adaylar if "lite" not in a][:3]
+    lite = [a for a in adaylar if "lite" in a][:2]
+    _modeller = (normal + lite) or ["gemini-flash-latest"]
     print("Gemini modelleri:", _modeller)
     return _modeller
 
