@@ -1,0 +1,138 @@
+"""Cebimde gönderi şablonları: 1080x1350 (4:5) JPEG üretir."""
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+KOK = Path(__file__).resolve().parent.parent
+FONT = KOK / "fonts"
+W, H = 1080, 1350
+
+TURKUAZ = (0, 166, 180)
+KOYU = (0, 92, 104)
+TURUNCU = (255, 138, 0)
+BEYAZ = (255, 255, 255)
+ACIK = (232, 246, 248)
+YAZI = (22, 48, 56)
+GRI = (96, 120, 128)
+
+
+def f(ad, boyut):
+    return ImageFont.truetype(str(FONT / ad), boyut)
+
+
+def yazi_genislik(d, metin, font):
+    return d.textlength(metin, font=font)
+
+
+def sar(d, metin, font, genislik):
+    """Metni verilen genişliğe sığacak satırlara böler."""
+    satirlar, satir = [], ""
+    for kelime in metin.split():
+        aday = f"{satir} {kelime}".strip()
+        if yazi_genislik(d, aday, font) <= genislik:
+            satir = aday
+        else:
+            if satir:
+                satirlar.append(satir)
+            satir = kelime
+    if satir:
+        satirlar.append(satir)
+    return satirlar
+
+
+def imza(img, x, y, plaka="07", yukseklik=64):
+    """Sol alt köşeye 'cep logosu + cebimde' imzası çizer."""
+    logo = Image.open(KOK / "assets" / f"logo-{plaka}.png").convert("RGB")
+    logo = logo.resize((yukseklik, yukseklik), Image.LANCZOS)
+    maske = Image.new("L", logo.size, 0)
+    ImageDraw.Draw(maske).ellipse((0, 0, yukseklik - 1, yukseklik - 1), fill=255)
+    img.paste(logo, (x, y), maske)
+    d = ImageDraw.Draw(img)
+    font = f("Poppins-Bold.ttf", int(yukseklik * 0.62))
+    tx = x + yukseklik + 16
+    ty = y + yukseklik // 2
+    # "cebımde": noktasız ı yazıp noktasını turuncu çiziyoruz
+    on, son = "ceb", "mde"
+    d.text((tx, ty), on, font=font, fill=BEYAZ, anchor="lm")
+    ix = tx + yazi_genislik(d, on, font)
+    d.text((ix, ty), "ı", font=font, fill=BEYAZ, anchor="lm")
+    iw = yazi_genislik(d, "ı", font)
+    r = yukseklik * 0.075
+    cx, cy = ix + iw / 2, ty - yukseklik * 0.34
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=TURUNCU)
+    d.text((ix + iw, ty), son, font=font, fill=BEYAZ, anchor="lm")
+
+
+def kesinti_gonderisi(baslik_tarih, kayitlar, cikis, plaka="07", tur="elektrik"):
+    """
+    baslik_tarih: '21 Aralık Pazartesi'
+    kayitlar: [{'ilce': 'Kepez', 'mahalleler': ['Ahatlı', ...], 'saat': '09:00 – 16:00'}, ...]
+    """
+    img = Image.new("RGB", (W, H), TURKUAZ)
+    d = ImageDraw.Draw(img)
+    M = 64  # kenar boşluğu
+
+    # Üst başlık
+    ust = "YARIN ELEKTRİK KESİNTİSİ" if tur == "elektrik" else "YARIN SU KESİNTİSİ"
+    d.rounded_rectangle((M, 70, M + 250, 122), radius=26, fill=TURUNCU)
+    d.text((M + 125, 96), "BİLGİLENDİRME", font=f("Inter-Bold.otf", 24), fill=BEYAZ, anchor="mm")
+    d.text((M, 150), ust, font=f("Poppins-Bold.ttf", 66), fill=BEYAZ)
+    d.text((M, 240), baslik_tarih, font=f("Poppins-Medium.ttf", 44), fill=ACIK)
+
+    # Beyaz kart
+    kart_ust, kart_alt = 330, H - 150
+    d.rounded_rectangle((M - 16, kart_ust, W - M + 16, kart_alt), radius=36, fill=BEYAZ)
+
+    x0, x1 = M + 24, W - M - 24
+    y = kart_ust + 36
+    ilce_f = f("Poppins-Bold.ttf", 40)
+    saat_f = f("Inter-Bold.otf", 30)
+    mah_f = f("Inter-Regular.otf", 29)
+    sinir = kart_alt - 110
+    gosterilen = 0
+    for k in kayitlar:
+        mah = ", ".join(k["mahalleler"])
+        satirlar = sar(d, mah, mah_f, x1 - x0)
+        if len(satirlar) > 2:
+            satirlar = satirlar[:2]
+            satirlar[-1] = satirlar[-1].rstrip(",") + " …"
+        blok = 56 + len(satirlar) * 40 + 28
+        if y + blok > sinir:
+            break
+        d.text((x0, y), k["ilce"], font=ilce_f, fill=YAZI)
+        sw = yazi_genislik(d, k["saat"], saat_f) + 36
+        d.rounded_rectangle((x1 - sw, y + 4, x1, y + 50), radius=23, fill=ACIK)
+        d.text((x1 - sw / 2, y + 27), k["saat"], font=saat_f, fill=KOYU, anchor="mm")
+        y += 60
+        for s in satirlar:
+            d.text((x0, y), s, font=mah_f, fill=GRI)
+            y += 40
+        y += 14
+        d.line((x0, y, x1, y), fill=(220, 232, 235), width=2)
+        y += 20
+        gosterilen += 1
+
+    kalan = len(kayitlar) - gosterilen
+    alt_not = f"+{kalan} ilçe daha · tam liste açıklamada" if kalan > 0 else "Tam mahalle listesi açıklamada"
+    d.text((W / 2, kart_alt - 62), alt_not, font=f("Inter-SemiBold.otf", 28), fill=TURKUAZ, anchor="mm")
+
+    # Alt şerit
+    imza(img, M, H - 112, plaka=plaka, yukseklik=64)
+    d.text((W - M, H - 92), "Kaydet, komşuna gönder", font=f("Inter-SemiBold.otf", 28), fill=BEYAZ, anchor="ra")
+    d.text((W - M, H - 52), "Kaynak: AEDAŞ" if tur == "elektrik" else "Kaynak: ASAT", font=f("Inter-Regular.otf", 24), fill=ACIK, anchor="ra")
+
+    img.save(cikis, "JPEG", quality=90)
+    return cikis
+
+
+if __name__ == "__main__":
+    ornek = [
+        {"ilce": "Kepez", "mahalleler": ["Ahatlı", "Göksu", "Habibler", "Varsak Karşıyaka"], "saat": "09:00 – 16:00"},
+        {"ilce": "Muratpaşa", "mahalleler": ["Fener", "Güzeloba", "Yeşilbahçe"], "saat": "10:00 – 15:30"},
+        {"ilce": "Alanya", "mahalleler": ["Kestel", "Mahmutlar", "Oba", "Tosmur", "Cikcilli", "Avsallar", "Konaklı"], "saat": "08:30 – 16:30"},
+        {"ilce": "Konyaaltı", "mahalleler": ["Sarısu", "Liman"], "saat": "00:30 – 07:30"},
+        {"ilce": "Serik", "mahalleler": ["Belek", "Kadriye"], "saat": "09:30 – 18:00"},
+        {"ilce": "Manavgat", "mahalleler": ["Side", "Kızılağaç"], "saat": "09:00 – 16:00"},
+        {"ilce": "Kumluca", "mahalleler": ["Göksu"], "saat": "09:00 – 16:00"},
+    ]
+    kesinti_gonderisi("21 Aralık Pazartesi", ornek, KOK / "ornekler" / "ornek-kesinti.jpg")
+    print("tamam")
