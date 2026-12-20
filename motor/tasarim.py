@@ -62,7 +62,7 @@ def imza(img, x, y, plaka="07", yukseklik=64):
     d.text((ix + iw, ty), son, font=font, fill=BEYAZ, anchor="lm")
 
 
-def kesinti_gonderisi(baslik_tarih, kayitlar, cikis, plaka="07", tur="elektrik"):
+def kesinti_gonderisi(baslik_tarih, kayitlar, cikis, plaka="07", tur="elektrik", ust=None, kaynak=None):
     """
     baslik_tarih: '21 Aralık Pazartesi'
     kayitlar: [{'ilce': 'Kepez', 'mahalleler': ['Ahatlı', ...], 'saat': '09:00 – 16:00'}, ...]
@@ -72,7 +72,10 @@ def kesinti_gonderisi(baslik_tarih, kayitlar, cikis, plaka="07", tur="elektrik")
     M = 64  # kenar boşluğu
 
     # Üst başlık
-    ust = "YARIN ELEKTRİK KESİNTİSİ" if tur == "elektrik" else "YARIN SU KESİNTİSİ"
+    if ust is None:
+        ust = "YARIN ELEKTRİK KESİNTİSİ" if tur == "elektrik" else "YARIN SU KESİNTİSİ"
+    if kaynak is None:
+        kaynak = "Kaynak: AEDAŞ" if tur == "elektrik" else "Kaynak: ASAT"
     d.rounded_rectangle((M, 70, M + 250, 122), radius=26, fill=TURUNCU)
     d.text((M + 125, 96), "BİLGİLENDİRME", font=f("Inter-Bold.otf", 24), fill=BEYAZ, anchor="mm")
     d.text((M, 150), ust, font=f("Poppins-Bold.ttf", 66), fill=BEYAZ)
@@ -118,7 +121,7 @@ def kesinti_gonderisi(baslik_tarih, kayitlar, cikis, plaka="07", tur="elektrik")
     # Alt şerit
     imza(img, M, H - 112, plaka=plaka, yukseklik=64)
     d.text((W - M, H - 92), "Kaydet, komşuna gönder", font=f("Inter-SemiBold.otf", 28), fill=BEYAZ, anchor="ra")
-    d.text((W - M, H - 52), "Kaynak: AEDAŞ" if tur == "elektrik" else "Kaynak: ASAT", font=f("Inter-Regular.otf", 24), fill=ACIK, anchor="ra")
+    d.text((W - M, H - 52), kaynak, font=f("Inter-Regular.otf", 24), fill=ACIK, anchor="ra")
 
     img.save(cikis, "JPEG", quality=90)
     return cikis

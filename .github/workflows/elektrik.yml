@@ -1,0 +1,44 @@
+name: Elektrik kesintisi gonderisi
+
+on:
+  schedule:
+    - cron: "40 7 * * *"   # her gun 10:40 (Turkiye saati)
+  workflow_dispatch:
+    inputs:
+      paylas:
+        description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: elektrik
+  cancel-in-progress: false
+
+jobs:
+  gonderi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow requests
+      - name: Veriyi cek, gorseli ve metni uret
+        run: python motor/elektrik.py
+      - name: Ciktiyi depoya kaydet
+        run: |
+          git config user.name "cebimde-bot"
+          git config user.email "cebimde-bot@users.noreply.github.com"
+          git add cikti
+          git commit -m "Elektrik kesintisi gonderisi $(date +%F)" || echo "degisiklik yok"
+          git pull --rebase -q || true
+          git push
+      - name: Make uzerinden Instagram'a gonder
+        env:
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
+          MAKE_API_KEY: ${{ secrets.MAKE_API_KEY }}
+          PAYLAS: ${{ github.event_name == 'schedule' && vars.OTOMATIK_PAYLAS || inputs.paylas }}
+        run: python motor/paylas.py cikti/son-elektrik.json
