@@ -19,7 +19,8 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gemini import json_uret  # noqa: E402
-from tasarim import haber_gonderisi  # noqa: E402
+from tasarim import haber_karti_fotolu  # noqa: E402
+from foto import foto_bul  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
 CIKTI, DURUM = KOK / "cikti", KOK / "durum"
@@ -153,7 +154,8 @@ JSON döndür:
  "baslik": "en fazla 70 karakterlik çarpıcı ama doğru başlık",
  "ozet": "2-3 cümle, en fazla 320 karakter",
  "kategori": "{'/'.join(KATEGORILER)} kategorilerinden biri",
- "ilce": "haberin geçtiği Antalya ilçesi ({', '.join(ILCELER)}) ya da boş"}}"""
+ "ilce": "haberin geçtiği Antalya ilçesi ({', '.join(ILCELER)}) ya da boş",
+ "gorsel": ["habere uyan TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, en özelden genele; her biri 2-4 kelime. Somut, fotoğraflanabilir nesne/mekan yaz (ör. 'police car night', 'earthquake rubble', 'firefighters fire truck', 'turkish lira banknotes', 'beach umbrellas sunny'). Kişi adı, marka, kan, ceset, yaralı yazma. Son ifade her zaman genel olsun (ör. 'Antalya city')."]}}"""
     return json_uret(istem, sicaklik=0.4)
 
 
@@ -173,16 +175,21 @@ def main():
     sonuc_yolu = CIKTI / "son-haber.json"
     sonuc_yolu.write_text(json.dumps({"paylas": False}), encoding="utf-8")
 
-    if not (YAYIN_SAATLERI[0] <= simdi.hour < YAYIN_SAATLERI[1]):
+    onizleme = os.environ.get("ONIZLEME") == "1"
+    if onizleme:
+        print("ÖNİZLEME: sınırlar atlanıyor, durum kaydedilmeyecek.")
+    if not onizleme and not (YAYIN_SAATLERI[0] <= simdi.hour < YAYIN_SAATLERI[1]):
         print("Yayın saatleri dışında.")
         return
     bugun = simdi.date().isoformat()
     bugunku = [p for p in durum["paylasilan"] if p["zaman"].startswith(bugun)]
-    if len(bugunku) >= GUNLUK_SINIR:
+    if not onizleme and len(bugunku) >= GUNLUK_SINIR:
         print("Günlük haber sınırına ulaşıldı.")
         return
     son = max((datetime.fromisoformat(p["zaman"]) for p in durum["paylasilan"]), default=None)
     gecen_dk = (simdi - son).total_seconds() / 60 if son else 10_000
+    if onizleme:
+        gecen_dk = 10_000
     if gecen_dk < SON_DAKIKA_ARALIK_DK:
         print(f"Son haberden bu yana {gecen_dk:.0f} dk geçti, bekleniyor.")
         return
@@ -217,12 +224,20 @@ def main():
             continue
         dosya = f"haber-{simdi.strftime('%Y%m%d-%H%M')}.jpg"
         kategori = icerik.get("kategori") or "Gündem"
-        haber_gonderisi(kategori, icerik["baslik"], icerik["ozet"], h["kaynak"], CIKTI / dosya, son_dakika=son_dakika)
+        sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()]
+        sorgular.append("Antalya")
+        foto = foto_bul(sorgular, durum.get("fotolar", []))
+        haber_karti_fotolu(kategori, icerik["baslik"], icerik["ozet"], h["kaynak"], CIKTI / dosya,
+                           foto=foto["yol"] if foto else None, temsili=bool(foto), son_dakika=son_dakika)
+        if foto:
+            durum.setdefault("fotolar", []).append(foto["id"])
+            durum["fotolar"] = durum["fotolar"][-200:]
         etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde", etiket(kategori)]
         if icerik.get("ilce"):
             etiketler.append(etiket(icerik["ilce"]))
         caption = (f"{'🔴 SON DAKİKA · ' if son_dakika else '📰 '}{icerik['baslik']}\n\n{icerik['ozet']}\n\n"
-                   f"Kaynak: {h['kaynak']}\n\nAntalya'da bugün ne oluyor? Takipte kal 📍\n\n" + " ".join(etiketler))
+                   f"Kaynak: {h['kaynak']}\n" + (f"{foto['kredi']} (temsili)\n" if foto else "") +
+                   f"\nAntalya'da bugün ne oluyor? Takipte kal 📍\n\n" + " ".join(etiketler))
         sonuc_yolu.write_text(json.dumps({
             "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
             "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
@@ -231,7 +246,8 @@ def main():
         durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": icerik["baslik"], "kaynak": h["kaynak"]})
         print("Gönderi hazır:", icerik["baslik"])
         break
-    durum_yaz(durum)
+    if not onizleme:
+        durum_yaz(durum)
 
 
 if __name__ == "__main__":

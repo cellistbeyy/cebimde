@@ -184,6 +184,103 @@ def haber_gonderisi(kategori, baslik, ozet, kaynak, cikis, plaka="07", son_dakik
     img.save(cikis, "JPEG", quality=90)
     return cikis
 
+
+KIRMIZI = (200, 16, 30)
+KOYU_KIRMIZI = (120, 6, 16)
+
+
+def _kapla(foto, gen, yuk):
+    """Fotoğrafı verilen alana taşırmadan, ortalayarak doldurur."""
+    oran = max(gen / foto.width, yuk / foto.height)
+    f2 = foto.resize((int(foto.width * oran) + 1, int(foto.height * oran) + 1), Image.LANCZOS)
+    x = (f2.width - gen) // 2
+    y = max(0, (f2.height - yuk) // 3)
+    return f2.crop((x, y, x + gen, y + yuk))
+
+
+def haber_karti_fotolu(kategori, baslik, ozet, kaynak, cikis, foto=None, temsili=False,
+                       plaka="07", son_dakika=False):
+    """Kırmızı haber kartı: üstte fotoğraf, fotoğrafın üstünde başlık, altta özet."""
+    img = Image.new("RGB", (W, H), KOYU_KIRMIZI)
+    FY = 820  # fotoğraf alanı yüksekliği
+    if foto:
+        fimg = Image.open(foto).convert("RGB")
+        img.paste(_kapla(fimg, W, FY), (0, 0))
+    else:
+        # Fotoğraf yoksa koyu kırmızıdan kırmızıya geçiş
+        for yy in range(FY):
+            t = yy / FY
+            c = tuple(int(KIRMIZI[i] * (1 - t) + KOYU_KIRMIZI[i] * t) for i in range(3))
+            ImageDraw.Draw(img).line((0, yy, W, yy), fill=c)
+    # Fotoğrafın altını koyulaştıran geçiş
+    gecis = Image.new("L", (1, FY))
+    for yy in range(FY):
+        t = max(0.0, (yy - FY * 0.35) / (FY * 0.65))
+        gecis.putpixel((0, yy), int(255 * min(1.0, t ** 1.4)))
+    katman = Image.new("RGB", (W, FY), KOYU_KIRMIZI)
+    img.paste(katman, (0, 0), gecis.resize((W, FY)))
+    # Üstte hafif karartma (etiket okunsun)
+    ust = Image.new("L", (1, 220))
+    for yy in range(220):
+        ust.putpixel((0, yy), int(110 * (1 - yy / 220)))
+    img.paste(Image.new("RGB", (W, 220), (0, 0, 0)), (0, 0), ust.resize((W, 220)))
+
+    d = ImageDraw.Draw(img)
+    M = 60
+    etiket = "SON DAKİKA" if son_dakika else kategori.replace("i", "İ").replace("ı", "I").upper()
+    ef = f("Inter-Bold.otf", 28)
+    ew = yazi_genislik(d, etiket, ef) + 52
+    if son_dakika:
+        d.rounded_rectangle((M, 56, M + ew, 114), radius=29, fill=BEYAZ)
+        d.ellipse((M + 20, 78, M + 34, 92), fill=KIRMIZI)
+        d.text((M + ew / 2 + 10, 85), etiket, font=ef, fill=KIRMIZI, anchor="mm")
+    else:
+        d.rounded_rectangle((M, 56, M + ew, 114), radius=29, fill=KIRMIZI)
+        d.text((M + ew / 2, 85), etiket, font=ef, fill=BEYAZ, anchor="mm")
+    # Sağ üstte cep logosu
+    logo = Image.open(KOK / "assets" / f"logo-{plaka}.png").convert("RGB").resize((84, 84), Image.LANCZOS)
+    maske = Image.new("L", (84, 84), 0)
+    ImageDraw.Draw(maske).ellipse((0, 0, 83, 83), fill=255)
+    img.paste(logo, (W - M - 84, 43), maske)
+
+    # Başlık: fotoğrafın alt kısmında, 3 satıra sığacak şekilde
+    for boyut in (78, 72, 66, 60, 54):
+        bf = f("Poppins-Bold.ttf", boyut)
+        satirlar = sar(d, baslik, bf, W - 2 * M)
+        if len(satirlar) <= 3:
+            break
+    satirlar = satirlar[:3]
+    satir_y = int(boyut * 1.18)
+    y = FY - 40 - len(satirlar) * satir_y
+    # başlığın solunda kırmızı çizgi
+    d.rectangle((M - 24, y + 14, M - 14, y + len(satirlar) * satir_y - 10), fill=KIRMIZI)
+    for s in satirlar:
+        d.text((M, y), s, font=bf, fill=BEYAZ)
+        y += satir_y
+    if temsili and foto:
+        d.text((W - M, 150), "Temsili görsel", font=f("Inter-Medium.otf", 22), fill=(235, 235, 235), anchor="ra")
+
+    # Özet
+    alt = H - 120
+    for boyut in (40, 37, 34, 31, 28):
+        of = f("Inter-Regular.otf", boyut)
+        osat = sar(d, ozet, of, W - 2 * M)
+        if FY + 10 + len(osat) * boyut * 1.45 <= alt - 20:
+            break
+    oy = FY + 10
+    for s in osat:
+        if oy + boyut * 1.45 > alt - 20:
+            break
+        d.text((M, oy), s, font=of, fill=(255, 236, 236))
+        oy += int(boyut * 1.45)
+
+    # Alt şerit
+    d.rectangle((0, H - 104, W, H), fill=(90, 4, 12))
+    imza(img, M, H - 84, plaka=plaka, yukseklik=64)
+    d.text((W - M, H - 52), f"Kaynak: {kaynak}", font=f("Inter-Medium.otf", 26), fill=(255, 210, 210), anchor="rm")
+    img.save(cikis, "JPEG", quality=90)
+    return cikis
+
 if __name__ == "__main__":
     ornek = [
         {"ilce": "Kepez", "mahalleler": ["Ahatlı", "Göksu", "Habibler", "Varsak Karşıyaka"], "saat": "09:00 – 16:00"},
