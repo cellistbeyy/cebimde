@@ -166,7 +166,9 @@ def main():
             durum["gorulen"].setdefault(h["id"], datetime.now(timezone.utc).isoformat())
         durum_yaz(durum)
         return
-    s = sec(haberler, durum["paylasilan"])
+    from haber import durum_oku as haber_durum_oku
+    haber_onceki = [p for p in haber_durum_oku()["paylasilan"] if p["zaman"] > (simdi - timedelta(hours=12)).isoformat()]
+    s = sec(haberler, durum["paylasilan"] + haber_onceki)
     print("Seçim:", s)
     damga = datetime.now(timezone.utc).isoformat()
     for h in haberler:   # bu turda görülenleri bir daha değerlendirme

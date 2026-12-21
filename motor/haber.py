@@ -116,6 +116,8 @@ Aşağıdaki yeni haber başlıklarını değerlendir.
 
 Kurallar:
 - Sadece doğrudan Antalya'yı ya da Antalya'da yaşayanları ilgilendiren haberleri seç. Antalya sadece geçen ulusal/dış haberleri, reklam ve tanıtım yazılarını, burç/magazin dedikodusunu, köşe yazılarını ele.
+- Başlıkta yer yazmıyorsa (ör. "Saat 15.40'ta 5.4 büyüklüğünde deprem") olayın Antalya'da geçtiğini varsayma; Antalya'da olduğu açık değilse seçme.
+- Türkiye geneli büyük gelişmeleri (Antalya dışındaki depremler, ulusal kararlar) seçme; onları ayrı SON DAKİKA botumuz paylaşıyor.
 - Aynı olayı anlatan birden fazla başlık varsa yalnız birini seç.
 - Planlı elektrik kesintisi ve nöbetçi eczane duyurularını SEÇME; bunlar için her gün ayrı gönderimiz var.
 - Daha önce paylaşılan haberlerle aynı olayı anlatanları seçme.
@@ -169,6 +171,7 @@ Kesin kurallar:
 {kanca.KURALLAR}
 Başlık için şu kalıplardan haberin gerçeğine uyan 3 FARKLI tanesiyle 3 aday yaz:
 {kanca.FORMULLER}
+Olay Antalya il sınırları dışında geçiyorsa (metinde yer Van, İzmir vb. ise) "uygun": false ver. Başlıkta olayın geçtiği yer (ilçe/mahalle) MUTLAKA yazsın; okur başlığa bakınca nerede olduğunu anlamalı.
 Şikâyet, sorun ve talep haberlerinde başlık sorunu ve talebi anlatsın (ör. 'Kaleiçi Yat Limanı'nda fare sorunu: Esnaf ilaçlama istiyor'); olayı komikleştirme, mizahi ya da tuhaf ayrıntıyı başlığa taşıma.
 Özetin ilk cümlesi en önemli bilgiyi versin (Instagram açıklamada ilk ~125 karakter görünüyor).
 
@@ -245,7 +248,9 @@ def main():
         print(f"{len(haberler)} yeni haber başlığı")
         if not haberler:
             return
-        secim = sec(haberler, durum["paylasilan"])
+        tr_yol = DURUM / "turkiye.json"
+    tr_onceki = json.loads(tr_yol.read_text(encoding="utf-8")).get("paylasilan", []) if tr_yol.exists() else []
+    secim = sec(haberler, durum["paylasilan"] + tr_onceki[-5:])
     damga = datetime.now(timezone.utc).isoformat()
     for no in secim.get("elenenler", []):
         if isinstance(no, int) and 0 <= no < len(haberler):

@@ -143,6 +143,7 @@ Fotoğrafı dikkatle incele. Şunlardan BİRİ varsa uygun DEĞİL:
 - Kan, ceset, yaralı, şiddet ya da rahatsız edici ayrıntı
 - Yakın plan, tanınabilir yüz (gerçek kişiyle karıştırılabilir)
 - Belirgin yazı, logo, marka, filigran ya da başka bir ülkeye ait belirgin işaret (yabancı plaka, yabancı polis yazısı)
+- Haberde geçmeyen bir hasarı ya da felaketi ima eden sahne (ör. hasar bildirilmeyen bir deprem haberinde enkaz, yıkıntı, yıkılmış bina; can kaybı olmayan olayda tabut, cenaze)
 - Haberin konusuyla açıkça ilgisiz
 Saygılı, sade ve haberin ciddiyetine uygun gerçek bir fotoğrafsa uygundur.
 
