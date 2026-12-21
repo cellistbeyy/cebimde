@@ -153,6 +153,22 @@ def onem(o):
 ANA_YOL = ("cadde", "bulvar", "yolu", "otoyol", "d400", "d650", "d685", "kavşa", "köprü", "çevre", "tünel")
 
 
+def semt_bul(o):
+    """Olayın ilçe ve mahallesi (TomTom ters adres)."""
+    try:
+        r = requests.get(f"https://api.tomtom.com/search/2/reverseGeocode/{o['lat']},{o['lon']}.json",
+                         params={"key": ANAHTAR, "language": "tr-TR"}, timeout=20)
+        a = r.json()["addresses"][0]["address"]
+        ilce = a.get("municipality", "") or a.get("countrySecondarySubdivision", "")
+        mah = a.get("municipalitySubdivision", "")
+        if ilce.lower() == "antalya":
+            ilce = a.get("municipalitySecondarySubdivision", "") or ilce
+        return ", ".join(x for x in (ilce, mah) if x and x.lower() != "antalya")
+    except Exception as e:  # noqa: BLE001
+        print("Semt bulunamadı:", e)
+        return ""
+
+
 def ana_yol_mu(o):
     metin = f"{o['nereden']} {o['nereye']}".lower()
     return any(k in metin for k in ANA_YOL) or o["gecikme"] >= 180 or o["tur"] in (1, 3, 11)
@@ -321,6 +337,9 @@ def kart(mod, olaylar, cikis, simdi):
         if len(secili) == 3:
             break
 
+    for o in secili:
+        o["semt"] = semt_bul(o)
+
     def etiket(x, y, o, buyuk):
         yazi = o["ad"].upper() + (f" · {o['gecikme'] // 60} DK" if o["gecikme"] >= 120 else "")
         ft = f("Inter-Bold.otf", 26 if buyuk else 21)
@@ -334,9 +353,14 @@ def kart(mod, olaylar, cikis, simdi):
         for satir in sar(d, ana, yf, genislik)[:1]:
             d.text((x, y), satir, font=yf, fill=YAZI)
             y += 56 if buyuk else 38
+        alt = []
+        if o.get("semt"):
+            alt.append(o["semt"])
         if o["nereye"] and o["nereye"] != ana:
+            alt.append(f"{o['nereye']} ile arası")
+        if alt:
             ff = f("Inter-SemiBold.otf", 28 if buyuk else 22)
-            for satir in sar(d, f"{o['nereye']} ile arası", ff, genislik)[:1]:
+            for satir in sar(d, " · ".join(alt), ff, genislik)[:1]:
                 d.text((x, y + 4), satir, font=ff, fill=GRI)
 
     M = 40
@@ -374,8 +398,10 @@ def kart(mod, olaylar, cikis, simdi):
                 etiket(x + 16, y + mh - 52, o, False)
                 yf = f("Poppins-Bold.ttf", 28)
                 ad = o["nereden"] or o["nereye"] or "Antalya"
-                for j, satir in enumerate(sar(d, ad, yf, kw - 36)[:2]):
-                    d.text((x + 18, y + mh + 12 + j * 36), satir, font=yf, fill=YAZI)
+                d.text((x + 18, y + mh + 10), sar(d, ad, yf, kw - 36)[0], font=yf, fill=YAZI)
+                if o.get("semt"):
+                    d.text((x + 18, y + mh + 52), sar(d, o["semt"], f("Inter-SemiBold.otf", 22), kw - 36)[0],
+                           font=f("Inter-SemiBold.otf", 22), fill=GRI)
     d.text((M, H - 30), "Kaynak: TomTom anlık trafik", font=f("Inter-Medium.otf", 22), fill=GRI, anchor="lm")
     d.text((W - M, H - 30), "Takip et · @antalyacebimde", font=f("Inter-Bold.otf", 22), fill=KOYU, anchor="rm")
     img.save(cikis, "JPEG", quality=93)
@@ -405,12 +431,13 @@ def main():
                 "📩 Yola çıkacak birine gönder, o yoldan girmesin.", ""]
     for i, o in enumerate(secili, 1):
         ek = f", {o['gecikme'] // 60} dk gecikme" if o["gecikme"] >= 120 else ""
-        satirlar.append(f"{i}️⃣ {o['ad']}{ek}: {yol_adi(o)}")
+        yer = f" ({o['semt']})" if o.get("semt") else ""
+        satirlar.append(f"{i}️⃣ {o['ad']}{ek}: {yol_adi(o)}{yer}")
         if o["aciklama"] and o["aciklama"].lower() not in (o["ad"].lower(), "kapalı"):
             satirlar.append(f"   {o['aciklama'][:120]}")
     if not secili:
         satirlar.append("✅ Ana yollarda bildirilmiş kaza, kapanma ya da yol çalışması yok.")
-    satirlar += ["", "Haritada yeşil akıcı, turuncu yavaş, kırmızı sıkışık yolları gösterir.",
+    satirlar += ["", "Haritada işaretli yerler kapalı ya da sorunlu yollar; turuncu ve kırmızı çizgiler yavaş ve sıkışık trafiği gösterir.",
                  "Kaynak: TomTom anlık trafik verisi. Durum dakikalar içinde değişebilir.", "",
                  "Her gün sabah ve akşam trafik durumu burada, takip et 📍", "",
                  "#antalya #antalyatrafik #trafik #antalyahaber #antalyacebimde"]
