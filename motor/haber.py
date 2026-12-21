@@ -98,6 +98,7 @@ Aşağıdaki yeni haber başlıklarını değerlendir.
 Kurallar:
 - Sadece doğrudan Antalya'yı ya da Antalya'da yaşayanları ilgilendiren haberleri seç. Antalya sadece geçen ulusal/dış haberleri, reklam ve tanıtım yazılarını, burç/magazin dedikodusunu, köşe yazılarını ele.
 - Aynı olayı anlatan birden fazla başlık varsa yalnız birini seç.
+- Planlı elektrik kesintisi ve nöbetçi eczane duyurularını SEÇME; bunlar için her gün ayrı gönderimiz var.
 - Daha önce paylaşılan haberlerle aynı olayı anlatanları seçme.
 - Puan (1-10): yerel önem, kaç kişiyi ilgilendirdiği, merak uyandırması, yeniliği.
 - son_dakika: yalnızca şu an gelişen, çok sayıda kişiyi ilgilendiren acil olaylar için true (büyük yangın, deprem, sel, ana yol kapanması gibi).
