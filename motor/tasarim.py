@@ -502,10 +502,27 @@ def haber_karti_v2(spot, baslik, kaynak, cikis, foto=None, temsili=False, plaka=
     if foto:
         img.paste(_kapla(Image.open(foto).convert("RGB"), W, H), (0, 0))
     else:
+        # Fotoğraf yoksa boş kalmasın: halkalı desen + büyük soluk cep logosu
         d0 = ImageDraw.Draw(img)
-        for yy in range(H):
-            t = yy / H
-            d0.line((0, yy, W, yy), fill=tuple(int(orta[i] * (1 - t) + koyu[i] * t) for i in range(3)))
+        cx, cy = W / 2, H * 0.36
+        import math
+        rmax = math.hypot(W, H) * 0.6
+        for r in range(int(rmax), 0, -6):
+            t = r / rmax
+            d0.ellipse((cx - r, cy - r, cx + r, cy + r),
+                       fill=tuple(int(orta[i] * (1 - t) + koyu[i] * t) for i in range(3)))
+        desen = Image.new("L", (W, H), 0)
+        dd = ImageDraw.Draw(desen)
+        for i, r in enumerate(range(140, 900, 70)):
+            dd.ellipse((cx - r, cy - r, cx + r, cy + r), outline=34 if i % 2 else 20, width=3)
+        img.paste((255, 255, 255), (0, 0), desen)
+        cep_yol = KOK / "assets" / f"logo-{plaka}-cep.png"
+        if cep_yol.exists():
+            cep = Image.open(cep_yol).convert("RGBA")
+            cep = cep.crop(cep.getbbox())
+            cep.thumbnail((470, 470), Image.LANCZOS)
+            a_ = cep.getchannel("A").point(lambda v: int(v * 0.22))
+            img.paste(cep.convert("RGB"), (int(cx - cep.width / 2), int(cy - cep.height / 2)), a_)
     d = ImageDraw.Draw(img)
     M, SOL = 64, 104  # SOL: dikey şeridin sağında metin başlangıcı
 

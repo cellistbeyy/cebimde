@@ -133,6 +133,40 @@ def _groq(istem, sicaklik):
     return None
 
 
+_groq_gorsel_model = []
+
+
+def _groq_gorsel(istem, resim):
+    """Fotoğraf kontrolü için Groq'un görsel modeli (Qwen). Gemini kotası dolduğunda devreye girer."""
+    anahtar = os.environ.get("GROQ_KEY")
+    if not anahtar:
+        return None
+    hdr = {"Authorization": f"Bearer {anahtar}"}
+    if not _groq_gorsel_model:
+        try:
+            ids = [m["id"] for m in requests.get("https://api.groq.com/openai/v1/models", headers=hdr, timeout=30).json().get("data", [])]
+            _groq_gorsel_model.extend([i for i in ids if "qwen" in i.lower()] + [i for i in ids if "scout" in i.lower() or "vision" in i.lower()])
+            print("Groq görsel modelleri:", _groq_gorsel_model)
+        except Exception as e:
+            print("Groq model listesi alınamadı:", e)
+            return None
+    veri = _resim_parcasi(resim)["inline_data"]["data"]
+    for model in _groq_gorsel_model:
+        try:
+            r = requests.post("https://api.groq.com/openai/v1/chat/completions", headers=hdr, timeout=90, json={
+                "model": model, "temperature": 0, "response_format": {"type": "json_object"},
+                "messages": [{"role": "user", "content": [
+                    {"type": "text", "text": istem + "\nYalnızca geçerli bir JSON nesnesi döndür."},
+                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{veri}"}}]}]})
+            if r.status_code != 200:
+                print(f"Groq görsel {model}: {r.status_code} {r.text[:120]}")
+                continue
+            return _normalize(json.loads(r.json()["choices"][0]["message"]["content"]))
+        except Exception as e:
+            print(f"Groq görsel {model} hata:", e)
+    return None
+
+
 def _normalize(sonuc):
     # Bazı modeller nesne yerine liste döndürüyor; çağıranlar hep sözlük bekliyor
     if isinstance(sonuc, list):
@@ -151,8 +185,8 @@ def json_uret(istem, sicaklik=0.3, resim=None, hafif=False):
             sonuc = _github(istem, sicaklik, resim)
             if sonuc is not None:
                 return sonuc
-        elif kaynak.strip() == "groq" and not resim:
-            sonuc = _groq(istem, sicaklik)
+        elif kaynak.strip() == "groq":
+            sonuc = _groq_gorsel(istem, resim) if resim else _groq(istem, sicaklik)
             if sonuc is not None:
                 return sonuc
         elif kaynak.strip() == "gemini" and os.environ.get("GEMINI_KEY"):
