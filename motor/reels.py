@@ -86,7 +86,7 @@ JSON:
  "kategori": "{'/'.join(KATEGORILER)} içinden biri",
  "ilce": "{', '.join(ILCELER)} içinden biri ya da boş",
  "vurgu": {{"deger": "metindeki EN çarpıcı somut bilgi, en fazla 3 kelime (ör. '10,8 milyon TL', '4,1 büyüklüğünde', '27 lojman'); yoksa boş", "etiket": "bu bilginin ne olduğu, en fazla 4 kelime (ör. 'kesilen toplam ceza')"}},
- "gorsel": ["TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, özelden genele, 2-4 kelime, kişi adı yok; ölüm, kaza, suç gibi haberlerde yalnızca ağırbaşlı, insansız sahne (ör. ambulance lights night); asla komik ya da oyuncak çağrıştıran ifade"]}}"""
+ "gorsel": ["TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, özelden genele, 2-4 kelime, kişi adı yok; ölüm, kaza, suç gibi haberlerde yalnızca ağırbaşlı, insansız sahne (ör. emergency lights bokeh, road traffic night blur); yazılı/amblemli araç arama; asla komik ya da oyuncak çağrıştıran ifade"]}}"""
     return json_uret(istem, sicaklik=0.4)
 
 

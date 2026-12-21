@@ -192,7 +192,7 @@ JSON döndür:
  "detaylar": ["Okurun işine yarayacak TÜM somut bilgiler, metinde ne varsa: hat/otobüs numaraları ve yeni güzergahları, kapanan yol/sokak adları, mahalleler, tarih ve saatler, telefon numaraları, adresler, ücretler, başvuru tarihleri. Her madde tek satır, en fazla 120 karakter, en fazla 14 madde. Metinde böyle bilgi yoksa boş liste. Asla uydurma, yalnızca metinde yazanı yaz."],
  "kategori": "{'/'.join(KATEGORILER)} kategorilerinden biri",
  "ilce": "haberin geçtiği Antalya ilçesi ({', '.join(ILCELER)}) ya da boş",
- "gorsel": ["habere uyan TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, en özelden genele; her biri 2-4 kelime. Somut, fotoğraflanabilir nesne/mekan yaz (ör. 'police car night', 'earthquake rubble', 'firefighters fire truck', 'turkish lira banknotes', 'beach umbrellas sunny'). Kişi adı, marka, kan, ceset, yaralı yazma. Trajik ve ciddi haberlerde yalnızca ağırbaşlı, insansız sahneler seç (ör. 'ambulance lights night', 'police car lights night', 'hospital emergency entrance', 'empty road night'); asla komik, neşeli, oyuncak/figür çağrıştıran ifade yazma. Son ifade her zaman genel olsun (ör. 'Antalya city')."]}}"""
+ "gorsel": ["habere uyan TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, en özelden genele; her biri 2-4 kelime. Somut, fotoğraflanabilir nesne/mekan yaz (ör. 'police car night', 'earthquake rubble', 'firefighters fire truck', 'turkish lira banknotes', 'beach umbrellas sunny'). Kişi adı, marka, kan, ceset, yaralı yazma. Trajik ve ciddi haberlerde yalnızca ağırbaşlı, insansız sahneler seç (ör. 'emergency lights bokeh', 'road traffic night blur', 'traffic cones road', 'hospital corridor', 'empty road night'); üzerinde yazı/amblem olabilecek ambulans, polis aracı, otobüs gibi araçları ARAMA, çünkü stok fotoğraflardakiler yabancı ülke yazılı çıkıyor; asla komik, neşeli, oyuncak/figür çağrıştıran ifade yazma. Son ifade her zaman genel olsun (ör. 'Antalya city')."]}}"""
     return json_uret(istem, sicaklik=0.4)
 
 
@@ -293,7 +293,7 @@ def main():
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()]
         sorgular.append("Antalya")
         ton = (icerik.get("ton") or "notr").split()[0].lower()
-        foto = foto_bul(sorgular, durum.get("fotolar", []), kontrol=gorsel_kontrolcusu(icerik["baslik"], ton), en_fazla_kontrol=3)
+        foto = foto_bul(sorgular, durum.get("fotolar", []), kontrol=gorsel_kontrolcusu(icerik["baslik"], ton), en_fazla_kontrol=4)
         spot = (icerik.get("spot") or kategori).strip()
         haber_karti_v2(spot, icerik["baslik"], h["kaynak"], CIKTI / dosya,
                        foto=foto["yol"] if foto else None, temsili=bool(foto), son_dakika=son_dakika,
