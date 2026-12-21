@@ -1,1 +1,109 @@
-{"paylas": false}
+{
+  "paylas": true,
+  "tur": "reel",
+  "gunluk": "reels",
+  "dosya": "cikti/reels-20261221-2214.mp4",
+  "sure": 59.3,
+  "caption": "Antalya'da bugün: Antalya'da 11 ilçede elektrik kesintisi; 2025-2028 stratejisi açıklandı; Muratpaşa'ya 24 sınıflı yeni ortaokul.\n\nAntalya haberleri, 21 Aralık Pazartesi:\n1. Antalya'da 11 ilçede elektrik kesintisi (Kepez)\n2. 2025-2028 stratejisi açıklandı\n3. Muratpaşa'ya 24 sınıflı yeni ortaokul (Muratpaşa)\n\nKaynaklar: Çağdaş Burdur Gazetesi, Haberizma, Habertürk\nTemsili görseller: fudowakira0 / Pixabay; AyşegülAytören / Pixabay\n\nHer akşam Antalya'nın günü 1 dakikada burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #kepez #muratpasa",
+  "haberler": [
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Antalya'da 11 ilçede elektrik kesintisi"
+        },
+        {
+          "formul": "ZAMAN",
+          "metin": "22 Aralık Salı günü elektrikler kesilecek"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya'da bakım çalışması nedeniyle kesinti"
+        }
+      ],
+      "baslik": "Antalya'da 11 ilçede elektrik kesintisi",
+      "seslendirme": "Antalya'da yirmi iki Aralık Salı günü on bir ilçede planlı elektrik kesintisi uygulanacak. Bakım, yatırım ve TEİAŞ çalışmaları sebebiyle çok sayıda mahallede elektrik verilemeyecek.",
+      "kategori": "Gündem",
+      "ilce": "Kepez",
+      "vurgu": {
+        "deger": "11 ilçe",
+        "etiket": "etkilenen bölge sayısı"
+      },
+      "gorsel": [
+        "power lines exterior",
+        "electricity power pole",
+        "city power lines"
+      ],
+      "kaynak": "Çağdaş Burdur Gazetesi",
+      "adres": "https://www.cagdasburdur.com/antalyada-22-aralikta-11-ilcede-elektrik-kesilecek",
+      "orijinal": "ANTALYA’DA 22 ARALIK'TA 11 İLÇEDE ELEKTRİK KESİLECEK"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "ZAMAN",
+          "metin": "2025-2028 stratejisi açıklandı"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "675 bin gence destek sağlandı"
+        },
+        {
+          "formul": "RAKAM",
+          "metin": "10 bin vatandaşa yeşil dönüşüm eğitimi"
+        }
+      ],
+      "baslik": "2025-2028 stratejisi açıklandı",
+      "seslendirme": "Çalışma ve Sosyal Güvenlik Bakanı Vedat Işıkhan, Antalya'daki programda yeşil dönüşüm odaklı eğitimlerle on bin vatandaşa ulaşıldığını açıkladı. GÜÇ Programı kapsamında da yılın ilk dokuz ayında altı yüz yetmiş beş bin genç desteklendi.",
+      "kategori": "Gündem",
+      "ilce": "",
+      "vurgu": {
+        "deger": "675 bin genç",
+        "etiket": "desteklenen genç sayısı"
+      },
+      "gorsel": [
+        "Antalya conference hall",
+        "business meeting room",
+        "modern office interior"
+      ],
+      "kaynak": "Haberizma",
+      "adres": "https://www.haberizma.com/bakan-isikhan-antalyada-istihdam-ve-calisma-hayati-zirvesinde/",
+      "orijinal": "Bakan Işıkhan Antalya’da İstihdam ve Çalışma Hayatı Zirvesinde"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "Muratpaşa'ya 24 sınıflı yeni ortaokul"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Yenigün Mahallesi'ne yeni okul geliyor"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Muratpaşa'da okul protokolü imzalandı"
+        }
+      ],
+      "baslik": "Muratpaşa'ya 24 sınıflı yeni ortaokul",
+      "seslendirme": "Antalya'nın Muratpaşa ilçesinde yirmi dört sınıflı yeni bir ortaokulun yapımı için protokol imzalandı. Yenigün Mahallesi'nde inşa edilecek okul, beş bin sekiz yüz kırk karelik arsa üzerine kurulacak.",
+      "kategori": "Eğitim",
+      "ilce": "Muratpaşa",
+      "vurgu": {
+        "deger": "24 sınıf",
+        "etiket": "yeni okul kapasitesi"
+      },
+      "gorsel": [
+        "modern school building exterior",
+        "empty classroom interior",
+        "school construction site"
+      ],
+      "kaynak": "Habertürk",
+      "adres": "https://yerel-haberler.haberturk.com/antalya-haberleri/muratpasaya-24-sinifli-ortaokul-yapilacak-119558436",
+      "orijinal": "Muratpaşa'ya 24 sınıflı ortaokul yapılacak"
+    }
+  ]
+}
