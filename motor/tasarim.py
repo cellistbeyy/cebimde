@@ -128,7 +128,7 @@ def kesinti_gonderisi(baslik_tarih, kayitlar, cikis, plaka="07", tur="elektrik",
 
     # Alt şerit
     imza(img, M, H - 112, plaka=plaka, yukseklik=64)
-    d.text((W - M, H - 92), "Kaydet, komşuna gönder", font=f("Inter-SemiBold.otf", 28), fill=BEYAZ, anchor="ra")
+    d.text((W - M, H - 92), "Her gün burada · Takip et", font=f("Inter-SemiBold.otf", 28), fill=BEYAZ, anchor="ra")
     d.text((W - M, H - 52), kaynak, font=f("Inter-Regular.otf", 24), fill=ACIK, anchor="ra")
 
     img.save(cikis, "JPEG", quality=90)
@@ -356,7 +356,7 @@ def eczane_gonderisi(alt_baslik, kayitlar, cikis, plaka="07"):
         ny += 34
 
     imza(img, M, H - 104, plaka=plaka, yukseklik=60)
-    d.text((W - M, H - 86), "Kaydet, gece lazım olur", font=f("Inter-SemiBold.otf", 28), fill=BEYAZ, anchor="ra")
+    d.text((W - M, H - 86), "Her akşam burada · Takip et", font=f("Inter-SemiBold.otf", 28), fill=BEYAZ, anchor="ra")
     d.text((W - M, H - 48), "Kaynak: Antalya Eczacı Odası", font=f("Inter-Regular.otf", 24), fill=ACIK, anchor="ra")
     img.save(cikis, "JPEG", quality=90)
     return cikis
@@ -569,9 +569,13 @@ def haber_karti_v2(spot, baslik, kaynak, cikis, foto=None, temsili=False, plaka=
         d.text((SOL, baslik_y + i * sy), s, font=bf, fill=BEYAZ)
 
     # Alt satır: kaynak · temsili
-    alt = f"Kaynak: {kaynak}" + ("   ·   Temsili görsel" if temsili and foto else "")
+    kaynak = kaynak if len(kaynak) <= 26 else kaynak[:25].rstrip() + "…"
+    alt = f"Kaynak: {kaynak}"
+    if temsili and foto:
+        d.text((W - M, 158 if son_dakika else 72), "Temsili görsel", font=f("Inter-Medium.otf", 22),
+               fill=(235, 235, 235), anchor="ra")
     d.text((SOL, H - 56), alt, font=f("Inter-Medium.otf", 24), fill=(255, 255, 255, 190), anchor="lm")
-    d.text((W - M, H - 56), "@antalyacebimde" if plaka == "07" else "", font=f("Inter-SemiBold.otf", 24),
+    d.text((W - M, H - 56), "Takip et · @antalyacebimde" if plaka == "07" else "", font=f("Inter-SemiBold.otf", 24),
            fill=(255, 196, 60), anchor="rm")
 
     # Sol üst: yuvarlak logo
@@ -659,7 +663,7 @@ def son_dakika_karti(baslik, kaynak, cikis, saat="", etiket="TÜRKİYE GENELİ",
     # Alt bilgi
     alt = f"Kaynak: {kaynak}" + (f"  ·  {saat}" if saat else "")
     d.text((M, H - 70), alt, font=f("Inter-Medium.otf", 26), fill=(255, 225, 225), anchor="lm")
-    d.text((W - M, H - 70), "@antalyacebimde" if plaka == "07" else "", font=f("Inter-SemiBold.otf", 26),
+    d.text((W - M, H - 70), "Takip et · @antalyacebimde" if plaka == "07" else "", font=f("Inter-SemiBold.otf", 26),
            fill=(255, 200, 70), anchor="rm")
     # Logo
     yol = KOK / "assets" / f"logo-{plaka}-yeni.png"
@@ -744,7 +748,7 @@ def haftalik_etkinlik_karti(baslik_tarih, etkinlikler, cikis, plaka="07"):
         y += sh
     d.text((M, H - 52), "Biletler ve tüm liste açıklamada 👇".replace("👇", ""), font=f("Inter-Medium.otf", 26),
            fill=(190, 210, 235), anchor="lm")
-    d.text((W - M, H - 52), "@antalyacebimde" if plaka == "07" else "", font=f("Inter-SemiBold.otf", 26),
+    d.text((W - M, H - 52), "Takip et · @antalyacebimde" if plaka == "07" else "", font=f("Inter-SemiBold.otf", 26),
            fill=TURUNCU, anchor="rm")
     img.save(cikis, "JPEG", quality=90)
     return cikis

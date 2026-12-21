@@ -82,7 +82,7 @@ def metin_olustur(aralik, kayitlar):
                  "Kaynak: Antalya Eczacı Odası"]
     etiketler = ["#antalya", "#nobetcieczane", "#antalyanobetcieczane", "#eczane", "#antalyacebimde"]
     govde = "\n".join(satirlar)
-    son = "\n\n" + " ".join(etiketler)
+    son = "\n\n⏰ Her akşam güncel nöbetçi eczane listesi burada. Takip et, gece lazım olur 📍\n\n" + " ".join(etiketler)
     if len(govde) + len(son) > 2150:
         # Sığmazsa adresleri çıkar, her eczane tek satır
         satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}. Tüm ilçeler ve telefonlar aşağıda 👇", "🔖 Kaydet, gece lazım olur. 📩 Ailene, arkadaşına gönder.", ""]

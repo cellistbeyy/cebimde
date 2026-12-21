@@ -45,7 +45,7 @@ def metin_olustur(tarih_yazi, kayitlar):
     ]
     etiketler = ["#antalya", "#elektrikkesintisi", "#antalyaelektrikkesintisi", "#aedas", "#antalyacebimde"]
     govde = "\n".join(satirlar)
-    son = "\n\n" + " ".join(etiketler)
+    son = "\n\n⏰ Her sabah güncel kesinti listesi burada. Kaçırmamak için takip et 📍\n\n" + " ".join(etiketler)
     if len(govde) + len(son) > 2150:  # Instagram sınırı 2200
         govde = govde[: 2150 - len(son) - 40].rsplit(",", 1)[0] + " … (tam liste: ALO 186)"
     return govde + son

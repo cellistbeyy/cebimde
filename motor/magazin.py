@@ -256,7 +256,7 @@ def main():
         satirlar += [f"Kaynak: {h['kaynak']}"]
         if foto:
             satirlar += [f"{foto['kredi']} (temsili)"]
-        satirlar += ["", "Antalya'da neler oluyor? Takipte kal ✨", "", " ".join(etiketler)]
+        satirlar += ["", "Antalya'daki konser, gösteri ve etkinlikleri kaçırma, takip et ✨", "", " ".join(etiketler)]
         sonuc_yolu.write_text(json.dumps({
             "paylas": True, "dosya": f"cikti/{dosya}", "caption": "\n".join(satirlar),
             "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",

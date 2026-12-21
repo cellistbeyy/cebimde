@@ -205,7 +205,7 @@ def main():
           "kaza": "#gundem", "gundem": "#gundem"}.get(icerik.get("etiket", ""), "#gundem")
     etiketler = ["#sondakika", "#turkiye", et, "#antalya", "#antalyacebimde"]
     caption = (f"🔴 SON DAKİKA · {baslik}\n\n{icerik.get('ozet', '')}\n\n"
-               f"Kaynak: {', '.join(kaynaklar[:3])}\n\nGelişmeleri takip ediyoruz.\n\n" + " ".join(etiketler))
+               f"Kaynak: {', '.join(kaynaklar[:3])}\n\nGelişmeleri takip ediyoruz. Haberdar olmak için takip et 📍\n\n" + " ".join(etiketler))
     cikis.write_text(json.dumps({
         "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
