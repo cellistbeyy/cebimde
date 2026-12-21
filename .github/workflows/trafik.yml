@@ -1,0 +1,60 @@
+name: Trafik gonderisi
+
+on:
+  workflow_dispatch:
+    inputs:
+      paylas:
+        description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
+        default: "0"
+      mod:
+        description: "sabah veya aksam"
+        default: "aksam"
+      onizleme:
+        description: "1 = gunluk kontrolu atla (deneme)"
+        default: "0"
+      zorla:
+        description: "Bugun zaten paylasildiysa yine de paylas (1 = evet)"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trafik
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+  GROQ_KEY: ${{ secrets.GROQ_KEY }}
+
+jobs:
+  trafik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Trafik verisini cek, harita uret
+        env:
+          ZORLA: ${{ inputs.zorla || '0' }}
+          ONIZLEME: ${{ inputs.onizleme || '0' }}
+          TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
+        run: python motor/trafik.py ${{ inputs.mod || 'aksam' }}
+      - name: Ciktiyi depoya kaydet
+        run: |
+          git config user.name "cebimde-bot"
+          git config user.email "cebimde-bot@users.noreply.github.com"
+          git add cikti
+          git commit -m "Trafik botu $(date +%F)" || echo "degisiklik yok"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done
+      - name: Make uzerinden Instagram'a gonder
+        env:
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
+          MAKE_API_KEY: ${{ secrets.MAKE_API_KEY }}
+          # Durdurmak icin: Variables > TRAFIK_PAYLAS = 0
+          PAYLAS: ${{ github.event_name == 'schedule' && ('0') || inputs.paylas }}
+        run: python motor/paylas.py cikti/son-trafik.json
