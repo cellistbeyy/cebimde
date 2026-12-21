@@ -181,7 +181,10 @@ def main():
         return
     h = haberler[no]
     ayni = [haberler[i] for i in (s.get("ayni_olay") or []) if isinstance(i, int) and 0 <= i < len(haberler)]
-    kaynaklar = sorted({h["kaynak"]} | {x["kaynak"] for x in ayni})
+    buyukler = ("Anadolu Ajansı", "AA", "TRT Haber", "CNN Türk", "NTV", "Habertürk", "Sabah", "Hürriyet",
+                "Milliyet", "Sözcü", "DHA", "İHA", "AFAD")
+    tum = {h["kaynak"]} | {x["kaynak"] for x in ayni}
+    kaynaklar = sorted(tum, key=lambda k: (not any(b.lower() in k.lower() for b in buyukler), k != h["kaynak"], k))
     if len(kaynaklar) < 2:
         print("Tek kaynakta geçiyor, doğrulanmadı; paylaşılmıyor:", h["baslik"])
         if not onizleme:
