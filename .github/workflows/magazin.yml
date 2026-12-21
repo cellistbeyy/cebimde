@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 concurrency:
   group: haber-magazin
@@ -18,6 +19,7 @@ concurrency:
 
 env:
   PYTHONUNBUFFERED: "1"
+  GITHUB_MODELS_TOKEN: ${{ github.token }}
 
 jobs:
   magazin:

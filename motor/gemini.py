@@ -60,7 +60,76 @@ def _resim_parcasi(yol):
     return {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}}
 
 
+# ---------------------------------------------------------------- GitHub Models (ücretsiz, GitHub hesabıyla)
+GH_TABAN = "https://models.github.ai/inference/chat/completions"
+GH_MODELLER = [m.strip() for m in os.environ.get(
+    "GH_MODELLER", "openai/gpt-4.1,openai/gpt-4.1-mini,openai/gpt-4o-mini").split(",") if m.strip()]
+_gh_kapali = set()   # bu çalışmada kotası dolan / bulunmayan modeller
+
+
+def _github(istem, sicaklik, resim):
+    anahtar = os.environ.get("GITHUB_MODELS_TOKEN") or os.environ.get("GH_MODELS_TOKEN")
+    if not anahtar:
+        return None
+    icerik = istem
+    if resim:
+        parca = _resim_parcasi(resim)["inline_data"]
+        icerik = [{"type": "text", "text": istem},
+                  {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{parca['data']}"}}]
+    for model in GH_MODELLER:
+        if model in _gh_kapali:
+            continue
+        for deneme in range(2):
+            try:
+                r = requests.post(GH_TABAN, timeout=90, headers={
+                    "Authorization": f"Bearer {anahtar}", "Content-Type": "application/json"},
+                    json={"model": model, "temperature": sicaklik,
+                          "response_format": {"type": "json_object"},
+                          "messages": [{"role": "system", "content": "Yalnızca geçerli bir JSON nesnesi döndür."},
+                                       {"role": "user", "content": icerik}]})
+                if r.status_code in (429, 401, 403, 404, 400, 413):
+                    print(f"GitHub Models {model}: {r.status_code} {r.text[:120]}")
+                    _gh_kapali.add(model)
+                    break
+                if r.status_code >= 500:
+                    time.sleep(5 * (deneme + 1))
+                    continue
+                r.raise_for_status()
+                sonuc = json.loads(r.json()["choices"][0]["message"]["content"])
+                return _normalize(sonuc)
+            except (requests.RequestException, KeyError, IndexError, json.JSONDecodeError) as e:
+                print(f"GitHub Models {model} hata:", e)
+                time.sleep(3)
+    return None
+
+
+def _normalize(sonuc):
+    # Bazı modeller nesne yerine liste döndürüyor; çağıranlar hep sözlük bekliyor
+    if isinstance(sonuc, list):
+        if len(sonuc) == 1 and isinstance(sonuc[0], dict):
+            return sonuc[0]
+        return {"secimler": sonuc, "_liste": sonuc}
+    return sonuc
+
+
 def json_uret(istem, sicaklik=0.3, resim=None):
+    """Metin işleri iki ücretsiz kaynağa bölünür: önce GitHub Models, olmazsa Gemini.
+    (Seslendirme ayrı: yalnızca Gemini Kore sesi.)"""
+    sira = os.environ.get("LLM_SIRASI", "github,gemini").split(",")
+    for kaynak in sira:
+        if kaynak.strip() == "github":
+            sonuc = _github(istem, sicaklik, resim)
+            if sonuc is not None:
+                return sonuc
+        elif kaynak.strip() == "gemini" and os.environ.get("GEMINI_KEY"):
+            try:
+                return _gemini_json(istem, sicaklik, resim)
+            except RuntimeError as e:
+                print("Gemini olmadı:", e)
+    raise RuntimeError("Hiçbir yapay zekâ kaynağı cevap vermedi")
+
+
+def _gemini_json(istem, sicaklik=0.3, resim=None):
     """İsteme JSON cevap döndürür. Yoğunluk hatasında bekleyip tekrar dener, sonra diğer modele geçer.
     resim: verilirse fotoğraf da modele gösterilir."""
     son_hata = None
