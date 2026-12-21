@@ -101,7 +101,7 @@ Kurallar:
 - Planlı elektrik kesintisi ve nöbetçi eczane duyurularını SEÇME; bunlar için her gün ayrı gönderimiz var.
 - Daha önce paylaşılan haberlerle aynı olayı anlatanları seçme.
 - Puan (1-10): yerel önem, kaç kişiyi ilgilendirdiği, merak uyandırması, yeniliği.
-- son_dakika: yalnızca şu an gelişen, çok sayıda kişiyi ilgilendiren acil olaylar için true (büyük yangın, deprem, sel, ana yol kapanması gibi).
+- son_dakika: yalnızca şu an gelişen, çok sayıda kişiyi ilgilendiren acil olaylar için true (büyük yangın, deprem, sel, ana yolun aniden kapanması gibi). Belediye duyurusu, güzergah/hat değişikliği, planlı çalışma, toplantı, açılış, ihale, istatistik SON DAKİKA DEĞİLDİR.
 
 Daha önce paylaşılanlar:
 {onceki}
@@ -163,7 +163,8 @@ JSON döndür:
  "baslik": "adaylardan en iyisi",
  "ton": "trajik (ölüm, ağır yaralı, çocuk mağdur) / ciddi (suç, kaza, afet, hastalık) / notr / olumlu",
  "spot": "başlığın üstünde duracak 2-4 kelimelik vurucu üst başlık, başlığı tekrar etmesin (ör. 'Gazipaşa'da acı kaza', 'Sahilde yeni dönem', 'Kiracılara kötü haber')",
- "ozet": "2-3 cümle, en fazla 320 karakter",
+ "ozet": "2-3 cümle, en fazla 320 karakter. Somut bilgi ver; 'ilgili birimden', 'detaylı bilgi için' gibi boş ifadeler yazma",
+ "detaylar": ["Okurun işine yarayacak TÜM somut bilgiler, metinde ne varsa: hat/otobüs numaraları ve yeni güzergahları, kapanan yol/sokak adları, mahalleler, tarih ve saatler, telefon numaraları, adresler, ücretler, başvuru tarihleri. Her madde tek satır, en fazla 120 karakter, en fazla 14 madde. Metinde böyle bilgi yoksa boş liste. Asla uydurma, yalnızca metinde yazanı yaz."],
  "kategori": "{'/'.join(KATEGORILER)} kategorilerinden biri",
  "ilce": "haberin geçtiği Antalya ilçesi ({', '.join(ILCELER)}) ya da boş",
  "gorsel": ["habere uyan TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, en özelden genele; her biri 2-4 kelime. Somut, fotoğraflanabilir nesne/mekan yaz (ör. 'police car night', 'earthquake rubble', 'firefighters fire truck', 'turkish lira banknotes', 'beach umbrellas sunny'). Kişi adı, marka, kan, ceset, yaralı yazma. Trajik ve ciddi haberlerde yalnızca ağırbaşlı, insansız sahneler seç (ör. 'ambulance lights night', 'police car lights night', 'hospital emergency entrance', 'empty road night'); asla komik, neşeli, oyuncak/figür çağrıştıran ifade yazma. Son ifade her zaman genel olsun (ör. 'Antalya city')."]}}"""
@@ -252,7 +253,14 @@ def main():
         if icerik.get("ilce"):
             etiketler.append(etiket(icerik["ilce"]))
         etiketler = kanca.etiket_sinirla(etiketler)
+        detaylar = [str(x).strip(" -•") for x in (icerik.get("detaylar") or []) if str(x).strip()][:14]
+        detay_metni = ""
+        if detaylar:
+            detay_metni = "📋 Detaylar:\n" + "\n".join(f"• {x[:140]}" for x in detaylar) + "\n\n"
+            if len(detay_metni) > 1300:
+                detay_metni = detay_metni[:1300].rsplit("\n", 1)[0] + "\n• … (tamamı kaynakta)\n\n"
         caption = (f"{'🔴 SON DAKİKA · ' if son_dakika else '📰 '}{icerik['baslik']}\n\n{icerik['ozet']}\n\n"
+                   + detay_metni +
                    f"Kaynak: {h['kaynak']}\n" + (f"{foto['kredi']} (temsili)\n" if foto else "") +
                    f"\nAntalya'da bugün ne oluyor? Takipte kal 📍\n\n" + " ".join(etiketler))
         sonuc_yolu.write_text(json.dumps({
