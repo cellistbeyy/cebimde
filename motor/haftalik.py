@@ -22,6 +22,7 @@ from tasarim import haftalik_etkinlik_karti  # noqa: E402
 
 UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"}
 AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+GUN = 14   # önümüzdeki 2 hafta
 GUNLER = ["PZT", "SAL", "ÇAR", "PER", "CUM", "CMT", "PAZ"]
 TURLER = ["Konser", "Stand-up", "Tiyatro", "Festival", "Çocuk", "Parti", "Sergi", "Spor", "Diğer"]
 HABER_SORGULARI = ["Antalya konser", "Antalya stand up", "Antalya tiyatro", "Antalya festival",
@@ -102,8 +103,8 @@ def main():
         print("Bu hafta zaten paylaşıldı.")
         return
     bas = simdi.date()
-    son = bas + timedelta(days=6)
-    cevap = cikar(simdi, simdi + timedelta(days=6), biletino(), haber_basliklari())
+    son = bas + timedelta(days=GUN - 1)
+    cevap = cikar(simdi, simdi + timedelta(days=GUN - 1), biletino(), haber_basliklari())
     liste = cevap.get("etkinlikler") or cevap.get("_liste") or []
     etk = []
     for e in liste:
@@ -128,7 +129,7 @@ def main():
               else f"{bas.day} {AYLAR[bas.month - 1]} – {son.day} {AYLAR[son.month - 1]}")
     dosya = f"haftalik-{simdi:%Y%m%d}.jpg"
     haftalik_etkinlik_karti(aralik, kart, CIKTI / dosya)
-    satirlar = [f"🎭 Bu hafta Antalya'da neler var? ({aralik})",
+    satirlar = [f"🎭 Önümüzdeki 2 haftada Antalya'da neler var? ({aralik})",
                 "📌 Kaydet, hafta sonu planını buradan yap. Kiminle gideceksen ona gönder 📩", ""]
     for e in etk:
         t = e["_t"]

@@ -694,8 +694,8 @@ def haftalik_etkinlik_karti(baslik_tarih, etkinlikler, cikis, plaka="07"):
     ImageDraw.Draw(m).ellipse((0, 0, LG - 1, LG - 1), fill=255)
     d.ellipse((M - 4, 46, M + LG + 4, 46 + LG + 8), fill=BEYAZ)
     img.paste(logo, (M, 50), m)
-    d.text((M + LG + 30, 62), "BU HAFTA", font=f("Poppins-Bold.ttf", 40), fill=TURUNCU)
-    d.text((M + LG + 30, 100), "ANTALYA'DA", font=f("Poppins-Bold.ttf", 64), fill=BEYAZ)
+    d.text((M + LG + 30, 62), "ANTALYA'DA", font=f("Poppins-Bold.ttf", 40), fill=TURUNCU)
+    d.text((M + LG + 30, 100), "NELER VAR?", font=f("Poppins-Bold.ttf", 64), fill=BEYAZ)
     d.text((W - M, 76), baslik_tarih, font=f("Inter-SemiBold.otf", 28), fill=(190, 210, 235), anchor="ra")
     # Satırlar
     n = max(1, min(len(etkinlikler), 8))
