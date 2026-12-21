@@ -10,6 +10,8 @@ s = simdi.hour
 calisacak = []
 if 8 <= s < 23:
     calisacak.append("haber.yml")
+if 7 <= s <= 23:             # Türkiye geneli son dakika (çok seçici; kendi sınırları var)
+    calisacak.append("turkiye.yml")
 if s in (10, 13, 16, 19, 21) and simdi.minute < 30:
     calisacak.append("magazin.yml")
 if s in (10, 11, 12):        # ~10:40 hedef; günde-bir-kez koruması tekrarları engeller

@@ -593,3 +593,83 @@ def haber_karti_v2(spot, baslik, kaynak, cikis, foto=None, temsili=False, plaka=
         d.text((W - M - ew / 2 + 14, 98), "SON DAKİKA", font=ef, fill=BEYAZ, anchor="mm")
     img.save(cikis, "JPEG", quality=90)
     return cikis
+
+
+def son_dakika_karti(baslik, kaynak, cikis, saat="", etiket="TÜRKİYE GENELİ", plaka="07"):
+    """Türkiye geneli önemli gelişmeler için fotoğrafsız, kırmızı SON DAKİKA kartı."""
+    import math
+    img = Image.new("RGB", (W, H))
+    d = ImageDraw.Draw(img)
+    # Işıklı kırmızı zemin: ortası parlak, kenarlar koyu
+    cx, cy = W / 2, H * 0.40
+    rmax = math.hypot(W, H) * 0.62
+    for r in range(int(rmax), 0, -6):
+        t = r / rmax
+        c = (int(232 - 132 * t), int(28 - 22 * t), int(40 - 28 * t))
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=c)
+    # İnce yayın halkaları ve nokta ızgarası (desen)
+    desen = Image.new("L", (W, H), 0)
+    dd = ImageDraw.Draw(desen)
+    for i, r in enumerate(range(120, 900, 70)):
+        dd.ellipse((cx - r, cy - r, cx + r, cy + r), outline=38 if i % 2 else 22, width=3)
+    for x in range(30, W, 46):
+        for y in range(30, H, 46):
+            dd.ellipse((x - 2, y - 2, x + 2, y + 2), fill=30)
+    img.paste((255, 255, 255), (0, 0), desen.filter(ImageFilter.GaussianBlur(0.6)))
+    d = ImageDraw.Draw(img)
+    M = 64
+
+    # SON DAKİKA
+    sf = f("Poppins-Bold.ttf", 138)
+    golge = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(golge).text((W / 2 + 6, 372), "SON DAKİKA", font=sf, fill=170, anchor="mm")
+    img.paste((60, 0, 6), (0, 0), golge.filter(ImageFilter.GaussianBlur(10)))
+    d = ImageDraw.Draw(img)
+    d.text((W / 2, 364), "SON DAKİKA", font=sf, fill=BEYAZ, anchor="mm")
+    # Canlı nokta + etiket
+    ef = f("Inter-Bold.otf", 30)
+    ew = d.textlength(etiket, font=ef) + 74
+    ex = (W - ew) / 2
+    d.rounded_rectangle((ex, 470, ex + ew, 530), radius=30, fill=BEYAZ)
+    d.ellipse((ex + 24, 492, ex + 40, 508), fill=(226, 20, 36))
+    d.text((ex + 50 + (ew - 74) / 2, 500), etiket, font=ef, fill=(160, 10, 24), anchor="mm")
+
+    # Başlık: beyaz panel içinde koyu kırmızı
+    pg = W - 2 * M
+    for boyut in (66, 60, 56, 52, 48, 44):
+        bf = f("Poppins-Bold.ttf", boyut)
+        satirlar = sar(d, baslik, bf, pg - 80)
+        if len(satirlar) <= 5:
+            break
+    satirlar = satirlar[:5]
+    sy = int(boyut * 1.2)
+    ph = len(satirlar) * sy + 90
+    py = 600 + max(0, (560 - ph) // 2)
+    gol = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(gol).rounded_rectangle((M + 8, py + 16, W - M + 8, py + ph + 16), radius=34, fill=140)
+    img.paste((40, 0, 4), (0, 0), gol.filter(ImageFilter.GaussianBlur(18)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((M, py, W - M, py + ph), radius=34, fill=BEYAZ)
+    d.rectangle((M, py + 30, M + 12, py + ph - 30), fill=(226, 20, 36))
+    y = py + 45
+    for s in satirlar:
+        d.text((M + 44, y), s, font=bf, fill=(110, 6, 16))
+        y += sy
+
+    # Alt bilgi
+    alt = f"Kaynak: {kaynak}" + (f"  ·  {saat}" if saat else "")
+    d.text((M, H - 70), alt, font=f("Inter-Medium.otf", 26), fill=(255, 225, 225), anchor="lm")
+    d.text((W - M, H - 70), "@antalyacebimde" if plaka == "07" else "", font=f("Inter-SemiBold.otf", 26),
+           fill=(255, 200, 70), anchor="rm")
+    # Logo
+    yol = KOK / "assets" / f"logo-{plaka}-yeni.png"
+    if not yol.exists():
+        yol = KOK / "assets" / f"logo-{plaka}.png"
+    LG = 124
+    logo = Image.open(yol).convert("RGB").resize((LG, LG), Image.LANCZOS)
+    m = Image.new("L", (LG, LG), 0)
+    ImageDraw.Draw(m).ellipse((0, 0, LG - 1, LG - 1), fill=255)
+    d.ellipse((M - 34, 36, M - 34 + LG + 8, 36 + LG + 8), fill=BEYAZ)
+    img.paste(logo, (M - 30, 40), m)
+    img.save(cikis, "JPEG", quality=90)
+    return cikis
