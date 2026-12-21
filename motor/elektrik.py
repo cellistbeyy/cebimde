@@ -32,6 +32,7 @@ def metin_olustur(tarih_yazi, kayitlar):
     ilceler = ", ".join(k["ilce"] for k in kayitlar[:6]) + (" ve diğerleri" if len(kayitlar) > 6 else "")
     satirlar = [
         f"⚡ Antalya elektrik kesintisi, {tarih_yazi}: {ilceler}. Saatler ve mahalleler aşağıda 👇",
+        "📩 Mahallende kesinti varsa komşuna, ailene gönder; bilmeyen kalmasın.",
         "",
         "AEDAŞ'ın planlı bakım verisine göre bugün kesinti olan bölgeler ve elektriklerin geleceği saatler:",
         "",
@@ -41,8 +42,6 @@ def metin_olustur(tarih_yazi, kayitlar):
     satirlar += [
         "",
         "Saatler tahminidir, çalışma erken biterse elektrik daha önce gelebilir. Arıza bildirimi: ALO 186",
-        "",
-        "Komşuna gönder, bilmeyen kalmasın 🔁",
     ]
     etiketler = ["#antalya", "#elektrikkesintisi", "#antalyaelektrikkesintisi", "#aedas", "#antalyacebimde"]
     govde = "\n".join(satirlar)

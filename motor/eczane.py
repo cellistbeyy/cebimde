@@ -72,33 +72,31 @@ def kisa_adres(adres):
 
 
 def metin_olustur(aralik, kayitlar):
-    satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}. Tüm ilçeler, telefon ve adresler aşağıda 👇", ""]
+    satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}. Tüm ilçeler, telefon ve adresler aşağıda 👇", "🔖 Kaydet, gece lazım olur. 📩 Ailene, arkadaşına gönder.", ""]
     for k in kayitlar:
         satirlar.append(f"📍 {tr_buyuk(k['ilce'])}")
         for e in k["eczaneler"]:
             satirlar.append(f"• {e['ad']}" + (f" · {e['tel']}" if e['tel'] else "") + f"\n  {kisa_adres(e['adres'])}")
         satirlar.append("")
     satirlar += ["Gitmeden önce telefonla teyit etmeni öneririz.",
-                 "Kaynak: Antalya Eczacı Odası", "",
-                 "Kaydet, gece lazım olur 🔖"]
+                 "Kaynak: Antalya Eczacı Odası"]
     etiketler = ["#antalya", "#nobetcieczane", "#antalyanobetcieczane", "#eczane", "#antalyacebimde"]
     govde = "\n".join(satirlar)
     son = "\n\n" + " ".join(etiketler)
     if len(govde) + len(son) > 2150:
         # Sığmazsa adresleri çıkar, her eczane tek satır
-        satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}. Tüm ilçeler ve telefonlar aşağıda 👇", ""]
+        satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}. Tüm ilçeler ve telefonlar aşağıda 👇", "🔖 Kaydet, gece lazım olur. 📩 Ailene, arkadaşına gönder.", ""]
         for k in kayitlar:
             satirlar.append(f"📍 {tr_buyuk(k['ilce'])}")
             satirlar += [f"• {e['ad']}" + (f" · {e['tel']}" if e["tel"] else "") for e in k["eczaneler"]]
         satirlar += ["", "Adres ve konum için: antalyaeo.org.tr",
-                     "Gitmeden önce telefonla teyit etmeni öneririz.", "", "Kaydet, gece lazım olur 🔖"]
+                     "Gitmeden önce telefonla teyit etmeni öneririz."]
         govde = "\n".join(satirlar)
     if len(govde) + len(son) > 2150:
-        satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}.", ""]
+        satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}.", "🔖 Kaydet, gece lazım olur. 📩 Ailene, arkadaşına gönder.", ""]
         for k in kayitlar:
             satirlar.append(f"📍 {tr_buyuk(k['ilce'])}: " + " | ".join(f"{e['ad']} {e['tel']}" for e in k["eczaneler"]))
-        satirlar += ["", "Gitmeden önce telefonla teyit etmeni öneririz. Kaynak: Antalya Eczacı Odası",
-                     "", "Kaydet, gece lazım olur 🔖"]
+        satirlar += ["", "Gitmeden önce telefonla teyit etmeni öneririz. Kaynak: Antalya Eczacı Odası"]
         govde = "\n".join(satirlar)
         if len(govde) + len(son) > 2150:
             govde = govde[: 2150 - len(son) - 30].rsplit("|", 1)[0] + " … (tam liste: antalyaeo.org.tr)"
