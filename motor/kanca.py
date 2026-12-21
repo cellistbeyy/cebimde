@@ -64,3 +64,17 @@ def en_iyi(adaylar, yedek=""):
 def etiket_sinirla(etiketler, en_fazla=5):
     """Instagram 2025 sonundan beri gönderi başına en fazla 5 hashtag'e izin veriyor."""
     return list(dict.fromkeys(e for e in etiketler if e and e != "#"))[:en_fazla]
+
+
+AYLAR_RE = r"(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)"
+
+
+def anlamli(baslik):
+    """Başlık tek başına anlaşılır mı? (ör. '21 Aralık 2026'da açıldı' gibi öznesiz başlıkları ele)"""
+    b = (baslik or "").strip()
+    kel = b.split()
+    if len(kel) < 4:
+        return False
+    if re.match(r"^\d{1,2}\s+" + AYLAR_RE, b.lower()):
+        return False
+    return True

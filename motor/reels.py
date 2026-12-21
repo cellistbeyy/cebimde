@@ -124,6 +124,8 @@ def main():
             print("Aynı olay, atlandı:", icerik["baslik"])
             continue
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:70]
+        if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
+            icerik["baslik"] = h["baslik"][:70]
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
         fotolar = []
         for _ in range(2):   # her ~4 sn'de görüntü değişsin diye 2 fotoğraf

@@ -287,6 +287,8 @@ def main():
             print("Uygun bulunmadı, atlandı:", h["baslik"])
             continue
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
+        if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
+            icerik["baslik"] = h["baslik"][:80]
         print("Başlık:", icerik["baslik"], "| puan", kanca.puan(icerik["baslik"]))
         dosya = f"haber-{simdi.strftime('%Y%m%d-%H%M')}.jpg"
         kategori = icerik.get("kategori") or "Gündem"

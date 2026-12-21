@@ -195,8 +195,13 @@ class Haber:
         fotolar = [x for x in (fotolar or []) if x]
         bw, bh = int(VW * 1.15), int(VH * 1.15)
         if fotolar:
-            self.gorseller = [Image.blend(kapla(Image.open(x).convert("RGB"), bw, bh),
-                                          Image.new("RGB", (bw, bh), KIRMIZI), 0.15) for x in fotolar]
+            from PIL import ImageEnhance
+            def _canli(x):   # fotoğraf soluk durmasın: biraz kontrast ve renk
+                im_ = kapla(Image.open(x).convert("RGB"), bw, bh)
+                im_ = ImageEnhance.Contrast(im_).enhance(1.12)
+                im_ = ImageEnhance.Color(im_).enhance(1.18)
+                return Image.blend(im_, Image.new("RGB", (bw, bh), KIRMIZI), 0.05)
+            self.gorseller = [_canli(x) for x in fotolar]
         else:
             self.gorseller = [_bos_zemin(bw, bh)]
         d = ImageDraw.Draw(Image.new("L", (1, 1)))
@@ -256,9 +261,9 @@ class Haber:
         g = Image.new("L", (1, VH))
         for yy in range(VH):
             if yy < SZ_UST + 120:
-                a = 0.45 * (1 - yy / (SZ_UST + 120)) + 0.12
+                a = 0.40 * (1 - yy / (SZ_UST + 120))
             elif yy < son:
-                a = 0.12 + 0.80 * min(1.0, max(0.0, (yy - bas) / 220))
+                a = 0.80 * min(1.0, max(0.0, (yy - bas) / 220))
             else:   # yazı bloğunun altında fotoğraf yine görünsün (boş koyu alan kalmasın)
                 a = 0.92 - 0.30 * min(1.0, (yy - son) / 240)
             g.putpixel((0, yy), int(255 * min(0.95, a)))

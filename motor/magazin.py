@@ -224,6 +224,8 @@ def main():
             print("Uygun bulunmadı:", h["baslik"])
             continue
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
+        if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
+            icerik["baslik"] = h["baslik"][:80]
         unlu = (icerik.get("unlu") or "").strip()
         insta = instagram_dogrula(icerik.get("unlu_instagram"), metin)
         et = icerik.get("etiket") if icerik.get("etiket") in ETIKETLER else "Magazin"
