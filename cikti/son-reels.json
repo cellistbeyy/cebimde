@@ -2,108 +2,108 @@
   "paylas": true,
   "tur": "reel",
   "gunluk": "reels",
-  "dosya": "cikti/reels-20261221-2231.mp4",
-  "sure": 48.7,
-  "caption": "Antalya'da bugün: Muratpaşa'ya 24 sınıflı ortaokul geliyor; 21 Aralık 2026'da açıldı; Manavgat'ta 11 mahallede su kesintisi.\n\nAntalya haberleri, 21 Aralık Pazartesi:\n1. Muratpaşa'ya 24 sınıflı ortaokul geliyor (Muratpaşa)\n2. 21 Aralık 2026'da açıldı (Konyaaltı)\n3. Manavgat'ta 11 mahallede su kesintisi (Manavgat)\n\nKaynaklar: Habertürk, Antalya Gündem Gazetesi, Akdeniz Gerçek\nTemsili görseller: Pexels / Pixabay; sativis / Pixabay; Hans / Pixabay; Hans / Pixabay; jarmoluk / Pixabay; jarmoluk / Pixabay\n\nHer akşam Antalya'nın günü 1 dakikada burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #muratpasa #konyaalti",
+  "dosya": "cikti/reels-20261222-0215.mp4",
+  "sure": 53.3,
+  "caption": "Antalya'da bugün: Pegasus, Antalya’dan Rotterdam’a Direkt Uçuş Başlatıyor; 15 ilçede 136 okula 7 bin 500 spor malzemesi; Antalya'da üç meslek grubunda 303 işçi alımı.\n\nAntalya haberleri, 22 Aralık Salı:\n1. Pegasus, Antalya’dan Rotterdam’a Direkt Uçuş Başlatıyor (Muratpaşa)\n2. 15 ilçede 136 okula 7 bin 500 spor malzemesi\n3. Antalya'da üç meslek grubunda 303 işçi alımı\n\nKaynaklar: HavaSosyalMedya, Yeni Alanya, Akdeniz Gerçek\nTemsili görseller: rauschenberger / Pixabay; InsightPhotography / Pixabay; Up-Free / Pixabay; markusweber93 / Pixabay; djedj / Pixabay; corgaasbeek / Pixabay\n\nHer akşam Antalya'nın günü 1 dakikada burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #muratpasa",
   "haberler": [
     {
       "uygun": true,
       "basliklar": [
         {
-          "formul": "RAKAM",
-          "metin": "Muratpaşa'ya 24 sınıflı ortaokul geliyor"
-        },
-        {
-          "formul": "DOĞRUDAN ETKİ",
-          "metin": "Yenigün Mahallesi'ne yeni ortaokul yapılıyor"
+          "formul": "ZAMAN",
+          "metin": "19 Nisan 2027'de Rotterdam'a uçuş başlıyor"
         },
         {
           "formul": "YER + OLAY",
-          "metin": "Muratpaşa Yenigün Mahallesi'ne yeni okul protokolü"
+          "metin": "Antalya'dan Rotterdam'a direkt uçuş"
+        },
+        {
+          "formul": "RAKAM",
+          "metin": "Haftada 4 gün karşılıklı sefer yapılacak"
         }
       ],
-      "baslik": "Muratpaşa'ya 24 sınıflı ortaokul geliyor",
-      "seslendirme": "Antalya Muratpaşa'daki Yenigün Mahallesi'ne yirmi dört sınıflı yeni bir ortaokul yapılıyor. Protokolü imzalanan Dilşad Refizade Ortaokulu beş bin sekiz yüz kırk iki metrekarelik arsaya kurulacak.",
-      "kategori": "Eğitim",
+      "baslik": "Pegasus, Antalya’dan Rotterdam’a Direkt Uçuş Başlatıyor",
+      "seslendirme": "Pegasus, on dokuz Nisan iki bin yirmi yedi tarihinde Antalya'dan Rotterdam'a direkt uçuşlara başlıyor. Seferler pazartesi, çarşamba, cuma ve pazar günleri yapılacak.",
+      "kategori": "Ulaşım",
       "ilce": "Muratpaşa",
       "vurgu": {
-        "deger": "24 sınıflı",
-        "etiket": "okulun sınıf kapasitesi"
+        "deger": "19 Nisan 2027",
+        "etiket": "uçuş başlangıç tarihi"
       },
       "gorsel": [
-        "modern school building exterior",
-        "empty classroom interior",
-        "school architecture exterior"
+        "airplane taking off runway",
+        "commercial airliner in sky",
+        "modern airport terminal view"
       ],
-      "kaynak": "Habertürk",
-      "adres": "https://yerel-haberler.haberturk.com/antalya-haberleri/muratpasaya-24-sinifli-ortaokul-yapilacak-119558436",
-      "orijinal": "Muratpaşa'ya 24 sınıflı ortaokul yapılacak"
+      "kaynak": "HavaSosyalMedya",
+      "adres": "https://havasosyalmedya.com/pegasus-antalyadan-rotterdama-direkt-ucus-baslatiyor/",
+      "orijinal": "Pegasus, Antalya’dan Rotterdam’a Direkt Uçuş Başlatıyor"
     },
     {
       "uygun": true,
       "basliklar": [
         {
-          "formul": "ZAMAN",
-          "metin": "21 Aralık 2026'da açıldı"
-        },
-        {
-          "formul": "YER + OLAY",
-          "metin": "Akdeniz Üniversitesi'nde yeni bina"
+          "formul": "RAKAM",
+          "metin": "15 ilçede 136 okula 7 bin 500 spor malzemesi"
         },
         {
           "formul": "DOĞRUDAN ETKİ",
-          "metin": "Tıp fakültesi öğrencilerine yeni bina"
+          "metin": "Antalya'da öğrencilere futbol, basketbol ve tenis desteği"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya genelinde okullara spor malzemesi dağıtıldı"
         }
       ],
-      "baslik": "21 Aralık 2026'da açıldı",
-      "seslendirme": "Akdeniz Üniversitesi Tıp Fakültesi'nin yeni hizmet binası yirmi bir Aralık iki bin yirmi altı tarihinde açıldı. Törene protokol ve öğrenciler katıldı.",
+      "baslik": "15 ilçede 136 okula 7 bin 500 spor malzemesi",
+      "seslendirme": "Antalya Büyükşehir Belediyesi, on beş ilçedeki yüz otuz altı okulda yedi bin beş yüz adet spor malzemesi dağıttı. Öğrenciler futbol, basketbol ve voleybol malzemelerine kavuştu.",
+      "kategori": "Eğitim",
+      "ilce": "",
+      "vurgu": {
+        "deger": "7 bin 500",
+        "etiket": "spor malzemesi desteği"
+      },
+      "gorsel": [
+        "school sports equipment",
+        "students playing sports school yard",
+        "basketball volleyball balls school"
+      ],
+      "kaynak": "Yeni Alanya",
+      "adres": "https://www.yenialanya.com/gelecegin-sporcularina-malzeme-destegi",
+      "orijinal": "Antalya okullara spor malzemesi desteği: 7.500 adet"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "Antalya'da üç meslek grubunda 303 işçi alımı"
+        },
+        {
+          "formul": "ZAMAN",
+          "metin": "Başvurular 22-28 Aralık 2026 tarihlerinde"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Sağlık sektöründe çalışmak isteyenlere 303 kadro"
+        }
+      ],
+      "baslik": "Antalya'da üç meslek grubunda 303 işçi alımı",
+      "seslendirme": "Sağlık Bakanlığı tarafından Antalya'daki sağlık kuruluşları için üç yüz üç sürekli işçi kadrosu ayrıldı. Başvurular İŞKUR üzerinden yirmi iki yirmi sekiz Aralık iki bin yirmi altı tarihleri arasında yapılacak.",
       "kategori": "Sağlık",
-      "ilce": "Konyaaltı",
+      "ilce": "",
       "vurgu": {
-        "deger": "21 Aralık 2026",
-        "etiket": "açılış tarihi"
+        "deger": "303 kişi",
+        "etiket": "toplam kontenjan"
       },
       "gorsel": [
-        "modern university hospital building",
-        "medical faculty exterior architecture",
-        "university campus building facade"
-      ],
-      "kaynak": "Antalya Gündem Gazetesi",
-      "adres": "https://www.antalyagundem.com.tr/akdeniz-universitesi-tip-fakultesinin-yeni-binasi-acildi",
-      "orijinal": "Akdeniz Üniversitesi Tıp Fakültesi’nin yeni binası açıldı"
-    },
-    {
-      "uygun": true,
-      "basliklar": [
-        {
-          "formul": "DOĞRUDAN ETKİ",
-          "metin": "Manavgat'ta 11 mahallede su kesintisi"
-        },
-        {
-          "formul": "ZAMAN",
-          "metin": "23 Aralık Çarşamba günü 12 saat kesinti"
-        },
-        {
-          "formul": "YER + OLAY",
-          "metin": "Manavgat'ta tesiste kolektör çalışması"
-        }
-      ],
-      "baslik": "Manavgat'ta 11 mahallede su kesintisi",
-      "seslendirme": "Manavgat İçme Suyu Üretim Tesisi'ndeki çalışma nedeniyle yirmi üç Aralık Çarşamba günü sabah sekiz ile akşam sekiz arasında on bir mahallede su kesintisi yaşanacak.",
-      "kategori": "Belediye",
-      "ilce": "Manavgat",
-      "vurgu": {
-        "deger": "12 saat",
-        "etiket": "su kesintisi süresi"
-      },
-      "gorsel": [
-        "Manavgat water treatment plant",
-        "dry water pipe repair",
-        "empty city water tap"
+        "hospital building exterior",
+        "iskur building sign",
+        "medical staff hallway"
       ],
       "kaynak": "Akdeniz Gerçek",
-      "adres": "https://www.akdenizgercek.com.tr/antalya/antalya-buyuksehir-uyardi-manavgat-12-saat-susuz-kalacak-iste-etkilenecek-mahalleler/391935",
-      "orijinal": "Antalya Büyükşehir uyardı! Manavgat 12 saat susuz kalacak! İşte etkilenecek mahalleler?"
+      "adres": "https://www.akdenizgercek.com.tr/antalya/antalyaya-303-surekli-isci-alinacak-basvurular-yarin-basliyor/391942",
+      "orijinal": "Antalya’ya 303 Sürekli İşçi Alınacak! Başvurular Yarın Başlıyor"
     }
   ]
 }
