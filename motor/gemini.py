@@ -142,7 +142,7 @@ def _normalize(sonuc):
     return sonuc
 
 
-def json_uret(istem, sicaklik=0.3, resim=None):
+def json_uret(istem, sicaklik=0.3, resim=None, hafif=False):
     """Metin işleri: önce Gemini, olmazsa (GROQ_KEY eklenmişse) Groq. GitHub Models 2026'da kapandı.
     (Seslendirme ayrı: yalnızca Gemini Kore sesi.)"""
     sira = os.environ.get("LLM_SIRASI", "gemini,groq").split(",")
@@ -157,13 +157,13 @@ def json_uret(istem, sicaklik=0.3, resim=None):
                 return sonuc
         elif kaynak.strip() == "gemini" and os.environ.get("GEMINI_KEY"):
             try:
-                return _gemini_json(istem, sicaklik, resim)
+                return _gemini_json(istem, sicaklik, resim, hafif)
             except RuntimeError as e:
                 print("Gemini olmadı:", e)
     raise RuntimeError("Hiçbir yapay zekâ kaynağı cevap vermedi")
 
 
-def _gemini_json(istem, sicaklik=0.3, resim=None):
+def _gemini_json(istem, sicaklik=0.3, resim=None, hafif=False):
     """İsteme JSON cevap döndürür. Yoğunluk hatasında bekleyip tekrar dener, sonra diğer modele geçer.
     resim: verilirse fotoğraf da modele gösterilir."""
     son_hata = None
@@ -175,7 +175,7 @@ def _gemini_json(istem, sicaklik=0.3, resim=None):
         if tur:
             print("Gemini yoğun, 60 sn bekleniyor:", _son_hata[0])
             time.sleep(60)
-        sonuc = _dene(parcalar, sicaklik)
+        sonuc = _dene(parcalar, sicaklik, hafif)
         if sonuc is not None:
             return sonuc
     raise RuntimeError(f"Gemini cevap vermedi: {_son_hata[0]}")
@@ -185,9 +185,12 @@ _son_hata = [None]
 _gecici = [False]   # bu turda geçici (503) hata görüldü mü
 
 
-def _dene(parcalar, sicaklik):
+def _dene(parcalar, sicaklik, hafif=False):
     son_hata = None
-    for model in modeller():
+    ms = modeller()
+    if hafif:   # seçim/kontrol gibi basit işler önce lite modellerde: kotayı modeller arasında bölüştür
+        ms = [m for m in ms if "lite" in m] + [m for m in ms if "lite" not in m]
+    for model in ms:
         for deneme in range(3):
             try:
                 r = requests.post(

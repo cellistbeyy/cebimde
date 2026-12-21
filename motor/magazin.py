@@ -127,7 +127,7 @@ Başlıklar:
 
 JSON döndür: {{"secimler": [{{"no": sayı, "puan": sayı}}], "elenenler": [sayılar]}}
 "secimler" en iyi 3 haberi puan sırasıyla içersin; uygun yoksa boş liste."""
-    return json_uret(istem)
+    return json_uret(istem, hafif=True)
 
 
 def yaz(haber, metin):

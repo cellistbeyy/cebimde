@@ -35,6 +35,8 @@ RSS = "https://news.google.com/rss/search?q=Antalya%20when:1d&hl=tr&gl=TR&ceid=T
 GUNLUK_SINIR = int(os.environ.get("HABER_GUNLUK_SINIR", "8"))
 ARALIK_DK = 110          # iki haber arası en az süre
 SON_DAKIKA_ARALIK_DK = 30
+ACIL = (r"son dakika|yangın|deprem|sel |kaza|öldü|hayatını kaybet|yaralı|patlama|kapandı|kapatıldı|tahliye|"
+        r"fırtına|hortum|kayıp|arama kurtarma|çöktü|uyarı")
 YAYIN_SAATLERI = (8, 23)  # 08:00 - 22:59 arası paylaşım
 EN_DUSUK_PUAN = 6
 KATEGORILER = ["Gündem", "Trafik", "Ulaşım", "Hava", "Ekonomi", "Turizm", "Eğitim", "Sağlık",
@@ -132,7 +134,7 @@ Yeni başlıklar:
 
 JSON döndür: {{"secimler": [{{"no": sayı, "puan": sayı, "son_dakika": true/false}}], "elenenler": [sayılar]}}
 "secimler" en iyi 3 haberi puan sırasıyla içersin; uygun haber yoksa boş liste ver."""
-    return json_uret(istem)
+    return json_uret(istem, hafif=True)
 
 
 def metni_al(link):
@@ -248,9 +250,13 @@ def main():
         print(f"{len(haberler)} yeni haber başlığı")
         if not haberler:
             return
+        # Aralık dolmadıysa yalnızca acil görünen başlık varsa yapay zekâya sor (kota tasarrufu)
+        if gecen_dk < ARALIK_DK and not any(re.search(ACIL, h["baslik"].lower()) for h in haberler):
+            print(f"Son haberden bu yana {gecen_dk:.0f} dk geçti, acil başlık yok; sonraki turda bakılacak.")
+            return
         tr_yol = DURUM / "turkiye.json"
-    tr_onceki = json.loads(tr_yol.read_text(encoding="utf-8")).get("paylasilan", []) if tr_yol.exists() else []
-    secim = sec(haberler, durum["paylasilan"] + tr_onceki[-5:])
+        tr_onceki = json.loads(tr_yol.read_text(encoding="utf-8")).get("paylasilan", []) if tr_yol.exists() else []
+        secim = sec(haberler, durum["paylasilan"] + tr_onceki[-5:])
     damga = datetime.now(timezone.utc).isoformat()
     for no in secim.get("elenenler", []):
         if isinstance(no, int) and 0 <= no < len(haberler):

@@ -115,7 +115,7 @@ JSON döndür:
  "puan": 1-10 (10 = herkesin hemen bilmesi gereken),
  "ayni_olay": [aynı olayı veren diğer başlıkların numaraları],
  "gerekce": "kısa"}}"""
-    return json_uret(istem, sicaklik=0.1)
+    return json_uret(istem, sicaklik=0.1, hafif=True)
 
 
 def yaz(h, metin, kaynaklar):

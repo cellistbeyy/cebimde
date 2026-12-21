@@ -44,7 +44,7 @@ Kurallar: Antalya'yı doğrudan ilgilendirsin; AYNI OLAYI anlatan farklı kaynak
 Başlıklar:
 {liste}
 JSON: {{"secimler": [sayı, sayı, sayı, yedek, yedek, yedek, yedek]}}  (önem sırasıyla, 3 ana + 4 yedek)"""
-    return json_uret(istem).get("secimler", [])
+    return json_uret(istem, hafif=True).get("secimler", [])
 
 
 def yaz(h, metin):

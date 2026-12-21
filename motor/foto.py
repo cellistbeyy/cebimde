@@ -148,6 +148,6 @@ Fotoğrafı dikkatle incele. Şunlardan BİRİ varsa uygun DEĞİL:
 Saygılı, sade ve haberin ciddiyetine uygun gerçek bir fotoğrafsa uygundur.
 
 JSON: {{"uygun": true/false, "neden": "kısa açıklama"}}"""
-        cevap = json_uret(istem, sicaklik=0.0, resim=yol)
+        cevap = json_uret(istem, sicaklik=0.0, resim=yol, hafif=True)
         return bool(cevap.get("uygun")), cevap.get("neden", "")
     return kontrol
