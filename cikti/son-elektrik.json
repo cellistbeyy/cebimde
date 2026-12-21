@@ -1,164 +1,141 @@
 {
-  "tarih": "2026-12-20",
-  "kayit_sayisi": 10,
+  "tarih": "2026-12-21",
+  "kayit_sayisi": 11,
   "kayitlar": [
     {
-      "ilce": "Elmalı",
+      "ilce": "Serik",
       "mahalleler": [
-        "Afşar",
-        "Ahatlı",
-        "Akçainiş",
-        "Akçay",
-        "Armutlu",
-        "Bayralar",
-        "Beyler",
-        "Çaybaşı",
-        "Dereköy",
-        "Düden",
-        "Eskihisar",
-        "Eymir",
-        "Geçit",
-        "Göltarla",
-        "Hacımusalar",
-        "Hacıyusuflar",
-        "İmircik",
-        "İslamlar",
-        "Karamık",
-        "Karyağdı",
-        "Kışla",
-        "Kızılca",
-        "Kocapınar",
-        "Kuzköy",
-        "Macun",
-        "Mursal",
-        "Pirhasanlar",
-        "Salur",
-        "Sarılar",
-        "Tavullar",
-        "Tekke",
-        "Yakaçiftlikköyü",
-        "Yalnızdam",
-        "Yapraklı",
-        "Yeni",
-        "Yılmazlı",
-        "Yörenler",
-        "Yuva",
-        "Zümrütova"
+        "Akbaş",
+        "Bucakköy",
+        "Çandır",
+        "Deniztepesi",
+        "Eminceler",
+        "Karataş",
+        "Karıncalı",
+        "Sarıabalı"
       ],
-      "bas": "09:04",
-      "bit": "16:00",
-      "saat": "09:04 – 16:00"
-    },
-    {
-      "ilce": "Kaş",
-      "mahalleler": [
-        "Ağullu",
-        "Akörü",
-        "Beldibi",
-        "Cemre",
-        "Doğantaş",
-        "Gömbe",
-        "Karadağ",
-        "Kemer",
-        "Kızılagac Yaylası",
-        "Ova",
-        "Sütleğen",
-        "Uzumlu Yaylası",
-        "Yaylakılınçlı",
-        "Yeşilbarak",
-        "Y.cukurbag"
-      ],
-      "bas": "09:02",
-      "bit": "16:00",
-      "saat": "09:02 – 16:00"
+      "bas": "09:33",
+      "bit": "16:30",
+      "saat": "09:33 – 16:30"
     },
     {
       "ilce": "Gazipaşa",
       "mahalleler": [
-        "Akoluk",
-        "Çile",
-        "Çimenbağ",
-        "Esenpınar",
-        "Hasdere",
-        "Karaçukur",
-        "Üçkonak",
-        "Yenigüney"
+        "Aydıncık",
+        "Beyobası",
+        "Gazi",
+        "İstiklal",
+        "Küçüklü",
+        "Zeytinada"
       ],
-      "bas": "09:25",
-      "bit": "16:00",
-      "saat": "09:25 – 16:00"
+      "bas": "08:50",
+      "bit": "15:30",
+      "saat": "08:50 – 15:30"
     },
     {
-      "ilce": "Muratpaşa",
+      "ilce": "Kaş",
       "mahalleler": [
-        "Altındağ",
-        "Bahçelievler",
-        "Meltem",
-        "Varlık"
+        "Çavdır",
+        "Dirgenler",
+        "Gökçeyazı",
+        "Karadağ",
+        "Kınık",
+        "Ova"
       ],
-      "bas": "10:00",
+      "bas": "09:20",
       "bit": "16:00",
-      "saat": "10:00 – 16:00"
+      "saat": "09:20 – 16:00"
+    },
+    {
+      "ilce": "Kepez",
+      "mahalleler": [
+        "Altıayak",
+        "Ayanoğlu",
+        "Gazi",
+        "Gaziler",
+        "Sütçüler",
+        "Ünsal"
+      ],
+      "bas": "09:00",
+      "bit": "16:00",
+      "saat": "09:00 – 16:00"
     },
     {
       "ilce": "Manavgat",
       "mahalleler": [
-        "Denizyaka",
-        "Gündoğdu",
-        "Kısalar"
+        "Hatipler",
+        "Sağırin",
+        "Sarılar",
+        "Side",
+        "Ulukapı"
       ],
-      "bas": "09:10",
-      "bit": "16:00",
-      "saat": "09:10 – 16:00"
+      "bas": "09:04",
+      "bit": "16:30",
+      "saat": "09:04 – 16:30"
     },
     {
-      "ilce": "Korkuteli",
+      "ilce": "Muratpaşa",
       "mahalleler": [
-        "Taşkesiği"
+        "Doğuyaka",
+        "Ermenek",
+        "Gebizli",
+        "Mehmetçik",
+        "Topçular"
       ],
-      "bas": "10:02",
-      "bit": "13:00",
-      "saat": "10:02 – 13:00"
+      "bas": "09:24",
+      "bit": "16:00",
+      "saat": "09:24 – 16:00"
     },
     {
-      "ilce": "Finike",
+      "ilce": "Elmalı",
       "mahalleler": [
-        "Günçalı"
+        "Yakaçiftlikköyü"
       ],
-      "bas": "09:47",
+      "bas": "09:37",
       "bit": "16:00",
-      "saat": "09:47 – 16:00"
+      "saat": "09:37 – 16:00"
     },
     {
-      "ilce": "Kumluca",
+      "ilce": "Konyaaltı",
       "mahalleler": [
-        "Erentepe"
+        "Aşağıkaraman"
       ],
-      "bas": "09:15",
+      "bas": "09:01",
       "bit": "16:00",
-      "saat": "09:15 – 16:00"
+      "saat": "09:01 – 16:00"
     },
     {
-      "ilce": "Demre",
+      "ilce": "Aksu",
       "mahalleler": [
-        "Beymelek"
+        "Topallı"
       ],
-      "bas": "09:38",
+      "bas": "09:07",
       "bit": "16:00",
-      "saat": "09:38 – 16:00"
+      "saat": "09:07 – 16:00"
     },
     {
       "ilce": "Alanya",
       "mahalleler": [
-        "Avsallar"
+        "Çamlıca"
       ],
-      "bas": "09:00",
+      "bas": "09:58",
       "bit": "15:30",
-      "saat": "09:00 – 15:30"
+      "saat": "09:58 – 15:30"
+    },
+    {
+      "ilce": "Kumluca",
+      "mahalleler": [
+        "Mavikent"
+      ],
+      "bas": "09:31",
+      "bit": "16:00",
+      "saat": "09:31 – 16:00"
     }
   ],
   "paylas": true,
-  "dosya": "cikti/elektrik-2026-12-20.jpg",
-  "photo_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/elektrik-2026-12-20.jpg",
-  "caption": "⚡ BUGÜN ANTALYA'DA ELEKTRİK KESİNTİSİ · 20 Aralık Pazar\n\nElektrikler saat kaçta gelecek? AEDAŞ'ın planlı bakım verisine göre bugün kesinti olan bölgeler:\n\n📍 Elmalı (09:04–16:00): Afşar, Ahatlı, Akçainiş, Akçay, Armutlu, Bayralar, Beyler, Çaybaşı, Dereköy, Düden, Eskihisar, Eymir, Geçit, Göltarla, Hacımusalar, Hacıyusuflar, İmircik, İslamlar, Karamık, Karyağdı, Kışla, Kızılca, Kocapınar, Kuzköy, Macun, Mursal, Pirhasanlar, Salur, Sarılar, Tavullar, Tekke, Yakaçiftlikköyü, Yalnızdam, Yapraklı, Yeni, Yılmazlı, Yörenler, Yuva, Zümrütova\n📍 Kaş (09:02–16:00): Ağullu, Akörü, Beldibi, Cemre, Doğantaş, Gömbe, Karadağ, Kemer, Kızılagac Yaylası, Ova, Sütleğen, Uzumlu Yaylası, Yaylakılınçlı, Yeşilbarak, Y.cukurbag\n📍 Gazipaşa (09:25–16:00): Akoluk, Çile, Çimenbağ, Esenpınar, Hasdere, Karaçukur, Üçkonak, Yenigüney\n📍 Muratpaşa (10:00–16:00): Altındağ, Bahçelievler, Meltem, Varlık\n📍 Manavgat (09:10–16:00): Denizyaka, Gündoğdu, Kısalar\n📍 Korkuteli (10:02–13:00): Taşkesiği\n📍 Finike (09:47–16:00): Günçalı\n📍 Kumluca (09:15–16:00): Erentepe\n📍 Demre (09:38–16:00): Beymelek\n📍 Alanya (09:00–15:30): Avsallar\n\nSaatler tahminidir, çalışma erken biterse elektrik daha önce gelebilir. Arıza bildirimi: ALO 186\n\nKomşuna gönder, bilmeyen kalmasın 🔁\n\n#antalya #elektrikkesintisi #antalyaelektrikkesintisi #aedas #elmali #kas #gazipasa #muratpasa #manavgat #korkuteli #finike #kumluca"
+  "gunluk": "elektrik",
+  "dosya": "cikti/elektrik-2026-12-21.jpg",
+  "photo_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/elektrik-2026-12-21.jpg",
+  "story_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/elektrik-2026-12-21-hikaye.jpg",
+  "caption": "⚡ Antalya elektrik kesintisi, 21 Aralık Pazartesi: Serik, Gazipaşa, Kaş, Kepez, Manavgat, Muratpaşa ve diğerleri. Saatler ve mahalleler aşağıda 👇\n\nAEDAŞ'ın planlı bakım verisine göre bugün kesinti olan bölgeler ve elektriklerin geleceği saatler:\n\n📍 Serik (09:33–16:30): Akbaş, Bucakköy, Çandır, Deniztepesi, Eminceler, Karataş, Karıncalı, Sarıabalı\n📍 Gazipaşa (08:50–15:30): Aydıncık, Beyobası, Gazi, İstiklal, Küçüklü, Zeytinada\n📍 Kaş (09:20–16:00): Çavdır, Dirgenler, Gökçeyazı, Karadağ, Kınık, Ova\n📍 Kepez (09:00–16:00): Altıayak, Ayanoğlu, Gazi, Gaziler, Sütçüler, Ünsal\n📍 Manavgat (09:04–16:30): Hatipler, Sağırin, Sarılar, Side, Ulukapı\n📍 Muratpaşa (09:24–16:00): Doğuyaka, Ermenek, Gebizli, Mehmetçik, Topçular\n📍 Elmalı (09:37–16:00): Yakaçiftlikköyü\n📍 Konyaaltı (09:01–16:00): Aşağıkaraman\n📍 Aksu (09:07–16:00): Topallı\n📍 Alanya (09:58–15:30): Çamlıca\n📍 Kumluca (09:31–16:00): Mavikent\n\nSaatler tahminidir, çalışma erken biterse elektrik daha önce gelebilir. Arıza bildirimi: ALO 186\n\nKomşuna gönder, bilmeyen kalmasın 🔁\n\n#antalya #elektrikkesintisi #antalyaelektrikkesintisi #aedas #antalyacebimde"
 }
