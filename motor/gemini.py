@@ -110,7 +110,7 @@ def _github(istem, sicaklik, resim):
     return None
 
 
-GROQ_MODELLER = [m.strip() for m in os.environ.get("GROQ_MODELLER", "openai/gpt-oss-120b,llama-3.3-70b-versatile").split(",") if m.strip()]
+GROQ_MODELLER = [m.strip() for m in os.environ.get("GROQ_MODELLER", "openai/gpt-oss-120b,openai/gpt-oss-20b").split(",") if m.strip()]
 
 
 def _groq(istem, sicaklik):
