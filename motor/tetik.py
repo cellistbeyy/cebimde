@@ -14,9 +14,9 @@ if 7 <= s <= 23:             # Türkiye geneli son dakika (çok seçici; kendi s
     calisacak.append("turkiye.yml")
 if s in (10, 13, 16, 19, 21) and simdi.minute < 30:
     calisacak.append("magazin.yml")
-if s in (10, 11, 12):        # ~10:40 hedef; günde-bir-kez koruması tekrarları engeller
+if s in (10, 11, 12, 13, 14):  # ~10:40 hedef; olmazsa 15:00'e kadar tekrar dener (günde bir kez koruması var)
     calisacak.append("elektrik.yml")
-if s in (17, 18):            # ~17:30 hedef
+if s in (17, 18, 19, 20):    # ~17:30 hedef; olmazsa 21:00'e kadar tekrar dener
     calisacak.append("eczane.yml")
 if simdi.weekday() == 0 and s in (10, 11):   # pazartesi ~10:00 haftalık etkinlik listesi
     calisacak.append("haftalik.yml")
