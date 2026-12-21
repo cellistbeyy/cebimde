@@ -263,7 +263,13 @@ def main():
             durum["gorulen"][haberler[no]["id"]] = damga
 
     for s in secim.get("secimler", []):
+        if not isinstance(s, dict):   # bazı modeller yalnızca numara listesi döndürüyor
+            s = {"no": s, "puan": EN_DUSUK_PUAN}
         no = s.get("no")
+        try:
+            no = int(no)
+        except (TypeError, ValueError):
+            continue
         if not isinstance(no, int) or not 0 <= no < len(haberler) or s.get("puan", 0) < EN_DUSUK_PUAN:
             continue
         son_dakika = bool(s.get("son_dakika")) and s.get("puan", 0) >= 9

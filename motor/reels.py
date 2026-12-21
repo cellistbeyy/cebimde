@@ -44,7 +44,18 @@ Kurallar: Antalya'yı doğrudan ilgilendirsin; AYNI OLAYI anlatan farklı kaynak
 Başlıklar:
 {liste}
 JSON: {{"secimler": [sayı, sayı, sayı, yedek, yedek, yedek, yedek]}}  (önem sırasıyla, 3 ana + 4 yedek)"""
-    return json_uret(istem, hafif=True).get("secimler", [])
+    cevap = json_uret(istem, hafif=True)
+    ham = cevap.get("secimler") or cevap.get("_liste") or next((v for v in cevap.values() if isinstance(v, list)), [])
+    sonuc = []
+    for x in ham:   # modeller bazen "3", {"no": 3} gibi farklı biçimler döndürüyor
+        if isinstance(x, dict):
+            x = x.get("no", x.get("numara", x.get("index")))
+        try:
+            sonuc.append(int(str(x).strip().rstrip(".")))
+        except (TypeError, ValueError):
+            pass
+    print("Seçilen numaralar:", sonuc)
+    return sonuc
 
 
 def yaz(h, metin):
