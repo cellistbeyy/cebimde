@@ -80,12 +80,16 @@ def harita_al(genislik, yukseklik):
                                               (konum[0] + dx * 256, konum[1] + dy * 256))
                         else:
                             print("OSM karosu alınamadı:", r.status_code)
-            r = requests.get(f"https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{Z}/{tx}/{ty}.png",
-                             params={"key": ANAHTAR, "tileSize": KARO}, timeout=30)
-            if r.status_code == 200:
-                tuval_akis.paste(Image.open(io.BytesIO(r.content)).convert("RGBA"), konum)
-            else:
-                print("Trafik karosu alınamadı:", r.status_code, r.text[:400])
+            for dx in (0, 1):   # akış: bir üst yakınlaştırma, şehir içi caddeler de görünsün
+                for dy in (0, 1):
+                    r = requests.get(f"https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{Z + 1}/"
+                                     f"{tx * 2 + dx}/{ty * 2 + dy}.png", params={"key": ANAHTAR, "tileSize": 512},
+                                     timeout=30)
+                    if r.status_code == 200:
+                        tuval_akis.paste(Image.open(io.BytesIO(r.content)).convert("RGBA").resize((256, 256), Image.LANCZOS),
+                                         (konum[0] + dx * 256, konum[1] + dy * 256))
+                    else:
+                        print("Trafik karosu alınamadı:", r.status_code, r.text[:400])
     kes = (int(x0 - tx0 * KARO), int(y0 - ty0 * KARO), int(x1 - tx0 * KARO), int(y1 - ty0 * KARO))
     taban = tuval_taban.crop(kes)
     akis = tuval_akis.crop(kes)
@@ -144,10 +148,18 @@ def onem(o):
         min(o["gecikme"], 1800) / 60
 
 
+ANA_YOL = ("cadde", "bulvar", "yolu", "otoyol", "d400", "d650", "d685", "kavşa", "köprü", "çevre", "tünel")
+
+
+def ana_yol_mu(o):
+    metin = f"{o['nereden']} {o['nereye']}".lower()
+    return any(k in metin for k in ANA_YOL) or o["gecikme"] >= 180 or o["tur"] in (1, 3, 11)
+
+
 def yol_adi(o):
     a, b = o["nereden"].strip(), o["nereye"].strip()
     if a and b and a != b:
-        return f"{a} → {b}"
+        return f"{a} – {b}"
     return a or b or "Antalya"
 
 
@@ -188,12 +200,29 @@ def kart(mod, olaylar, cikis, simdi):
             d.text((sx, sy), ad, font=f("Inter-Bold.otf", 26), fill=(200, 215, 235), anchor="mm")
 
     # numaralı olay işaretleri
-    secili = sorted(olaylar, key=onem, reverse=True)[:5]
+    secili, tekil = [], set()
+    for o in sorted(olaylar, key=onem, reverse=True):   # aynı yolun iki yönü tek satır olsun
+        anahtar = frozenset((o["nereden"], o["nereye"]))
+        if anahtar in tekil:
+            continue
+        tekil.add(anahtar)
+        secili.append(o)
+        if len(secili) == 4:
+            break
+    konulan = []
     for i, o in enumerate(secili, 1):
         px, py = piksel(o["lon"], o["lat"])
-        sx, sy = HX + (px - x0) * olcek[0], HY + (py - y0) * olcek[1]
-        if not (HX + 20 < sx < HX + HW - 20 and HY + 20 < sy < HY + HH - 20):
+        gx, gy = HX + (px - x0) * olcek[0], HY + (py - y0) * olcek[1]
+        if not (HX + 20 < gx < HX + HW - 20 and HY + 20 < gy < HY + HH - 20):
             continue
+        sx, sy, aci = gx, gy, 0.0
+        while any((sx - a) ** 2 + (sy - b) ** 2 < 74 ** 2 for a, b in konulan) and aci < 12:
+            aci += 0.9
+            sx, sy = gx + 80 * math.cos(aci * 2.1), gy - 80 * abs(math.sin(aci * 2.1)) - 10
+        konulan.append((sx, sy))
+        if (sx, sy) != (gx, gy):
+            d.line((gx, gy, sx, sy), fill=BEYAZ, width=5)
+            d.ellipse((gx - 9, gy - 9, gx + 9, gy + 9), fill=o["renk"], outline=BEYAZ, width=3)
         r = 30
         d.ellipse((sx - r - 5, sy - r - 5, sx + r + 5, sy + r + 5), fill=BEYAZ)
         d.ellipse((sx - r, sy - r, sx + r, sy + r), fill=o["renk"])
@@ -211,10 +240,10 @@ def kart(mod, olaylar, cikis, simdi):
     # alt liste
     y = HY + HH + 26
     if not secili:
-        d.text((W / 2, y + 90), "Şu an bildirilen kaza, kapalı yol ya da çalışma yok 👍".replace(" 👍", ""),
+        d.text((W / 2, y + 90), "Ana yollarda kaza, kapanma ya da çalışma yok",
                font=f("Poppins-Bold.ttf", 36), fill=BEYAZ, anchor="mm")
-    satir_h = min(78, (H - 70 - y) // max(1, len(secili[:4])))
-    for i, o in enumerate(secili[:4], 1):
+    satir_h = min(78, (H - 70 - y) // max(1, len(secili)))
+    for i, o in enumerate(secili, 1):
         d.ellipse((44, y + 6, 44 + 48, y + 54), fill=o["renk"])
         d.text((68, y + 31), str(i), font=f("Poppins-Bold.ttf", 28), fill=BEYAZ, anchor="mm")
         ust = o["ad"] + (f" · {o['gecikme'] // 60} dk gecikme" if o["gecikme"] >= 120 else "")
@@ -247,7 +276,8 @@ def main():
     if os.environ.get("ONIZLEME") != "1" and gunluk.yapildi(f"trafik-{mod}"):
         print("Bu trafik gönderisi bugün paylaşıldı.")
         return
-    olaylar = olaylari_al()
+    olaylar = [o for o in olaylari_al() if ana_yol_mu(o)]
+    print(len(olaylar), "ana yol olayı")
     if mod == "sabah":
         olaylar = [o for o in olaylar if o["tur"] in (7, 8, 9, 1, 3, 11)] or olaylar
     dosya = f"trafik-{mod}-{simdi:%Y%m%d-%H%M}.jpg"
@@ -258,10 +288,10 @@ def main():
     for i, o in enumerate(secili, 1):
         ek = f", {o['gecikme'] // 60} dk gecikme" if o["gecikme"] >= 120 else ""
         satirlar.append(f"{i}️⃣ {o['ad']}{ek}: {yol_adi(o)}")
-        if o["aciklama"] and o["aciklama"].lower() != o["ad"].lower():
+        if o["aciklama"] and o["aciklama"].lower() not in (o["ad"].lower(), "kapalı"):
             satirlar.append(f"   {o['aciklama'][:120]}")
     if not secili:
-        satirlar.append("Şu an bildirilmiş kaza, kapalı yol ya da yol çalışması yok.")
+        satirlar.append("✅ Ana yollarda bildirilmiş kaza, kapanma ya da yol çalışması yok.")
     satirlar += ["", "Haritada yeşil akıcı, turuncu yavaş, kırmızı sıkışık yolları gösterir.",
                  "Kaynak: TomTom anlık trafik verisi. Durum dakikalar içinde değişebilir.", "",
                  "Her gün sabah ve akşam trafik durumu burada, takip et 📍", "",
