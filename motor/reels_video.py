@@ -438,8 +438,8 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
     p.stdin.close()
     p.wait()
     # Fon müziği yok (istek üzerine); yalnız temizlenmiş seslendirme
-    filtre = ("[1:a]aresample=48000,highpass=f=70,afftdn=nf=-28,dynaudnorm=f=150:g=9,"
-              "aformat=channel_layouts=stereo,alimiter=limit=0.95[a]")
+    # Ses işlenmeden, ilk videodaki gibi doğal bırakılır (gürültü azaltma/sıkıştırma sesi yapay yapıyordu)
+    filtre = "[1:a]aresample=48000,aformat=channel_layouts=stereo,alimiter=limit=0.97[a]"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(sessiz), "-i", str(ses),
                     "-filter_complex", filtre, "-map", "0:v", "-map", "[a]",
                     "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-b:a", "128k", "-shortest",
