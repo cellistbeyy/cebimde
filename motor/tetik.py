@@ -20,10 +20,17 @@ if s in (17, 18, 19, 20):    # ~17:30 hedef; olmazsa 21:00'e kadar tekrar dener
     calisacak.append("eczane.yml")
 if simdi.weekday() == 0 and s in (10, 11):   # pazartesi ~10:00 haftalık etkinlik listesi
     calisacak.append("haftalik.yml")
+ekstra = {}
+if (s == 7 and simdi.minute >= 30) or s == 8:     # ~07:30 sabah trafik; olmazsa 09:00'a kadar tekrar
+    calisacak.append("trafik.yml")
+    ekstra["trafik.yml"] = ["-f", "mod=sabah"]
+if (s == 17 and simdi.minute >= 30) or s == 18:   # ~17:30 akşam trafik; olmazsa 19:00'a kadar tekrar
+    calisacak.append("trafik.yml")
+    ekstra["trafik.yml"] = ["-f", "mod=aksam"]
 if s in (19, 20, 21, 22):    # ~19:40 hedef; Gemini hata verirse sonraki turlarda tekrar dener
     calisacak.append("reels.yml")
 
 print(f"Saat {simdi:%H:%M} (TR) -> {calisacak or 'çalışacak bot yok'}")
 for w in calisacak:
-    r = subprocess.run(["gh", "workflow", "run", w, "-f", "paylas=1"], capture_output=True, text=True)
+    r = subprocess.run(["gh", "workflow", "run", w, "-f", "paylas=1"] + ekstra.get(w, []), capture_output=True, text=True)
     print(w, "başlatıldı" if r.returncode == 0 else f"HATA: {r.stderr.strip()}")
