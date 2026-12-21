@@ -249,7 +249,6 @@
   "492b4f3f3edf8eff": "2026-12-21T09:50:51.701654+00:00",
   "0f67e5032c1e35d2": "2026-12-21T09:50:51.701654+00:00",
   "975788a881c8a214": "2026-12-21T09:50:51.701654+00:00",
-  "ce07c67d72dc74ee": "2026-12-21T10:05:12.784969+00:00",
   "febc5ab3b6882bd2": "2026-12-21T10:33:51.466222+00:00",
   "8eabbbbef1546690": "2026-12-21T10:33:51.466222+00:00",
   "bbca1ce82c14199b": "2026-12-21T10:33:51.466222+00:00",
@@ -292,7 +291,8 @@
   "4662e1d1fcd85974": "2026-12-21T11:34:00.481229+00:00",
   "08603eb507358b56": "2026-12-21T11:34:00.481229+00:00",
   "cbea22cb843c6910": "2026-12-21T11:34:00.481229+00:00",
-  "11e1082035f898c5": "2026-12-21T12:02:35.254911+00:00"
+  "11e1082035f898c5": "2026-12-21T12:02:35.254911+00:00",
+  "ce07c67d72dc74ee": "2026-12-21T12:19:26.635765+00:00"
  },
  "paylasilan": [
   {
@@ -325,6 +325,12 @@
    "baslik": "Antalya'da 8 otobüs hattının güzergahı değişti",
    "kaynak": "Antalya Ekspres",
    "orijinal": "Antalya'da 8 otobüs hattının güzergahı değişti"
+  },
+  {
+   "zaman": "2026-12-21T15:19:26.378262+03:00",
+   "baslik": "Kaleiçi Yat Limanı'nda fareler kedinin mamasını yedi",
+   "kaynak": "Ajansturkhaber",
+   "orijinal": "Kaleiçi Yat Limanı'nda Farelerin Kediyi Görmezden Geldiği Şaşırtıcı Anlar"
   }
  ],
  "fotolar": [
@@ -334,6 +340,7 @@
   "pixabay-1497298",
   "pixabay-8983156",
   "pixabay-1868507",
-  "pixabay-7819801"
+  "pixabay-7819801",
+  "pixabay-7729741"
  ]
 }
