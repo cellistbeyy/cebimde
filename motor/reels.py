@@ -45,7 +45,13 @@ Başlıklar:
 {liste}
 JSON: {{"secimler": [sayı, sayı, sayı, yedek, yedek, yedek, yedek]}}  (önem sırasıyla, 3 ana + 4 yedek)"""
     cevap = json_uret(istem, hafif=True)
+    print("Seçim cevabı:", str(cevap)[:300])
     ham = cevap.get("secimler") or cevap.get("_liste") or next((v for v in cevap.values() if isinstance(v, list)), [])
+    if not ham:   # hafif model boş döndüyse Groq'a sor
+        import gemini
+        yedek = gemini._groq(istem, 0.3) or {}
+        print("Groq seçim cevabı:", str(yedek)[:300])
+        ham = yedek.get("secimler") or yedek.get("_liste") or next((v for v in yedek.values() if isinstance(v, list)), [])
     sonuc = []
     for x in ham:   # modeller bazen "3", {"no": 3} gibi farklı biçimler döndürüyor
         if isinstance(x, dict):
