@@ -1,5 +1,8 @@
 name: Reels webhook ornek veri (tek seferlik)
 on: workflow_dispatch
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   gonder:
     runs-on: ubuntu-latest

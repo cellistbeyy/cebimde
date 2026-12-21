@@ -19,6 +19,9 @@ concurrency:
   group: elektrik
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   gonderi:
     runs-on: ubuntu-latest

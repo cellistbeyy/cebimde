@@ -19,6 +19,9 @@ concurrency:
   group: haber-magazin
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   haber:
     runs-on: ubuntu-latest

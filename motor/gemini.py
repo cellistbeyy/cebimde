@@ -65,7 +65,10 @@ def json_uret(istem, sicaklik=0.3, resim=None):
     resim: verilirse fotoğraf da modele gösterilir."""
     son_hata = None
     parcalar = [{"text": istem}] + ([_resim_parcasi(resim)] if resim else [])
+    _gecici[0] = False
     for tur in range(2):   # Gemini genel yoğunluktaysa (503) bir dakika bekleyip tüm modelleri bir kez daha dene
+        if tur and not _gecici[0]:
+            break          # yalnızca kota hatası varsa beklemek işe yaramaz
         if tur:
             print("Gemini yoğun, 60 sn bekleniyor:", _son_hata[0])
             time.sleep(60)
@@ -76,6 +79,7 @@ def json_uret(istem, sicaklik=0.3, resim=None):
 
 
 _son_hata = [None]
+_gecici = [False]   # bu turda geçici (503) hata görüldü mü
 
 
 def _dene(parcalar, sicaklik):
@@ -91,9 +95,15 @@ def _dene(parcalar, sicaklik):
                         "generationConfig": {"responseMimeType": "application/json", "temperature": sicaklik},
                     },
                 )
-                if r.status_code in (429, 500, 502, 503, 504):
+                if r.status_code == 429:
+                    # Kota dolu: bu modelde beklemek boşuna, hemen sıradaki modele geç
+                    son_hata = f"{model}: 429 (kota)"
+                    print("Gemini kota dolu:", model)
+                    break
+                if r.status_code in (500, 502, 503, 504):
                     son_hata = f"{model}: {r.status_code}"
-                    time.sleep(8 * (deneme + 1))
+                    _gecici[0] = True
+                    time.sleep(6 * (deneme + 1))
                     continue
                 r.raise_for_status()
                 metin = r.json()["candidates"][0]["content"]["parts"][0]["text"]

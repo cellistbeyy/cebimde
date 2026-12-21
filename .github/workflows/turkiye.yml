@@ -16,6 +16,9 @@ concurrency:
   group: turkiye
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   turkiye:
     runs-on: ubuntu-latest

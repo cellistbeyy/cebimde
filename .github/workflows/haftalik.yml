@@ -19,6 +19,9 @@ concurrency:
   group: haftalik
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   haftalik:
     runs-on: ubuntu-latest

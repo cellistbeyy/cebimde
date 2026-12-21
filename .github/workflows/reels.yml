@@ -19,6 +19,9 @@ concurrency:
   group: reels
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   reels:
     runs-on: ubuntu-latest

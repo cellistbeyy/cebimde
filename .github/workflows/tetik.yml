@@ -10,6 +10,9 @@ permissions:
   actions: write
   contents: read
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   tetik:
     runs-on: ubuntu-latest

@@ -24,9 +24,8 @@ from tasarim import son_dakika_karti  # noqa: E402
 GUNLUK_SINIR = int(os.environ.get("TURKIYE_GUNLUK_SINIR", "2"))
 ARALIK_DK = 180
 TAZELIK_DK = 150
-ANAHTAR = (r"deprem|son dakika|hayatını kaybet|öldü|ölü|vefat|yaşamını yitir|patlama|saldırı|terör|sel |"
-           r"yangın|tatil|asgari ücret|zam|yasak|karar|açıkland|resmi gazete|resmî gazete|okullar|çığ|tahliye|"
-           r"büyüklüğünde|afad|kandilli")
+ANAHTAR = (r"deprem|büyüklüğünde|hayatını kaybet|yaşamını yitir|öldü|vefat|patlama|saldırı|terör|sel felaketi|"
+           r"orman yangını|okullar tatil|asgari ücret|resmi tatil|çığ|tahliye|afad")
 KAYNAKLAR = [
     "https://news.google.com/rss?hl=tr&gl=TR&ceid=TR:tr",
     "https://news.google.com/rss/search?q=" + quote("son dakika when:3h") + "&hl=tr&gl=TR&ceid=TR:tr",

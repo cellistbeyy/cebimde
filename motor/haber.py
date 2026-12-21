@@ -281,7 +281,7 @@ def main():
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()]
         sorgular.append("Antalya")
         ton = (icerik.get("ton") or "notr").split()[0].lower()
-        foto = foto_bul(sorgular, durum.get("fotolar", []), kontrol=gorsel_kontrolcusu(icerik["baslik"], ton))
+        foto = foto_bul(sorgular, durum.get("fotolar", []), kontrol=gorsel_kontrolcusu(icerik["baslik"], ton), en_fazla_kontrol=3)
         spot = (icerik.get("spot") or kategori).strip()
         haber_karti_v2(spot, icerik["baslik"], h["kaynak"], CIKTI / dosya,
                        foto=foto["yol"] if foto else None, temsili=bool(foto), son_dakika=son_dakika,

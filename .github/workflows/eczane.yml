@@ -19,6 +19,9 @@ concurrency:
   group: eczane
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   eczane:
     runs-on: ubuntu-latest
