@@ -237,7 +237,7 @@ def odak(o, w, h):
     lons = [c[0] for c in o["cizgi"]]
     lats = [c[1] for c in o["cizgi"]]
     mlon, mlat = (min(lons) + max(lons)) / 2, (min(lats) + max(lats)) / 2
-    for z in range(15, 11, -1):
+    for z in range(16, 11, -1):
         ax, ay = piksel(min(lons), max(lats), z)
         bx, by = piksel(max(lons), min(lats), z)
         if bx - ax < w * 0.6 and by - ay < h * 0.6:
@@ -254,9 +254,17 @@ def yuvarlat(img, kutu, r, kaynak):
 def olay_haritasi(o, no, w, h):
     mlon, mlat, z = odak(o, w, h)
     harita, proj = harita_parca(mlon, mlat, z, w, h, yesil=False, dikey=0.42)
-    d = ImageDraw.Draw(harita)
     noktalar = [proj(c[0], c[1]) for c in o["cizgi"]]
     renk = o["renk"]
+    # olay alanını yumuşak bir halkayla vurgula: göz hemen oraya gitsin
+    xs, ys = [p[0] for p in noktalar], [p[1] for p in noktalar]
+    hx, hy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    hr = max(70, (max(max(xs) - min(xs), max(ys) - min(ys))) / 2 + 40)
+    halka = Image.new("RGBA", harita.size, (0, 0, 0, 0))
+    hd = ImageDraw.Draw(halka)
+    hd.ellipse((hx - hr, hy - hr, hx + hr, hy + hr), fill=renk + (55,), outline=renk + (170,), width=4)
+    harita = Image.alpha_composite(harita.convert("RGBA"), halka).convert("RGB")
+    d = ImageDraw.Draw(harita)
     if len(noktalar) > 1:
         d.line(noktalar, fill=BEYAZ, width=26, joint="curve")
         d.line(noktalar, fill=renk, width=16, joint="curve")
