@@ -95,8 +95,15 @@ def _github(istem, sicaklik, resim):
                     time.sleep(5 * (deneme + 1))
                     continue
                 r.raise_for_status()
-                sonuc = json.loads(r.json()["choices"][0]["message"]["content"])
-                return _normalize(sonuc)
+                try:
+                    metin = r.json()["choices"][0]["message"]["content"] or ""
+                except ValueError:
+                    print(f"GitHub Models {model}: JSON olmayan cevap {r.status_code} {r.headers.get('content-type')} {r.text[:200]!r}")
+                    raise
+                metin = metin.strip()
+                if metin.startswith("```"):
+                    metin = metin.strip("`").split("\n", 1)[-1].rsplit("```", 1)[0]
+                return _normalize(json.loads(metin))
             except (requests.RequestException, KeyError, IndexError, json.JSONDecodeError) as e:
                 print(f"GitHub Models {model} hata:", e)
                 time.sleep(3)
