@@ -169,6 +169,7 @@ Kesin kurallar:
 {kanca.KURALLAR}
 Başlık için şu kalıplardan haberin gerçeğine uyan 3 FARKLI tanesiyle 3 aday yaz:
 {kanca.FORMULLER}
+Şikâyet, sorun ve talep haberlerinde başlık sorunu ve talebi anlatsın (ör. 'Kaleiçi Yat Limanı'nda fare sorunu: Esnaf ilaçlama istiyor'); olayı komikleştirme, mizahi ya da tuhaf ayrıntıyı başlığa taşıma.
 Özetin ilk cümlesi en önemli bilgiyi versin (Instagram açıklamada ilk ~125 karakter görünüyor).
 
 Başlık: {haber['baslik']}
