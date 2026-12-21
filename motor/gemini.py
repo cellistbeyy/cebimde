@@ -65,6 +65,21 @@ def json_uret(istem, sicaklik=0.3, resim=None):
     resim: verilirse fotoğraf da modele gösterilir."""
     son_hata = None
     parcalar = [{"text": istem}] + ([_resim_parcasi(resim)] if resim else [])
+    for tur in range(2):   # Gemini genel yoğunluktaysa (503) bir dakika bekleyip tüm modelleri bir kez daha dene
+        if tur:
+            print("Gemini yoğun, 60 sn bekleniyor:", _son_hata[0])
+            time.sleep(60)
+        sonuc = _dene(parcalar, sicaklik)
+        if sonuc is not None:
+            return sonuc
+    raise RuntimeError(f"Gemini cevap vermedi: {_son_hata[0]}")
+
+
+_son_hata = [None]
+
+
+def _dene(parcalar, sicaklik):
+    son_hata = None
     for model in modeller():
         for deneme in range(3):
             try:
@@ -92,4 +107,5 @@ def json_uret(istem, sicaklik=0.3, resim=None):
             except (requests.RequestException, KeyError, IndexError, json.JSONDecodeError) as e:
                 son_hata = f"{model}: {e}"
                 time.sleep(4)
-    raise RuntimeError(f"Gemini cevap vermedi: {son_hata}")
+    _son_hata[0] = son_hata
+    return None

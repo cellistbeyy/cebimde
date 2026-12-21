@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: depo-yazma
+  group: reels
   cancel-in-progress: false
 
 jobs:
@@ -45,8 +45,7 @@ jobs:
           git config user.email "cebimde-bot@users.noreply.github.com"
           git add cikti
           git commit -m "Reels $(date +%F-%H%M)" || echo "degisiklik yok"
-          git pull --rebase -q || true
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done
           echo "COMMIT_SHA=$(git rev-parse HEAD)" >> $GITHUB_ENV
       - name: Make uzerinden Reels olarak gonder
         env:

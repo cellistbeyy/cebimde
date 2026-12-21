@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: depo-yazma
+  group: eczane
   cancel-in-progress: false
 
 jobs:
@@ -40,8 +40,7 @@ jobs:
           git config user.email "cebimde-bot@users.noreply.github.com"
           git add cikti
           git commit -m "Eczane botu $(date +%F)" || echo "degisiklik yok"
-          git pull --rebase -q || true
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done
       - name: Make uzerinden Instagram'a gonder
         env:
           MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}

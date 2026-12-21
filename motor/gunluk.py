@@ -31,6 +31,12 @@ def isaretle(ad):
     YOL.parent.mkdir(exist_ok=True)
     YOL.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
     kok = str(YOL.parent.parent)
-    for komut in (["git", "add", str(YOL)], ["git", "commit", "-m", f"{ad} paylasildi {bugun()}"],
-                  ["git", "pull", "--rebase", "-q"], ["git", "push", "-q"]):
+    for komut in (["git", "add", str(YOL)], ["git", "commit", "-m", f"{ad} paylasildi {bugun()}"]):
         subprocess.run(komut, cwd=kok, capture_output=True)
+    import time
+    for i in range(5):   # aynı anda çalışan başka bot depoya yazdıysa tekrar dene
+        if subprocess.run(["git", "pull", "--rebase", "-q"], cwd=kok, capture_output=True).returncode == 0 and \
+                subprocess.run(["git", "push", "-q"], cwd=kok, capture_output=True).returncode == 0:
+            break
+        subprocess.run(["git", "rebase", "--abort"], cwd=kok, capture_output=True)
+        time.sleep(5 * (i + 1))
