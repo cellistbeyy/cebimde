@@ -71,9 +71,10 @@ def topla(gorulen):
             continue
         for item in kok.iter("item"):
             baslik = html.unescape(item.findtext("title", ""))
-            kaynak = kaynak_adi(item.findtext("source", "").strip(), item.find("source"))
-            if kaynak and baslik.endswith(f" - {kaynak}"):
-                baslik = baslik[: -len(kaynak) - 3]
+            ham = item.findtext("source", "").strip()
+            if ham and baslik.endswith(f" - {ham}"):
+                baslik = baslik[: -len(ham) - 3]
+            kaynak = kaynak_adi(ham, item.find("source"))
             try:
                 zaman = parsedate_to_datetime(item.findtext("pubDate"))
             except Exception:

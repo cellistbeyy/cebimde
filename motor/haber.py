@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -16,6 +17,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
+from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gemini import json_uret  # noqa: E402
@@ -74,17 +76,22 @@ def durum_yaz(d):
     (DURUM / "haber.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def haberleri_topla(gorulen, saat=8):
-    r = requests.get(RSS, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+def haberleri_topla(gorulen, saat=8, rss=None):
+    for deneme in range(3):
+        r = requests.get(rss or RSS, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code < 500:
+            break
+        time.sleep(10 * (deneme + 1))
     r.raise_for_status()
     kok = ET.fromstring(r.content)
     simdi = datetime.now(timezone.utc)
     haberler = []
     for item in kok.iter("item"):
         baslik = html.unescape(item.findtext("title", ""))
-        kaynak = kaynak_adi(item.findtext("source", "").strip(), item.find("source"))
-        if kaynak and baslik.endswith(f" - {kaynak}"):
-            baslik = baslik[: -len(kaynak) - 3]
+        ham = item.findtext("source", "").strip()
+        if ham and baslik.endswith(f" - {ham}"):
+            baslik = baslik[: -len(ham) - 3]
+        kaynak = kaynak_adi(ham, item.find("source"))
         baslik = re.sub(r"\s*\|\s*(Son dakika.*|.*haberleri.*)$", "", baslik, flags=re.I).strip()
         try:
             zaman = parsedate_to_datetime(item.findtext("pubDate"))
@@ -225,7 +232,8 @@ def main():
         durum["gorulen"].pop(k, None)
         durum["paylasilan"] = [p for p in durum["paylasilan"] if kimlik(p.get("orijinal", "")) != k
                                and kimlik(p["baslik"]) != k]
-        haberler = [h for h in haberleri_topla(durum["gorulen"], saat=36) if h["id"] == k]
+        ara = f"https://news.google.com/rss/search?q={quote(zorla)}&hl=tr&gl=TR&ceid=TR:tr"
+        haberler = [h for h in haberleri_topla(durum["gorulen"], saat=72, rss=ara) if h["id"] == k]
         print("Zorla yeniden üretilecek:", zorla, "| bulundu:", len(haberler))
         if not haberler:
             return
