@@ -9,6 +9,7 @@ import json
 import math
 import os
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -154,22 +155,27 @@ ANA_YOL = ("cadde", "bulvar", "yolu", "otoyol", "d400", "d650", "d685", "kavşa"
 
 
 def semt_bul(o):
-    """Olayın ilçe ve mahallesi (TomTom ters adres)."""
+    """Olayın ilçe ve mahallesi: mahalle TomTom'dan, ilçe OpenStreetMap'ten."""
+    ilce = mah = ""
     try:
         r = requests.get(f"https://api.tomtom.com/search/2/reverseGeocode/{o['lat']},{o['lon']}.json",
                          params={"key": ANAHTAR, "language": "tr-TR"}, timeout=20)
         a = r.json()["addresses"][0]["address"]
-        print("Adres:", {k: v for k, v in a.items() if "ubdivision" in k or k == "municipality"})
-        ilce = a.get("municipality", "") or a.get("countrySecondarySubdivision", "")
-        mah = a.get("municipalitySubdivision", "")
-        if ilce.lower() == "antalya":
-            ilce = a.get("countrySecondarySubdivision", "") or a.get("municipalitySecondarySubdivision", "") or ilce
-        if mah and not mah.lower().endswith(("mah.", "mahallesi")):
-            mah += " Mah."
-        return ", ".join(x for x in (ilce, mah) if x and x.lower() != "antalya")
+        mah = a.get("municipalitySecondarySubdivision") or a.get("municipalitySubdivision") or ""
     except Exception as e:  # noqa: BLE001
-        print("Semt bulunamadı:", e)
-        return ""
+        print("Mahalle bulunamadı:", e)
+    try:
+        time.sleep(1.1)
+        r = requests.get("https://nominatim.openstreetmap.org/reverse", timeout=20, params={
+            "lat": o["lat"], "lon": o["lon"], "format": "jsonv2", "zoom": 10, "accept-language": "tr"},
+            headers={"User-Agent": "cebimde-trafik/1.0 (github.com/cellistbeyy/cebimde)"})
+        ad = r.json().get("address", {})
+        ilce = ad.get("town") or ad.get("county") or ad.get("city_district") or ""
+    except Exception as e:  # noqa: BLE001
+        print("İlçe bulunamadı:", e)
+    if mah and not mah.lower().endswith(("mah.", "mahallesi")):
+        mah += " Mah."
+    return " · ".join(x for x in (ilce, mah) if x and x.lower() != "antalya")
 
 
 def ana_yol_mu(o):
