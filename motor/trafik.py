@@ -145,7 +145,8 @@ def olaylari_al():
 
 
 def onem(o):
-    return {8: 100, 1: 90, 7: 60, 9: 55, 3: 80, 11: 80, 14: 50}.get(o["tur"], 30) + o["buyukluk"] * 10 + \
+    ana = any(k in o["nereden"].lower() for k in ANA_YOL)
+    return (40 if ana else 0) + {8: 100, 1: 90, 7: 60, 9: 55, 3: 80, 11: 80, 14: 50}.get(o["tur"], 30) + o["buyukluk"] * 10 + \
         min(o["gecikme"], 1800) / 60
 
 
@@ -183,10 +184,10 @@ def _karo(url, params=None, headers=None):
 _TABAN_YOK = {"tomtom": False}
 
 
-def harita_parca(merkez_lon, merkez_lat, z, w, h):
+def harita_parca(merkez_lon, merkez_lat, z, w, h, yesil=True, dikey=0.5):
     """(lon,lat) merkezli w×h piksellik harita: açık taban + trafik renkleri. Ölçek 1:1 (yazılar net)."""
     cx, cy = piksel(merkez_lon, merkez_lat, z)
-    x0, y0 = cx - w / 2, cy - h / 2
+    x0, y0 = cx - w / 2, cy - h * dikey
     tx0, ty0, tx1, ty1 = int(x0 // KARO), int(y0 // KARO), int((x0 + w) // KARO), int((y0 + h) // KARO)
     taban = Image.new("RGB", ((tx1 - tx0 + 1) * KARO, (ty1 - ty0 + 1) * KARO), (240, 240, 236))
     akis = Image.new("RGBA", taban.size, (0, 0, 0, 0))
@@ -216,6 +217,12 @@ def harita_parca(merkez_lon, merkez_lat, z, w, h):
     kes = kes + (kes[0] + w, kes[1] + h)
     taban = taban.crop(kes).convert("RGBA")
     akis = akis.crop(kes)
+    if not yesil:   # yakın haritada yalnız yavaş/sıkışık yollar renkli kalsın (Google Maps gibi sade)
+        r_, g_, b_, a_ = akis.split()
+        yesil_maske = Image.eval(Image.merge("RGB", (r_, g_, b_)).convert("HSV").split()[0],
+                                 lambda hue: 255 if 45 <= hue <= 130 else 0)
+        a_ = Image.composite(Image.new("L", akis.size, 0), a_, yesil_maske)
+        akis = Image.merge("RGBA", (r_, g_, b_, a_))
     akis = Image.merge("RGBA", [k.filter(ImageFilter.MaxFilter(3)) if i == 3 else k for i, k in enumerate(akis.split())])
     taban.alpha_composite(akis)
 
@@ -230,7 +237,7 @@ def odak(o, w, h):
     lons = [c[0] for c in o["cizgi"]]
     lats = [c[1] for c in o["cizgi"]]
     mlon, mlat = (min(lons) + max(lons)) / 2, (min(lats) + max(lats)) / 2
-    for z in range(16, 11, -1):
+    for z in range(15, 11, -1):
         ax, ay = piksel(min(lons), max(lats), z)
         bx, by = piksel(max(lons), min(lats), z)
         if bx - ax < w * 0.6 and by - ay < h * 0.6:
@@ -246,7 +253,7 @@ def yuvarlat(img, kutu, r, kaynak):
 
 def olay_haritasi(o, no, w, h):
     mlon, mlat, z = odak(o, w, h)
-    harita, proj = harita_parca(mlon, mlat, z, w, h)
+    harita, proj = harita_parca(mlon, mlat, z, w, h, yesil=False, dikey=0.42)
     d = ImageDraw.Draw(harita)
     noktalar = [proj(c[0], c[1]) for c in o["cizgi"]]
     renk = o["renk"]
@@ -316,12 +323,12 @@ def kart(mod, olaylar, cikis, simdi):
     def satirlar(x, y, o, genislik, buyuk):
         yf = f("Poppins-Bold.ttf", 44 if buyuk else 30)
         ana = o["nereden"] or o["nereye"] or "Antalya"
-        for satir in sar(d, ana, yf, genislik)[:2]:
+        for satir in sar(d, ana, yf, genislik)[:1]:
             d.text((x, y), satir, font=yf, fill=YAZI)
             y += 56 if buyuk else 38
         if o["nereye"] and o["nereye"] != ana:
             ff = f("Inter-SemiBold.otf", 28 if buyuk else 22)
-            for satir in sar(d, f"{o['nereye']} yönüne doğru", ff, genislik)[:1]:
+            for satir in sar(d, f"{o['nereye']} ile arası", ff, genislik)[:1]:
                 d.text((x, y + 4), satir, font=ff, fill=GRI)
 
     M = 40
@@ -334,24 +341,24 @@ def kart(mod, olaylar, cikis, simdi):
                fill=GRI, anchor="mm")
     else:
         # ana olay: büyük yakın harita
-        ust_h = 560 if len(secili) > 1 else 720
-        d.rounded_rectangle((M, 280, W - M, 280 + ust_h + 190), radius=32, fill=BEYAZ)
+        ust_h = 500 if len(secili) > 1 else 760
+        d.rounded_rectangle((M, 280, W - M, 280 + ust_h + 140), radius=32, fill=BEYAZ)
         harita = olay_haritasi(secili[0], 1, W - 2 * M, ust_h)
         hm = Image.new("L", harita.size, 0)
         ImageDraw.Draw(hm).rounded_rectangle((0, 0, harita.width - 1, harita.height + 40), radius=32, fill=255)
         img.paste(harita, (M, 280), hm)
         etiket(M + 28, 280 + ust_h - 66, secili[0], True)
-        satirlar(M + 30, 280 + ust_h + 22, secili[0], W - 2 * M - 60, True)
+        satirlar(M + 30, 280 + ust_h + 18, secili[0], W - 2 * M - 60, True)
         # diğerleri: küçük yakın haritalar
         if len(secili) > 1:
-            y = 280 + ust_h + 210
+            y = 280 + ust_h + 160
             kalan = secili[1:]
             kw = (W - 2 * M - 20 * (len(kalan) - 1)) // len(kalan)
             kh = H - 60 - y
             for i, o in enumerate(kalan):
                 x = M + i * (kw + 20)
                 d.rounded_rectangle((x, y, x + kw, y + kh), radius=26, fill=BEYAZ)
-                mh = kh - 120
+                mh = kh - 100
                 kh_img = olay_haritasi(o, i + 2, kw, mh)
                 km = Image.new("L", kh_img.size, 0)
                 ImageDraw.Draw(km).rounded_rectangle((0, 0, kw - 1, mh + 30), radius=26, fill=255)
@@ -360,7 +367,7 @@ def kart(mod, olaylar, cikis, simdi):
                 yf = f("Poppins-Bold.ttf", 28)
                 ad = o["nereden"] or o["nereye"] or "Antalya"
                 for j, satir in enumerate(sar(d, ad, yf, kw - 36)[:2]):
-                    d.text((x + 18, y + mh + 14 + j * 36), satir, font=yf, fill=YAZI)
+                    d.text((x + 18, y + mh + 12 + j * 36), satir, font=yf, fill=YAZI)
     d.text((M, H - 30), "Kaynak: TomTom anlık trafik", font=f("Inter-Medium.otf", 22), fill=GRI, anchor="lm")
     d.text((W - M, H - 30), "Takip et · @antalyacebimde", font=f("Inter-Bold.otf", 22), fill=KOYU, anchor="rm")
     img.save(cikis, "JPEG", quality=93)
