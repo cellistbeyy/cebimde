@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gunluk  # noqa: E402
 import hikaye  # noqa: E402
-from tasarim import BEYAZ, KOK, TURUNCU, W, H, f, sar  # noqa: E402
+from tasarim import BEYAZ, GRI, KOK, KOYU, TURKUAZ, YAZI, W, H, f, sar  # noqa: E402
 
 TR = ZoneInfo("Europe/Istanbul")
 CIKTI = KOK / "cikti"
@@ -36,8 +36,8 @@ SEMTLER = [("Konyaaltı", 36.868, 30.635), ("Muratpaşa", 36.878, 30.735), ("Kep
            ("Lara", 36.860, 30.800), ("Aksu", 36.950, 30.830), ("Varsak", 36.990, 30.690),
            ("Havalimanı", 36.912, 30.800), ("Döşemealtı yolu", 36.975, 30.615)]
 # TomTom iconCategory → (Türkçe ad, renk)
-TURLER = {1: ("Kaza", (226, 32, 48)), 6: ("Sıkışıklık", (240, 90, 30)), 7: ("Şerit kapalı", (255, 160, 0)),
-          8: ("Yol kapalı", (150, 20, 40)), 9: ("Yol çalışması", (255, 160, 0)), 14: ("Arızalı araç", (240, 90, 30)),
+TURLER = {1: ("Kaza", (220, 30, 40)), 6: ("Sıkışıklık", (240, 90, 30)), 7: ("Şerit kapalı", (240, 130, 0)),
+          8: ("Yol kapalı", (200, 16, 30)), 9: ("Yol çalışması", (240, 130, 0)), 14: ("Arızalı araç", (240, 90, 30)),
           3: ("Tehlike", (226, 32, 48)), 11: ("Su baskını", (0, 130, 200))}
 
 
@@ -135,7 +135,8 @@ def olaylari_al():
         else:
             continue
         aciklama = "; ".join(e.get("description", "") for e in p.get("events", []) if e.get("description"))
-        sonuc.append({"tur": kat, "ad": TURLER[kat][0], "renk": TURLER[kat][1], "lon": orta[0], "lat": orta[1],
+        cizgi = k if g.get("type") == "LineString" else [k]
+        sonuc.append({"cizgi": cizgi, "tur": kat, "ad": TURLER[kat][0], "renk": TURLER[kat][1], "lon": orta[0], "lat": orta[1],
                       "nereden": p.get("from") or "", "nereye": p.get("to") or "", "aciklama": aciklama,
                       "gecikme": int(p.get("delay") or 0), "uzunluk": int(p.get("length") or 0),
                       "buyukluk": int(p.get("magnitudeOfDelay") or 0), "bitis": p.get("endTime")})
@@ -164,103 +165,205 @@ def yol_adi(o):
 
 
 # ---------------------------------------------------------------- görsel
+SARI = (255, 196, 40)
+ZEMIN = (236, 246, 248)
+
+
+def _karo(url, params=None, headers=None):
+    try:
+        r = requests.get(url, params=params, headers=headers, timeout=30)
+        if r.status_code == 200:
+            return Image.open(io.BytesIO(r.content))
+        print("Karo alınamadı:", r.status_code, url.split("?")[0][-60:], r.text[:120])
+    except Exception as e:  # noqa: BLE001
+        print("Karo hatası:", e)
+    return None
+
+
+_TABAN_YOK = {"tomtom": False}
+
+
+def harita_parca(merkez_lon, merkez_lat, z, w, h):
+    """(lon,lat) merkezli w×h piksellik harita: açık taban + trafik renkleri. Ölçek 1:1 (yazılar net)."""
+    cx, cy = piksel(merkez_lon, merkez_lat, z)
+    x0, y0 = cx - w / 2, cy - h / 2
+    tx0, ty0, tx1, ty1 = int(x0 // KARO), int(y0 // KARO), int((x0 + w) // KARO), int((y0 + h) // KARO)
+    taban = Image.new("RGB", ((tx1 - tx0 + 1) * KARO, (ty1 - ty0 + 1) * KARO), (240, 240, 236))
+    akis = Image.new("RGBA", taban.size, (0, 0, 0, 0))
+    for tx in range(tx0, tx1 + 1):
+        for ty in range(ty0, ty1 + 1):
+            konum = ((tx - tx0) * KARO, (ty - ty0) * KARO)
+            t = None
+            if not _TABAN_YOK["tomtom"]:
+                t = _karo(f"https://api.tomtom.com/map/1/tile/basic/main/{z}/{tx}/{ty}.png",
+                          {"key": ANAHTAR, "tileSize": KARO, "language": "tr-TR"})
+                if t is None:
+                    _TABAN_YOK["tomtom"] = True
+            if t is not None:
+                taban.paste(t.convert("RGB"), konum)
+            else:
+                for dx in (0, 1):
+                    for dy in (0, 1):
+                        o = _karo(f"https://tile.openstreetmap.org/{z + 1}/{tx * 2 + dx}/{ty * 2 + dy}.png",
+                                  headers={"User-Agent": "cebimde-trafik/1.0 (github.com/cellistbeyy/cebimde)"})
+                        if o is not None:
+                            taban.paste(o.convert("RGB"), (konum[0] + dx * 256, konum[1] + dy * 256))
+            a = _karo(f"https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{tx}/{ty}.png",
+                      {"key": ANAHTAR, "tileSize": KARO})
+            if a is not None:
+                akis.paste(a.convert("RGBA"), konum)
+    kes = (int(x0 - tx0 * KARO), int(y0 - ty0 * KARO))
+    kes = kes + (kes[0] + w, kes[1] + h)
+    taban = taban.crop(kes).convert("RGBA")
+    akis = akis.crop(kes)
+    akis = Image.merge("RGBA", [k.filter(ImageFilter.MaxFilter(3)) if i == 3 else k for i, k in enumerate(akis.split())])
+    taban.alpha_composite(akis)
+
+    def proj(lon, lat):
+        px, py = piksel(lon, lat, z)
+        return px - x0, py - y0
+    return taban.convert("RGB"), proj
+
+
+def odak(o, w, h):
+    """Olayın çizgisini kutuya sığdıran en yakın yakınlaştırma ve merkez."""
+    lons = [c[0] for c in o["cizgi"]]
+    lats = [c[1] for c in o["cizgi"]]
+    mlon, mlat = (min(lons) + max(lons)) / 2, (min(lats) + max(lats)) / 2
+    for z in range(16, 11, -1):
+        ax, ay = piksel(min(lons), max(lats), z)
+        bx, by = piksel(max(lons), min(lats), z)
+        if bx - ax < w * 0.6 and by - ay < h * 0.6:
+            return mlon, mlat, z
+    return mlon, mlat, 12
+
+
+def yuvarlat(img, kutu, r, kaynak):
+    m = Image.new("L", kaynak.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, kaynak.width - 1, kaynak.height - 1), radius=r, fill=255)
+    img.paste(kaynak, kutu[:2], m)
+
+
+def olay_haritasi(o, no, w, h):
+    mlon, mlat, z = odak(o, w, h)
+    harita, proj = harita_parca(mlon, mlat, z, w, h)
+    d = ImageDraw.Draw(harita)
+    noktalar = [proj(c[0], c[1]) for c in o["cizgi"]]
+    renk = o["renk"]
+    if len(noktalar) > 1:
+        d.line(noktalar, fill=BEYAZ, width=26, joint="curve")
+        d.line(noktalar, fill=renk, width=16, joint="curve")
+        if o["tur"] == 8:   # kapalı yol: beyaz kesikli çizgi
+            for i in range(len(noktalar) - 1):
+                (ax, ay), (bx, by) = noktalar[i], noktalar[i + 1]
+                uz = math.hypot(bx - ax, by - ay)
+                for t in range(0, int(uz), 28):
+                    t2 = min(t + 14, uz)
+                    d.line((ax + (bx - ax) * t / uz, ay + (by - ay) * t / uz,
+                            ax + (bx - ax) * t2 / uz, ay + (by - ay) * t2 / uz), fill=BEYAZ, width=5)
+    px, py = noktalar[len(noktalar) // 2]
+    # damla işaret
+    d.polygon([(px - 22, py - 44), (px + 22, py - 44), (px, py - 6)], fill=renk)
+    d.ellipse((px - 34, py - 104, px + 34, py - 36), fill=renk, outline=BEYAZ, width=5)
+    d.text((px, py - 70), str(no), font=f("Poppins-Bold.ttf", 36), fill=BEYAZ, anchor="mm")
+    return harita
+
+
+def sehir_haritasi(w, h):
+    z = 12
+    return harita_parca(30.715, 36.905, z, w, h)[0]
+
+
 def kart(mod, olaylar, cikis, simdi):
-    img = Image.new("RGB", (W, H), (14, 24, 40))
+    img = Image.new("RGB", (W, H), ZEMIN)
     d = ImageDraw.Draw(img)
-    # üst başlık
-    sari = (255, 196, 40)
-    d.rounded_rectangle((44, 40, 44 + 150, 84), radius=22, fill=sari)
-    d.text((44 + 75, 62), "TRAFİK", font=f("Inter-Bold.otf", 26), fill=(20, 20, 30), anchor="mm")
-    baslik = "Antalya'da yollar şu an" if mod == "aksam" else "Bugün yollarda neler var?"
-    d.text((44, 96), baslik, font=f("Poppins-Bold.ttf", 56), fill=BEYAZ)
-    d.text((44, 170), f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]} · saat {simdi:%H:%M}",
-           font=f("Inter-SemiBold.otf", 28), fill=(170, 190, 215))
-    # logo sağ üst
+    # üst bant: marka turkuazı
+    for y in range(250):
+        t = y / 250
+        d.line((0, y, W, y), fill=tuple(int(TURKUAZ[i] * (1 - t) + KOYU[i] * t) for i in range(3)))
+    d.rounded_rectangle((48, 40, 48 + 176, 86), radius=23, fill=SARI)
+    d.text((48 + 88, 63), "🚦 TRAFİK".replace("🚦 ", ""), font=f("Inter-Bold.otf", 27), fill=(30, 30, 30), anchor="mm")
+    baslik = "Bu yollara dikkat" if mod == "sabah" else "Şu an trafik nerede?"
+    d.text((48, 100), baslik, font=f("Poppins-Bold.ttf", 62), fill=BEYAZ)
+    d.text((48, 182), f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]} · saat {simdi:%H:%M}",
+           font=f("Inter-SemiBold.otf", 30), fill=(215, 245, 248))
     yol = KOK / "assets" / "logo-07-yeni.png"
     if yol.exists():
-        LG = 112
+        LG = 130
         lg = Image.open(yol).convert("RGB").resize((LG, LG), Image.LANCZOS)
         m = Image.new("L", (LG, LG), 0)
         ImageDraw.Draw(m).ellipse((0, 0, LG - 1, LG - 1), fill=255)
-        d.ellipse((W - 44 - LG - 4, 40, W - 40, 44 + LG + 4), fill=BEYAZ)
-        img.paste(lg, (W - 44 - LG - 2, 42), m)
+        d.ellipse((W - 48 - LG - 5, 55, W - 43, 60 + LG + 5), fill=BEYAZ)
+        img.paste(lg, (W - 48 - LG - 2, 58), m)
 
-    # harita
-    HX, HY, HW, HH = 30, 222, W - 60, 700
-    harita, (x0, y0, olcek), taban_kaynak = harita_al(HW, HH)
-    taban_var = True
-    hm = Image.new("L", (HW, HH), 0)
-    ImageDraw.Draw(hm).rounded_rectangle((0, 0, HW - 1, HH - 1), radius=34, fill=255)
-    img.paste(harita, (HX, HY), hm)
-    d = ImageDraw.Draw(img)
-    for ad, lat, lon in SEMTLER:   # büyük semt adları: okuyan nerede olduğunu hemen anlasın
-        px, py = piksel(lon, lat)
-        sx, sy = HX + (px - x0) * olcek[0], HY + (py - y0) * olcek[1]
-        d.text((sx, sy), ad.upper(), font=f("Inter-Bold.otf", 27), fill=(25, 40, 70), anchor="mm",
-               stroke_width=5, stroke_fill=(255, 255, 255))
-
-    # numaralı olay işaretleri
     secili, tekil = [], set()
-    for o in sorted(olaylar, key=onem, reverse=True):   # aynı yolun iki yönü tek satır olsun
+    for o in sorted(olaylar, key=onem, reverse=True):
         anahtar = frozenset((o["nereden"], o["nereye"]))
         if anahtar in tekil:
             continue
         tekil.add(anahtar)
         secili.append(o)
-        if len(secili) == 4:
+        if len(secili) == 3:
             break
-    konulan = []
-    for i, o in enumerate(secili, 1):
-        px, py = piksel(o["lon"], o["lat"])
-        gx, gy = HX + (px - x0) * olcek[0], HY + (py - y0) * olcek[1]
-        if not (HX + 20 < gx < HX + HW - 20 and HY + 20 < gy < HY + HH - 20):
-            continue
-        sx, sy, aci = gx, gy, 0.0
-        while any((sx - a) ** 2 + (sy - b) ** 2 < 74 ** 2 for a, b in konulan) and aci < 12:
-            aci += 0.9
-            sx, sy = gx + 80 * math.cos(aci * 2.1), gy - 80 * abs(math.sin(aci * 2.1)) - 10
-        konulan.append((sx, sy))
-        if (sx, sy) != (gx, gy):
-            d.line((gx, gy, sx, sy), fill=BEYAZ, width=5)
-            d.ellipse((gx - 9, gy - 9, gx + 9, gy + 9), fill=o["renk"], outline=BEYAZ, width=3)
-        r = 30
-        d.ellipse((sx - r - 5, sy - r - 5, sx + r + 5, sy + r + 5), fill=BEYAZ)
-        d.ellipse((sx - r, sy - r, sx + r, sy + r), fill=o["renk"])
-        d.text((sx, sy + 1), str(i), font=f("Poppins-Bold.ttf", 32), fill=BEYAZ, anchor="mm")
-    # lejant (harita içinde alt sol)
-    lx, ly = HX + 22, HY + HH - 66
-    d.rounded_rectangle((lx, ly, lx + 470, ly + 46), radius=23, fill=(255, 255, 255))
-    xx = lx + 20
-    for ad, renk in (("Akıcı", (30, 170, 80)), ("Yavaş", (255, 150, 0)), ("Sıkışık", (220, 30, 40))):
-        d.rounded_rectangle((xx, ly + 17, xx + 34, ly + 29), radius=6, fill=renk)
-        d.text((xx + 44, ly + 23), ad, font=f("Inter-Bold.otf", 22), fill=(30, 40, 60), anchor="lm")
-        xx += 150
-    d.text((HX + HW - 18, HY + HH - 14), ("© TomTom" if taban_kaynak == "tomtom" else "© OpenStreetMap · Trafik © TomTom"), font=f("Inter-Medium.otf", 18), fill=(90, 90, 100), anchor="rd")
 
-    # alt liste
-    y = HY + HH + 26
+    def etiket(x, y, o, buyuk):
+        yazi = o["ad"].upper() + (f" · {o['gecikme'] // 60} DK" if o["gecikme"] >= 120 else "")
+        ft = f("Inter-Bold.otf", 26 if buyuk else 21)
+        gw = d.textlength(yazi, font=ft) + 40
+        d.rounded_rectangle((x, y, x + gw, y + (46 if buyuk else 38)), radius=23, fill=o["renk"])
+        d.text((x + 20, y + (23 if buyuk else 19)), yazi, font=ft, fill=BEYAZ, anchor="lm")
+
+    def satirlar(x, y, o, genislik, buyuk):
+        yf = f("Poppins-Bold.ttf", 44 if buyuk else 30)
+        ana = o["nereden"] or o["nereye"] or "Antalya"
+        for satir in sar(d, ana, yf, genislik)[:2]:
+            d.text((x, y), satir, font=yf, fill=YAZI)
+            y += 56 if buyuk else 38
+        if o["nereye"] and o["nereye"] != ana:
+            ff = f("Inter-SemiBold.otf", 28 if buyuk else 22)
+            for satir in sar(d, f"{o['nereye']} yönüne doğru", ff, genislik)[:1]:
+                d.text((x, y + 4), satir, font=ff, fill=GRI)
+
+    M = 40
     if not secili:
-        d.text((W / 2, y + 90), "Ana yollarda kaza, kapanma ya da çalışma yok",
-               font=f("Poppins-Bold.ttf", 36), fill=BEYAZ, anchor="mm")
-    satir_h = min(78, (H - 70 - y) // max(1, len(secili)))
-    for i, o in enumerate(secili, 1):
-        d.ellipse((44, y + 6, 44 + 48, y + 54), fill=o["renk"])
-        d.text((68, y + 31), str(i), font=f("Poppins-Bold.ttf", 28), fill=BEYAZ, anchor="mm")
-        ust = o["ad"] + (f" · {o['gecikme'] // 60} dk gecikme" if o["gecikme"] >= 120 else "")
-        d.text((110, y + 4), ust, font=f("Inter-Bold.otf", 24), fill=(255, 196, 40))
-        yl = yol_adi(o)
-        yf = f("Poppins-Bold.ttf", 30)
-        while d.textlength(yl, font=yf) > W - 160 and len(yl) > 10:
-            yl = yl[:-2]
-        if yl != yol_adi(o):
-            yl = yl.rstrip() + "…"
-        d.text((110, y + 32), yl, font=yf, fill=BEYAZ)
-        y += satir_h
-    d.text((44, H - 40), "Kaynak: TomTom anlık trafik verisi", font=f("Inter-Medium.otf", 22),
-           fill=(150, 170, 195), anchor="lm")
-    d.text((W - 44, H - 40), "Takip et · @antalyacebimde", font=f("Inter-SemiBold.otf", 22),
-           fill=TURUNCU, anchor="rm")
-    img.save(cikis, "JPEG", quality=92)
+        harita = sehir_haritasi(W - 2 * M, 760)
+        yuvarlat(img, (M, 290), 32, harita)
+        d.rounded_rectangle((M, 1080, W - M, 1250), radius=32, fill=BEYAZ)
+        d.text((W / 2, 1140), "Ana yollarda sorun yok", font=f("Poppins-Bold.ttf", 50), fill=YAZI, anchor="mm")
+        d.text((W / 2, 1200), "Kaza, kapanma ya da yol çalışması bildirilmedi", font=f("Inter-SemiBold.otf", 28),
+               fill=GRI, anchor="mm")
+    else:
+        # ana olay: büyük yakın harita
+        ust_h = 560 if len(secili) > 1 else 720
+        d.rounded_rectangle((M, 280, W - M, 280 + ust_h + 190), radius=32, fill=BEYAZ)
+        harita = olay_haritasi(secili[0], 1, W - 2 * M, ust_h)
+        hm = Image.new("L", harita.size, 0)
+        ImageDraw.Draw(hm).rounded_rectangle((0, 0, harita.width - 1, harita.height + 40), radius=32, fill=255)
+        img.paste(harita, (M, 280), hm)
+        etiket(M + 28, 280 + ust_h - 66, secili[0], True)
+        satirlar(M + 30, 280 + ust_h + 22, secili[0], W - 2 * M - 60, True)
+        # diğerleri: küçük yakın haritalar
+        if len(secili) > 1:
+            y = 280 + ust_h + 210
+            kalan = secili[1:]
+            kw = (W - 2 * M - 20 * (len(kalan) - 1)) // len(kalan)
+            kh = H - 60 - y
+            for i, o in enumerate(kalan):
+                x = M + i * (kw + 20)
+                d.rounded_rectangle((x, y, x + kw, y + kh), radius=26, fill=BEYAZ)
+                mh = kh - 120
+                kh_img = olay_haritasi(o, i + 2, kw, mh)
+                km = Image.new("L", kh_img.size, 0)
+                ImageDraw.Draw(km).rounded_rectangle((0, 0, kw - 1, mh + 30), radius=26, fill=255)
+                img.paste(kh_img, (x, y), km)
+                etiket(x + 16, y + mh - 52, o, False)
+                yf = f("Poppins-Bold.ttf", 28)
+                ad = o["nereden"] or o["nereye"] or "Antalya"
+                for j, satir in enumerate(sar(d, ad, yf, kw - 36)[:2]):
+                    d.text((x + 18, y + mh + 14 + j * 36), satir, font=yf, fill=YAZI)
+    d.text((M, H - 30), "Kaynak: TomTom anlık trafik", font=f("Inter-Medium.otf", 22), fill=GRI, anchor="lm")
+    d.text((W - M, H - 30), "Takip et · @antalyacebimde", font=f("Inter-Bold.otf", 22), fill=KOYU, anchor="rm")
+    img.save(cikis, "JPEG", quality=93)
     return secili
 
 
