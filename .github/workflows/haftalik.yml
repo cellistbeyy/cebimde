@@ -8,6 +8,9 @@ on:
       paylas:
         description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
         default: "1"
+      llm:
+        description: "Yapay zeka sirasi (deneme icin, ornek: groq)"
+        default: ""
       zorla:
         description: "Bugun zaten paylasildiysa yine de paylas (1 = evet)"
         default: "0"
@@ -38,6 +41,7 @@ jobs:
         env:
           ZORLA: ${{ inputs.zorla || '0' }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY || secrets.GEMINI }}
+          LLM_SIRASI: ${{ inputs.llm || 'gemini,groq' }}
           ONIZLEME: ${{ github.event_name == 'workflow_dispatch' && inputs.paylas == '0' && '1' || '0' }}
         run: python motor/haftalik.py
       - name: Ciktiyi depoya kaydet
