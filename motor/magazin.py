@@ -160,7 +160,7 @@ JSON döndür:
  "etkinlik": {{"tarih": "metinde yazıyorsa (ör. 9 Ocak Cuma)", "saat": "", "mekan": "", "bilet": "biletin satıldığı yer, ör. Bubilet"}},
  "etiket": "{'/'.join(ETIKETLER)} içinden biri",
  "gorsel": ["TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, en özelden genele, 2-4 kelime; sahne/mekân/nesne anlat (ör. 'concert crowd lights', 'red carpet event', 'beach sunset antalya'); KİŞİ ADI YAZMA"]}}"""
-    return json_uret(istem, sicaklik=0.5)
+    return json_uret(istem, sicaklik=0.5, hafif=True)
 
 
 def instagram_dogrula(kullanici, metin):

@@ -4,6 +4,7 @@ kısa spiker metni yazdırır, seslendirir ve hareketli grafikli dikey video ür
 Çıktı: cikti/reels-YYYYMMDD.mp4 ve cikti/son-reels.json
 """
 import json
+import re
 import os
 import sys
 from datetime import datetime
@@ -126,7 +127,7 @@ def main():
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
         fotolar = []
         for _ in range(2):   # her ~4 sn'de görüntü değişsin diye 2 fotoğraf
-            foto = foto_bul(sorgular, kullanilan_foto, kontrol=gorsel_kontrolcusu(icerik["baslik"], "ciddi"), en_fazla_kontrol=3)
+            foto = foto_bul(sorgular, kullanilan_foto, kontrol=gorsel_kontrolcusu(icerik["baslik"], "ciddi"), en_fazla_kontrol=4)
             if not foto:
                 break
             kullanilan_foto.append(foto["id"])
@@ -146,6 +147,7 @@ def main():
             "Bu 3 Antalya haberinden 'Günün 3 Haberi' Reels videosunun AÇILIŞ KANCASINI yaz.\n"
             "Video ilk 2 saniyede izleyiciyi tutmalı. Selam, 'bu videoda', 'merhaba' YOK.\n"
             "En çarpıcı somut bilgiyle (sayı, yer) doğrudan aç; sadece haberlerde olan bilgiyi kullan, abartma.\n"
+            "TEK bir habere odaklan, üç haberi sayma/özetleme (haberler zaten sırayla okunacak). Tek cümle.\n"
             + kanca.KURALLAR + "\nHaberler:\n" + ozet + "\n"
             'JSON: {"ses": "spikerin ilk cümlesi, en fazla 14 kelime, rakamları okunuşuyla", '
             '"ekran": "ekrandaki dev yazı, en fazla 6 kelime, rakamlar rakamla"}')
@@ -157,6 +159,9 @@ def main():
         kk = {}
     ekran_kancasi = (kk.get("ekran") or secilen[0]["baslik"])[:48]
     ses_kanca = (kk.get("ses") or "").strip()
+    # Kanca uzun ya da birden fazla cümleyse (haberleri baştan sayıyorsa) kullanma
+    ilk = re.split(r"(?<=[.!?])\s+", ses_kanca)[0] if ses_kanca else ""
+    ses_kanca = ilk if 3 <= len(ilk.split()) <= 16 else ""
     print("Kanca:", ekran_kancasi, "|", ses_kanca)
     metinler = [(ses_kanca + " " if ses_kanca else "") + "Antalya'da bugün konuşulan üç haber."]
     gecisler = ["İlk olarak, ", "Gelelim ikinci habere. ", "Ve son olarak, "]

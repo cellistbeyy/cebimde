@@ -63,6 +63,27 @@ def logo_daire(boyut):
     return logo
 
 
+def _bos_zemin(bw, bh):
+    """Fotoğraf bulunamazsa düz kırmızı yerine halkalı desen + soluk cep logosu."""
+    import math
+    im = gecis_zemin(KIRMIZI, KOYU_KIRMIZI).resize((bw, bh))
+    d = ImageDraw.Draw(im)
+    desen = Image.new("L", (bw, bh), 0)
+    dd = ImageDraw.Draw(desen)
+    cx, cy = bw / 2, bh * 0.36
+    for i, r in enumerate(range(160, int(math.hypot(bw, bh)), 80)):
+        dd.ellipse((cx - r, cy - r, cx + r, cy + r), outline=36 if i % 2 else 22, width=4)
+    im.paste((255, 255, 255), (0, 0), desen)
+    yol = KOK / "assets" / "logo-07-cep.png"
+    if yol.exists():
+        cep = Image.open(yol).convert("RGBA")
+        cep = cep.crop(cep.getbbox())
+        cep.thumbnail((int(bw * 0.5), int(bw * 0.5)), Image.LANCZOS)
+        a_ = cep.getchannel("A").point(lambda v: int(v * 0.22))
+        im.paste(cep.convert("RGB"), (int(cx - cep.width / 2), int(cy - cep.height / 2)), a_)
+    return im
+
+
 def gecis_zemin(c1, c2):
     z = Image.new("RGB", (1, VH))
     for y in range(VH):
@@ -177,7 +198,7 @@ class Haber:
             self.gorseller = [Image.blend(kapla(Image.open(x).convert("RGB"), bw, bh),
                                           Image.new("RGB", (bw, bh), KIRMIZI), 0.15) for x in fotolar]
         else:
-            self.gorseller = [gecis_zemin(KIRMIZI, KOYU_KIRMIZI).resize((bw, bh))]
+            self.gorseller = [_bos_zemin(bw, bh)]
         d = ImageDraw.Draw(Image.new("L", (1, 1)))
         # rozet
         self.rozet = Image.new("RGBA", (SZ_GEN, 84), (0, 0, 0, 0))
