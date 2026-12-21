@@ -212,7 +212,7 @@ def main():
         return
     son = max((datetime.fromisoformat(p["zaman"]) for p in durum["paylasilan"]), default=None)
     gecen_dk = (simdi - son).total_seconds() / 60 if son else 10_000
-    if onizleme:
+    if onizleme or os.environ.get("ZORLA_BASLIK", "").strip():
         gecen_dk = 10_000
     if gecen_dk < SON_DAKIKA_ARALIK_DK:
         print(f"Son haberden bu yana {gecen_dk:.0f} dk geçti, bekleniyor.")
