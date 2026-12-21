@@ -31,14 +31,16 @@ GUNLUK_SINIR = int(os.environ.get("MAGAZIN_GUNLUK_SINIR", "2"))
 ARALIK_DK = 180
 YAYIN_SAATLERI = (10, 23)
 EN_DUSUK_PUAN = 6
-ETIKETLER = ["Magazin", "Konser", "Festival", "Yeni Mekân", "İlginç", "Etkinlik", "Sanat"]
+ETIKETLER = ["Magazin", "Konser", "Festival", "Stand-up", "Tiyatro", "Yeni Mekân", "Etkinlik", "Sanat", "İlginç"]
 SORGULAR = [
-    "Antalya ünlü",
-    "Antalya konser",
-    "Antalya festival",
-    "Antalya görüntülendi",
-    "Antalya ilginç",
-    "Antalya açıldı mekan",
+    # Ünlüler
+    "Antalya ünlü", "Antalya görüntülendi", "Antalya tatil ünlü", "Antalya'dan paylaştı",
+    # Yaklaşan etkinlikler (haber olmasa da duyuru)
+    "Antalya stand up", "Antalya gösteri bilet", "Antalya konser", "Antalya konser verecek",
+    "Antalya sahne alacak", "Antalya'ya geliyor", "Antalya tiyatro", "Antalya festival",
+    "Antalya etkinlik", "Antalya Kültür Merkezi", "Antalya organizasyon",
+    # Mekânlar
+    "Antalya açıldı mekan", "Antalya yeni açılan",
 ]
 
 
@@ -61,7 +63,7 @@ def topla(gorulen):
     simdi = datetime.now(timezone.utc)
     goruldu, haberler = set(), []
     for sorgu in SORGULAR:
-        url = f"https://news.google.com/rss/search?q={quote(sorgu + ' when:2d')}&hl=tr&gl=TR&ceid=TR:tr"
+        url = f"https://news.google.com/rss/search?q={quote(sorgu + ' when:4d')}&hl=tr&gl=TR&ceid=TR:tr"
         try:
             r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
             r.raise_for_status()
@@ -79,7 +81,7 @@ def topla(gorulen):
                 zaman = parsedate_to_datetime(item.findtext("pubDate"))
             except Exception:
                 continue
-            if simdi - zaman > timedelta(hours=36):
+            if simdi - zaman > timedelta(hours=96):
                 continue
             k = kimlik(baslik)
             if k in gorulen or k in goruldu:
@@ -88,7 +90,7 @@ def topla(gorulen):
             haberler.append({"id": k, "baslik": baslik, "kaynak": kaynak,
                              "link": item.findtext("link", ""), "zaman": zaman.isoformat()})
     haberler.sort(key=lambda h: h["zaman"], reverse=True)
-    return haberler[:50]
+    return haberler[:90]
 
 
 def sec(haberler, onceki):
@@ -96,7 +98,14 @@ def sec(haberler, onceki):
     once = "\n".join(f"- {p['baslik']}" for p in onceki[-15:]) or "(yok)"
     istem = f"""Sen "Antalya Cebimde" Instagram sayfasının MAGAZİN & YAŞAM editörüsün. Amaç: Antalya'da yaşayanların merak edip arkadaşına göndereceği, keyifli ve hafif içerikler.
 
-Seçilebilecekler: Antalya'ya gelen ya da Antalya'da görüntülenen tanınmış kişiler (sanatçı, sporcu, oyuncu), Antalya'daki konserler, festivaller, film festivali, sergiler, yeni açılan mekânlar, rekorlar, doğada görülen nadir/sevimli olaylar (yunus, caretta, kar yağışı), rekorlar, şaşırtıcı ve İÇİNDE ŞİKÂYET OLMAYAN olumlu yerel hikâyeler.
+ÖNCELİKLİ: Antalya'da yaşayanların gidebileceği YAKLAŞAN etkinlikler. Bunlar haber olmasa da, bir duyuru ya da bilet haberi olsa da seçilebilir:
+- Stand-up gösterileri ve komedi etkinlikleri (ör. "Doğu Demirkol stand up gösterisi 9 Ocak'ta Antalya'da")
+- Konserler ve festivaller, tiyatro ve sahne gösterileri
+- Antalya'da düzenlenen özel organizasyonlar, yeni açılan eğlence mekânları ve etkinlik alanları
+- Ünlülerin Antalya ziyaretleri ve ünlülerin Antalya'dan yaptığı sosyal medya paylaşımları (haberi çıkmışsa)
+Tarihi geçmiş etkinlik duyurusunu seçme. Tanınmış sanatçının Antalya etkinliği yüksek puan alır.
+
+Ayrıca seçilebilecekler: Antalya'ya gelen ya da Antalya'da görüntülenen tanınmış kişiler (sanatçı, sporcu, oyuncu), Antalya'daki konserler, festivaller, film festivali, sergiler, yeni açılan mekânlar, rekorlar, doğada görülen nadir/sevimli olaylar (yunus, caretta, kar yağışı), rekorlar, şaşırtıcı ve İÇİNDE ŞİKÂYET OLMAYAN olumlu yerel hikâyeler.
 
 KESİNLİKLE ELE:
 - Suç, kaza, ölüm, yaralanma, yangın, hastalık, siyaset, dava/mahkeme haberleri.
@@ -129,7 +138,8 @@ Kesin kurallar:
 - Cümleleri kopyalama; kendi cümlelerinle yaz.
 - Özel hayat dedikodusu, ilişki iddiası, vücut/görünüş yorumu YAPMA.
 - Tanınmış olmayan kişilerin ve çocukların adını yazma.
-- Metin bu başlığın haberini içermiyorsa, reklam/tanıtımsa, suç/kaza/ölüm içeriyorsa ya da dedikoduya dayanıyorsa "uygun": false ver.
+- Metin bu başlığın haberini içermiyorsa, bir ürün ya da işletme reklamıysa, suç/kaza/ölüm içeriyorsa ya da dedikoduya dayanıyorsa "uygun": false ver. Konser, gösteri, festival, tiyatro DUYURULARI reklam sayılmaz; uygundur.
+- Etkinlik duyurusunda tarih, saat, mekân ve biletin nereden alınacağı metinde yazıyorsa mutlaka 'etkinlik' alanına yaz; yazmıyorsa boş bırak, uydurma.
 
 {kanca.KURALLAR}
 Başlık için şu kalıplardan habere uyan 3 FARKLI tanesiyle 3 aday yaz:
@@ -147,6 +157,7 @@ JSON döndür:
  "basliklar": [{{"formul": "kalıp adı", "metin": "en fazla 65 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
  "baslik": "adaylardan en iyisi",
  "ozet": "2-3 cümle, en fazla 260 karakter",
+ "etkinlik": {{"tarih": "metinde yazıyorsa (ör. 9 Ocak Cuma)", "saat": "", "mekan": "", "bilet": "biletin satıldığı yer, ör. Bubilet"}},
  "etiket": "{'/'.join(ETIKETLER)} içinden biri",
  "gorsel": ["TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, en özelden genele, 2-4 kelime; sahne/mekân/nesne anlat (ör. 'concert crowd lights', 'red carpet event', 'beach sunset antalya'); KİŞİ ADI YAZMA"]}}"""
     return json_uret(istem, sicaklik=0.5)
@@ -230,6 +241,16 @@ def main():
             etiketler.append(etiket(unlu))
         etiketler = kanca.etiket_sinirla(etiketler)
         satirlar = [f"✨ {icerik['baslik']}", "", icerik["ozet"], ""]
+        etk = icerik.get("etkinlik") if isinstance(icerik.get("etkinlik"), dict) else {}
+        bilgi = []
+        if etk.get("tarih"):
+            bilgi.append(f"🗓 {etk['tarih']}" + (f", {etk['saat']}" if etk.get("saat") else ""))
+        if etk.get("mekan"):
+            bilgi.append(f"📍 {etk['mekan']}")
+        if etk.get("bilet"):
+            bilgi.append(f"🎟 Biletler: {etk['bilet']}")
+        if bilgi:
+            satirlar += bilgi + [""]
         if insta:
             satirlar += [f"📸 Paylaşımları için: @{insta}", ""]
         satirlar += [f"Kaynak: {h['kaynak']}"]
