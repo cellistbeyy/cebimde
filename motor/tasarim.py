@@ -8,7 +8,7 @@ W, H = 1080, 1350
 
 # Marka sloganı: yazımı tek yerden değiştirmek için
 SLOGAN_UST = "Antalya'da yaşıyorsan,"
-SLOGAN_ALT = "Antalya Cebimde olmalı."
+SLOGAN_ALT = "Antalya cebinde olmalı."
 
 TURKUAZ = (0, 166, 180)
 KOYU = (0, 92, 104)
