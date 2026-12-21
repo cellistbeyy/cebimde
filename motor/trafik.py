@@ -159,6 +159,7 @@ def semt_bul(o):
         r = requests.get(f"https://api.tomtom.com/search/2/reverseGeocode/{o['lat']},{o['lon']}.json",
                          params={"key": ANAHTAR, "language": "tr-TR"}, timeout=20)
         a = r.json()["addresses"][0]["address"]
+        print("Adres:", {k: v for k, v in a.items() if "ubdivision" in k or k == "municipality"})
         ilce = a.get("municipality", "") or a.get("countrySecondarySubdivision", "")
         mah = a.get("municipalitySubdivision", "")
         if ilce.lower() == "antalya":
