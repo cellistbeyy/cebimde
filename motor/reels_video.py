@@ -25,20 +25,22 @@ def tr_buyuk(s):
     return s.replace("i", "İ").replace("ı", "I").upper()
 
 
-def katman_metin(satirlar, font, renk, aralik, golge=True):
-    gen = int(max(yazi_genislik(ImageDraw.Draw(Image.new("L", (1, 1))), s, font) for s in satirlar)) + 20
+def katman_metin(satirlar, font, renk, aralik, golge=True, ortala=False):
+    olc = ImageDraw.Draw(Image.new("L", (1, 1)))
+    gen = int(max(yazi_genislik(olc, s, font) for s in satirlar)) + 20
+    xs = [int((gen - 20 - yazi_genislik(olc, s, font)) / 2) if ortala else 0 for s in satirlar]
     yuk = aralik * len(satirlar) + 30
     k = Image.new("RGBA", (gen, yuk), (0, 0, 0, 0))
     if golge:
         g = Image.new("L", (gen, yuk), 0)
         gd = ImageDraw.Draw(g)
         for i, s in enumerate(satirlar):
-            gd.text((4, i * aralik + 6), s, font=font, fill=170)
+            gd.text((xs[i] + 4, i * aralik + 6), s, font=font, fill=170)
         g = g.filter(ImageFilter.GaussianBlur(8))
         k.paste((0, 0, 0, 255), (0, 0), g)
     d = ImageDraw.Draw(k)
     for i, s in enumerate(satirlar):
-        d.text((0, i * aralik), s, font=font, fill=renk)
+        d.text((xs[i], i * aralik), s, font=font, fill=renk)
     return k
 
 
@@ -83,7 +85,7 @@ def pin_katmani(ilce):
 # ---------------------------------------------------------------- sahneler
 # Instagram Reels güvenli alanı: üstte ~230 px (başlık çubuğu), altta 1440'tan sonrası (açıklama, ses
 # şeridi) ve sağdaki ~230 px (beğeni/yorum düğmeleri) arayüzün altında kalır. Yazılar bu kutunun içinde.
-SZ_UST, SZ_ALT, SZ_SOL, SZ_SAG = 240, 1440, 60, VW - 230
+SZ_UST, SZ_ALT, SZ_SOL, SZ_SAG = 240, 1470, 70, VW - 120
 SZ_GEN = SZ_SAG - SZ_SOL
 VURUS = 3.8   # her ~4 sn'de görüntü değişir (izleyici sabit karede kaçıyor)
 
@@ -145,19 +147,19 @@ class Giris:
 
     def kare(self, t):
         im = self.zemin.copy()
-        im.paste(self.etiket, (SZ_SOL, SZ_UST + 10), self.etiket)
+        toplam = 62 + 30 + self.kanca.height + 30 + len(self.kartlar) * 236
+        ust = max(SZ_UST, int((VH - toplam) / 2) - 40)
+        im.paste(self.etiket, (SZ_SOL, ust), self.etiket)
         # kanca 0. karede tam görünür, sadece hafifçe büyüyerek oturur (hareket ilk karede başlar)
         olc = 1.04 - 0.04 * yumusak(t / 0.6)
         kk = self.kanca.resize((int(self.kanca.width * olc), int(self.kanca.height * olc)))
-        im.paste(kk, (SZ_SOL, SZ_UST + 100), kk)
-        y0 = SZ_UST + 120 + self.kanca.height
+        im.paste(kk, (SZ_SOL, ust + 92), kk)
+        y0 = ust + 92 + self.kanca.height + 30
         for i, k in enumerate(self.kartlar):
             ka = yumusak((t - 0.15 - i * 0.18) / 0.35)
             if ka <= 0:
                 continue
-            ky = y0 + i * 238
-            if ky + k.height > SZ_ALT:
-                break
+            ky = y0 + i * 236
             kk = saydam(k, ka)
             im.paste(kk, (int(SZ_SOL + 500 * (1 - ka)), ky), kk)
         return im
@@ -225,13 +227,16 @@ class Haber:
             self.zaman.append(kz)
         self.alt_font = f("Poppins-Bold.ttf", 54)
         # karartma: üst şerit hafif, başlığın biraz üstünden aşağısı koyu (yazılar okunsun, fotoğraf üstte görünsün)
-        bas = max(SZ_UST + 200, self.y_baslik - 220)
+        bas = max(SZ_UST + 200, self.y_baslik - (110 if self.pin else 0) - 160)
+        son = SZ_ALT + 20
         g = Image.new("L", (1, VH))
         for yy in range(VH):
             if yy < SZ_UST + 120:
                 a = 0.45 * (1 - yy / (SZ_UST + 120)) + 0.12
-            else:
-                a = 0.12 + 0.83 * min(1.0, max(0.0, (yy - bas) / 260))
+            elif yy < son:
+                a = 0.12 + 0.80 * min(1.0, max(0.0, (yy - bas) / 220))
+            else:   # yazı bloğunun altında fotoğraf yine görünsün (boş koyu alan kalmasın)
+                a = 0.92 - 0.30 * min(1.0, (yy - son) / 240)
             g.putpixel((0, yy), int(255 * min(0.95, a)))
         self.ort = Image.new("RGBA", (VW, VH), KOYU_KIRMIZI + (255,))
         self.ort.putalpha(g.resize((VW, VH)))
@@ -334,20 +339,20 @@ class Kapanis:
         self.sure = sure_sn
         self.zemin = gecis_zemin(TURKUAZ, KOYU)
         self.logo = logo_daire(260)
-        self.yazi = katman_metin(["Takip et,", "Antalya'yı kaçırma"], f("Poppins-Bold.ttf", 74), BEYAZ, 88)
+        self.yazi = katman_metin(["Takip et,", "Antalya'yı kaçırma"], f("Poppins-Bold.ttf", 74), BEYAZ, 88, ortala=True)
         self.kul = katman_metin(["@antalyacebimde"], f("Poppins-Bold.ttf", 52), TURUNCU, 62, golge=False)
         self.alt = katman_metin(["Her akşam günün 3 haberi", "1 dakikada burada"], f("Inter-SemiBold.otf", 40),
-                                (225, 245, 248), 52, golge=False)
+                                (225, 245, 248), 52, golge=False, ortala=True)
 
     def kare(self, t):
         im = self.zemin.copy()
         p = yumusak(t / 0.4)
         olcek = 0.6 + 0.4 * p
         lg = self.logo.resize((int(260 * olcek), int(260 * olcek)))
-        cx = SZ_SOL + SZ_GEN // 2
-        im.paste(lg, (int(cx - lg.width / 2), int(470 - lg.height / 2)), lg)
+        cx = VW // 2
+        im.paste(lg, (int(cx - lg.width / 2), int(640 - lg.height / 2)), lg)
         a = yumusak((t - 0.2) / 0.4)
-        for k, y in ((self.yazi, 660), (self.kul, 880), (self.alt, 980)):
+        for k, y in ((self.yazi, 830), (self.kul, 1050), (self.alt, 1150)):
             s_ = saydam(k, a)
             im.paste(s_, (int(cx - k.width / 2), y + int(30 * (1 - a))), s_)
         return im
