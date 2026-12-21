@@ -110,6 +110,29 @@ def _github(istem, sicaklik, resim):
     return None
 
 
+GROQ_MODELLER = [m.strip() for m in os.environ.get("GROQ_MODELLER", "openai/gpt-oss-120b,llama-3.3-70b-versatile").split(",") if m.strip()]
+
+
+def _groq(istem, sicaklik):
+    anahtar = os.environ.get("GROQ_KEY")
+    if not anahtar:
+        return None
+    for model in GROQ_MODELLER:
+        try:
+            r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=90,
+                              headers={"Authorization": f"Bearer {anahtar}"},
+                              json={"model": model, "temperature": sicaklik, "response_format": {"type": "json_object"},
+                                    "messages": [{"role": "system", "content": "Yalnızca geçerli bir JSON nesnesi döndür."},
+                                                 {"role": "user", "content": istem}]})
+            if r.status_code != 200:
+                print(f"Groq {model}: {r.status_code} {r.text[:120]}")
+                continue
+            return _normalize(json.loads(r.json()["choices"][0]["message"]["content"]))
+        except Exception as e:
+            print(f"Groq {model} hata:", e)
+    return None
+
+
 def _normalize(sonuc):
     # Bazı modeller nesne yerine liste döndürüyor; çağıranlar hep sözlük bekliyor
     if isinstance(sonuc, list):
@@ -120,12 +143,16 @@ def _normalize(sonuc):
 
 
 def json_uret(istem, sicaklik=0.3, resim=None):
-    """Metin işleri iki ücretsiz kaynağa bölünür: önce GitHub Models, olmazsa Gemini.
+    """Metin işleri: önce Gemini, olmazsa (GROQ_KEY eklenmişse) Groq. GitHub Models 2026'da kapandı.
     (Seslendirme ayrı: yalnızca Gemini Kore sesi.)"""
-    sira = os.environ.get("LLM_SIRASI", "github,gemini").split(",")
+    sira = os.environ.get("LLM_SIRASI", "gemini,groq").split(",")
     for kaynak in sira:
         if kaynak.strip() == "github":
             sonuc = _github(istem, sicaklik, resim)
+            if sonuc is not None:
+                return sonuc
+        elif kaynak.strip() == "groq" and not resim:
+            sonuc = _groq(istem, sicaklik)
             if sonuc is not None:
                 return sonuc
         elif kaynak.strip() == "gemini" and os.environ.get("GEMINI_KEY"):

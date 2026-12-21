@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: write
-  models: read
 
 concurrency:
   group: haftalik
@@ -22,7 +21,7 @@ concurrency:
 
 env:
   PYTHONUNBUFFERED: "1"
-  GITHUB_MODELS_TOKEN: ${{ github.token }}
+  GROQ_KEY: ${{ secrets.GROQ_KEY }}
 
 jobs:
   haftalik:
