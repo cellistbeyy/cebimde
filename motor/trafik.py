@@ -32,9 +32,9 @@ KARO = 512
 AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim",
          "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
-SEMTLER = [("Konyaaltı", 36.872, 30.640), ("Muratpaşa", 36.885, 30.712), ("Kepez", 36.950, 30.710),
-           ("Lara", 36.855, 30.790), ("Aksu", 36.945, 30.830), ("Varsak", 36.985, 30.700),
-           ("Havalimanı", 36.900, 30.800)]
+SEMTLER = [("Konyaaltı", 36.868, 30.635), ("Muratpaşa", 36.878, 30.735), ("Kepez", 36.935, 30.700),
+           ("Lara", 36.860, 30.800), ("Aksu", 36.950, 30.830), ("Varsak", 36.990, 30.690),
+           ("Havalimanı", 36.912, 30.800), ("Döşemealtı yolu", 36.975, 30.615)]
 # TomTom iconCategory → (Türkçe ad, renk)
 TURLER = {1: ("Kaza", (226, 32, 48)), 6: ("Sıkışıklık", (240, 90, 30)), 7: ("Şerit kapalı", (255, 160, 0)),
           8: ("Yol kapalı", (150, 20, 40)), 9: ("Yol çalışması", (255, 160, 0)), 14: ("Arızalı araç", (240, 90, 30)),
@@ -193,11 +193,11 @@ def kart(mod, olaylar, cikis, simdi):
     ImageDraw.Draw(hm).rounded_rectangle((0, 0, HW - 1, HH - 1), radius=34, fill=255)
     img.paste(harita, (HX, HY), hm)
     d = ImageDraw.Draw(img)
-    if not taban_var:   # taban harita yoksa semt adlarını biz yazalım
-        for ad, lat, lon in SEMTLER:
-            px, py = piksel(lon, lat)
-            sx, sy = HX + (px - x0) * olcek[0], HY + (py - y0) * olcek[1]
-            d.text((sx, sy), ad, font=f("Inter-Bold.otf", 26), fill=(200, 215, 235), anchor="mm")
+    for ad, lat, lon in SEMTLER:   # büyük semt adları: okuyan nerede olduğunu hemen anlasın
+        px, py = piksel(lon, lat)
+        sx, sy = HX + (px - x0) * olcek[0], HY + (py - y0) * olcek[1]
+        d.text((sx, sy), ad.upper(), font=f("Inter-Bold.otf", 27), fill=(25, 40, 70), anchor="mm",
+               stroke_width=5, stroke_fill=(255, 255, 255))
 
     # numaralı olay işaretleri
     secili, tekil = [], set()
