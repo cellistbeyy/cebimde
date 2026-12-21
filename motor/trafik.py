@@ -69,26 +69,41 @@ def harita_al(genislik, yukseklik):
                 else:
                     print("Taban harita alınamadı:", r.status_code, r.text[:120])
                     taban_var = False
+            if not taban_var:   # yedek: OpenStreetMap (256 px karolar, 4'ü bir 512'lik kare)
+                for dx in (0, 1):
+                    for dy in (0, 1):
+                        r = requests.get(f"https://tile.openstreetmap.org/{Z + 1}/{tx * 2 + dx}/{ty * 2 + dy}.png",
+                                         headers={"User-Agent": "cebimde-trafik/1.0 (github.com/cellistbeyy/cebimde)"},
+                                         timeout=30)
+                        if r.status_code == 200:
+                            tuval_taban.paste(Image.open(io.BytesIO(r.content)).convert("RGB").resize((256, 256)),
+                                              (konum[0] + dx * 256, konum[1] + dy * 256))
+                        else:
+                            print("OSM karosu alınamadı:", r.status_code)
             r = requests.get(f"https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{Z}/{tx}/{ty}.png",
-                             params={"key": ANAHTAR, "tileSize": KARO, "thickness": 14}, timeout=30)
+                             params={"key": ANAHTAR, "tileSize": KARO}, timeout=30)
             if r.status_code == 200:
                 tuval_akis.paste(Image.open(io.BytesIO(r.content)).convert("RGBA"), konum)
             else:
-                print("Trafik karosu alınamadı:", r.status_code, r.text[:160])
+                print("Trafik karosu alınamadı:", r.status_code, r.text[:400])
     kes = (int(x0 - tx0 * KARO), int(y0 - ty0 * KARO), int(x1 - tx0 * KARO), int(y1 - ty0 * KARO))
     taban = tuval_taban.crop(kes)
     akis = tuval_akis.crop(kes)
+    osm = not taban_var
+    taban_var = True
     if taban_var:
         # haritayı biraz soldur ki renkli trafik öne çıksın
         taban = Image.blend(taban, Image.new("RGB", taban.size, (235, 238, 242)), 0.25)
     taban = taban.convert("RGBA")
+    akis = Image.merge("RGBA", [k.filter(ImageFilter.MaxFilter(3)) if i == 3 else k
+                                for i, k in enumerate(akis.split())])
     # akış çizgilerine ince koyu kontur: renkler haritada patlasın
     golge = akis.getchannel("A").filter(ImageFilter.MaxFilter(5))
     taban.paste((20, 20, 30, 255), (0, 0), golge.point(lambda v: int(v * 0.55)))
     taban.alpha_composite(akis)
     olcek = (genislik / taban.width, yukseklik / taban.height)
     taban = taban.resize((genislik, yukseklik), Image.LANCZOS).convert("RGB")
-    return taban, (x0, y0, olcek), taban_var
+    return taban, (x0, y0, olcek), ("osm" if osm else "tomtom")
 
 
 # ---------------------------------------------------------------- olaylar
@@ -160,7 +175,8 @@ def kart(mod, olaylar, cikis, simdi):
 
     # harita
     HX, HY, HW, HH = 30, 222, W - 60, 700
-    harita, (x0, y0, olcek), taban_var = harita_al(HW, HH)
+    harita, (x0, y0, olcek), taban_kaynak = harita_al(HW, HH)
+    taban_var = True
     hm = Image.new("L", (HW, HH), 0)
     ImageDraw.Draw(hm).rounded_rectangle((0, 0, HW - 1, HH - 1), radius=34, fill=255)
     img.paste(harita, (HX, HY), hm)
@@ -190,7 +206,7 @@ def kart(mod, olaylar, cikis, simdi):
         d.rounded_rectangle((xx, ly + 17, xx + 34, ly + 29), radius=6, fill=renk)
         d.text((xx + 44, ly + 23), ad, font=f("Inter-Bold.otf", 22), fill=(30, 40, 60), anchor="lm")
         xx += 150
-    d.text((HX + HW - 18, HY + HH - 14), "© TomTom", font=f("Inter-Medium.otf", 18), fill=(90, 90, 100), anchor="rd")
+    d.text((HX + HW - 18, HY + HH - 14), ("© TomTom" if taban_kaynak == "tomtom" else "© OpenStreetMap · Trafik © TomTom"), font=f("Inter-Medium.otf", 18), fill=(90, 90, 100), anchor="rd")
 
     # alt liste
     y = HY + HH + 26
