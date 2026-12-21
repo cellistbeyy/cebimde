@@ -1,5 +1,6 @@
-"""Seslendirme: önce Gemini TTS (tek model, tek ses), olmazsa tamamı edge-tts.
-Bir videodaki bütün parçalar aynı motor ve aynı sesle okunur (ses değişmesin)."""
+"""Seslendirme: YALNIZCA Gemini TTS, sabit model ve sabit kadın sesi (Kore).
+Ceyhun bu sesi istiyor: başka model ya da başka ses kullanılmaz. Ses alınamazsa hata verilir,
+video o turda paylaşılmaz ve zamanlayıcı yarım saat sonra yeniden dener."""
 import base64
 import os
 import subprocess
@@ -16,7 +17,14 @@ EDGE_SES = os.environ.get("EDGE_SES", "tr-TR-EmelNeural")
 YONERGE = ""  # TTS modelleri yönergeyi de sesli okuyabiliyor; metin yalın gönderilir
 
 
-def _tts_modeli():
+TTS_MODELI = os.environ.get("TTS_MODELI", "gemini-3.8-flash-tts")  # ilk videoda kullanılan, beğenilen model
+
+
+class SesYok(RuntimeError):
+    """Gemini sesi şu an alınamıyor (yoğunluk ya da kota); daha sonra tekrar denenecek."""
+
+
+def _tts_modeli_eski():
     r = requests.get(f"{TABAN}/models", params={"key": _anahtar(), "pageSize": 200}, timeout=30)
     r.raise_for_status()
     adaylar = [m["name"].split("/")[-1] for m in r.json().get("models", [])
@@ -30,14 +38,16 @@ def _tts_modeli():
 
 
 def _gemini_parca(model, metin, cikis):
-    for deneme in range(2):
+    son = None
+    for deneme in range(5):
         r = requests.post(
             f"{TABAN}/models/{model}:generateContent", params={"key": _anahtar()}, timeout=120,
             json={"contents": [{"parts": [{"text": YONERGE + metin}]}],
                   "generationConfig": {"responseModalities": ["AUDIO"],
                                        "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_SES}}}}})
         if r.status_code in (429, 500, 502, 503, 504):
-            time.sleep(6)
+            son = r.status_code
+            time.sleep(20 * (deneme + 1))   # 20, 40, 60, 80 sn bekle
             continue
         r.raise_for_status()
         veri = base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
@@ -47,7 +57,7 @@ def _gemini_parca(model, metin, cikis):
             w.setframerate(24000)
             w.writeframes(veri)
         return
-    raise RuntimeError("Gemini TTS yoğun")
+    raise SesYok(f"Gemini TTS şu an cevap vermiyor ({son})")
 
 
 def _edge_parca(metin, cikis):
@@ -63,20 +73,11 @@ def sure(wav):
 
 
 def seslendir(metinler, klasor=None):
-    """metinler listesini sırayla seslendirir; [(wav_yolu, saniye)] döndürür."""
+    """metinler listesini sırayla Gemini (Kore) sesiyle okur; [(wav_yolu, saniye)] döndürür.
+    Ses alınamazsa SesYok hatası verir; başka sese geçilmez."""
     klasor = klasor or tempfile.mkdtemp()
     yollar = [os.path.join(klasor, f"ses{i}.wav") for i in range(len(metinler))]
-    motor = os.environ.get("SES_MOTORU", "gemini")
-    if motor == "gemini":
-        try:
-            model = _tts_modeli()
-            for m, y in zip(metinler, yollar):
-                _gemini_parca(model, m, y)
-            print("Seslendirme: Gemini", model, GEMINI_SES)
-            return [(y, sure(y)) for y in yollar]
-        except Exception as e:
-            print("Gemini TTS olmadı, edge-tts'e geçiliyor:", e)
     for m, y in zip(metinler, yollar):
-        _edge_parca(m, y)
-    print("Seslendirme: edge-tts", EDGE_SES)
+        _gemini_parca(TTS_MODELI, m, y)
+    print("Seslendirme: Gemini", TTS_MODELI, GEMINI_SES)
     return [(y, sure(y)) for y in yollar]

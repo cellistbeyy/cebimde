@@ -32,7 +32,7 @@ DEPO = os.environ.get("GITHUB_REPOSITORY", "cellistbeyy/cebimde")
 TR = ZoneInfo("Europe/Istanbul")
 RSS = "https://news.google.com/rss/search?q=Antalya%20when:1d&hl=tr&gl=TR&ceid=TR:tr"
 
-GUNLUK_SINIR = int(os.environ.get("HABER_GUNLUK_SINIR", "6"))
+GUNLUK_SINIR = int(os.environ.get("HABER_GUNLUK_SINIR", "8"))
 ARALIK_DK = 110          # iki haber arası en az süre
 SON_DAKIKA_ARALIK_DK = 30
 YAYIN_SAATLERI = (8, 23)  # 08:00 - 22:59 arası paylaşım
