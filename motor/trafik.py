@@ -162,7 +162,9 @@ def semt_bul(o):
         ilce = a.get("municipality", "") or a.get("countrySecondarySubdivision", "")
         mah = a.get("municipalitySubdivision", "")
         if ilce.lower() == "antalya":
-            ilce = a.get("municipalitySecondarySubdivision", "") or ilce
+            ilce = a.get("countrySecondarySubdivision", "") or a.get("municipalitySecondarySubdivision", "") or ilce
+        if mah and not mah.lower().endswith(("mah.", "mahallesi")):
+            mah += " Mah."
         return ", ".join(x for x in (ilce, mah) if x and x.lower() != "antalya")
     except Exception as e:  # noqa: BLE001
         print("Semt bulunamadı:", e)
