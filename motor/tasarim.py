@@ -6,6 +6,10 @@ KOK = Path(__file__).resolve().parent.parent
 FONT = KOK / "fonts"
 W, H = 1080, 1350
 
+# Marka sloganı: yazımı tek yerden değiştirmek için
+SLOGAN_UST = "Antalya'da yaşıyorsan,"
+SLOGAN_ALT = "Antalya Cebimde olmalı."
+
 TURKUAZ = (0, 166, 180)
 KOYU = (0, 92, 104)
 TURUNCU = (255, 138, 0)
@@ -746,8 +750,8 @@ def haftalik_etkinlik_karti(baslik_tarih, etkinlikler, cikis, plaka="07"):
             yer = f"{e['tur']}  ·  {yer}" if yer else e["tur"]
         d.text((tx, ty + 4), yer[:60], font=yf, fill=(96, 110, 130))
         y += sh
-    d.text((M, H - 52), "Biletler ve tüm liste açıklamada 👇".replace("👇", ""), font=f("Inter-Medium.otf", 26),
-           fill=(190, 210, 235), anchor="lm")
+    d.text((M, H - 52), f"{SLOGAN_UST} {SLOGAN_ALT}", font=f("Inter-SemiBold.otf", 24),
+           fill=(255, 200, 80), anchor="lm")
     d.text((W - M, H - 52), "Takip et · @antalyacebimde" if plaka == "07" else "", font=f("Inter-SemiBold.otf", 26),
            fill=TURUNCU, anchor="rm")
     img.save(cikis, "JPEG", quality=90)

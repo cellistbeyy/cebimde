@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from tasarim import KOK, TURKUAZ, KOYU, TURUNCU, BEYAZ, f, imza, sar, yazi_genislik
+from tasarim import KOK, TURKUAZ, KOYU, TURUNCU, BEYAZ, f, imza, sar, yazi_genislik, SLOGAN_UST, SLOGAN_ALT
 
 VW, VH, FPS = 1080, 1920, 30
 KIRMIZI = (200, 16, 30)
@@ -53,7 +53,10 @@ def saydam(k, oran):
 
 
 def logo_daire(boyut):
-    logo = Image.open(KOK / "assets" / "logo-07.png").convert("RGB").resize((boyut, boyut), Image.LANCZOS)
+    yol = KOK / "assets" / "logo-07-yeni.png"
+    if not yol.exists():
+        yol = KOK / "assets" / "logo-07.png"
+    logo = Image.open(yol).convert("RGB").resize((boyut, boyut), Image.LANCZOS)
     m = Image.new("L", (boyut, boyut), 0)
     ImageDraw.Draw(m).ellipse((0, 0, boyut - 1, boyut - 1), fill=255)
     logo.putalpha(m)
@@ -339,9 +342,9 @@ class Kapanis:
         self.sure = sure_sn
         self.zemin = gecis_zemin(TURKUAZ, KOYU)
         self.logo = logo_daire(260)
-        self.yazi = katman_metin(["Takip et,", "Antalya'yı kaçırma"], f("Poppins-Bold.ttf", 74), BEYAZ, 88, ortala=True)
+        self.yazi = katman_metin([SLOGAN_UST, SLOGAN_ALT], f("Poppins-Bold.ttf", 62), BEYAZ, 80, ortala=True)
         self.kul = katman_metin(["@antalyacebimde"], f("Poppins-Bold.ttf", 52), TURUNCU, 62, golge=False)
-        self.alt = katman_metin(["Her akşam günün 3 haberi", "1 dakikada burada"], f("Inter-SemiBold.otf", 40),
+        self.alt = katman_metin(["Takip et: her akşam", "günün 3 haberi burada"], f("Inter-SemiBold.otf", 40),
                                 (225, 245, 248), 52, golge=False, ortala=True)
 
     def kare(self, t):

@@ -19,6 +19,7 @@ import reels_video  # noqa: E402
 import gunluk  # noqa: E402
 import kanca  # noqa: E402
 from ses import seslendir  # noqa: E402
+from tasarim import SLOGAN_UST, SLOGAN_ALT  # noqa: E402
 
 
 def topla():
@@ -144,7 +145,7 @@ def main():
     gecisler = ["İlk olarak, ", "Gelelim ikinci habere. ", "Ve son olarak, "]
     for i, s in enumerate(secilen):
         metinler.append(gecisler[i] + s["seslendirme"].strip())
-    metinler += ["Antalya'yı kaçırmamak için takip et."]
+    metinler += [f"{SLOGAN_UST} {SLOGAN_ALT} Takip et."]
     ses = seslendir(metinler)
     dosya = f"reels-{simdi.strftime('%Y%m%d-%H%M')}.mp4"
     sure = reels_video.uret(tarih, secilen, [[f["yol"] for f in s["fotolar"]] for s in secilen],
