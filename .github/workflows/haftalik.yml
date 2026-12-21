@@ -1,0 +1,53 @@
+name: Haftalik etkinlik gonderisi
+
+on:
+  schedule:
+    - cron: "50 6 * * 1"   # pazartesi 09:50 yedek; asil tetikleyici tetik.yml
+  workflow_dispatch:
+    inputs:
+      paylas:
+        description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
+        default: "1"
+      zorla:
+        description: "Bugun zaten paylasildiysa yine de paylas (1 = evet)"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: depo-yazma
+  cancel-in-progress: false
+
+jobs:
+  haftalik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Etkinlikleri topla, gorsel uret
+        env:
+          ZORLA: ${{ inputs.zorla || '0' }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY || secrets.GEMINI }}
+          ONIZLEME: ${{ github.event_name == 'workflow_dispatch' && inputs.paylas == '0' && '1' || '0' }}
+        run: python motor/haftalik.py
+      - name: Ciktiyi depoya kaydet
+        run: |
+          git config user.name "cebimde-bot"
+          git config user.email "cebimde-bot@users.noreply.github.com"
+          git add cikti
+          git commit -m "Haftalik etkinlik $(date +%F)" || echo "degisiklik yok"
+          git pull --rebase -q || true
+          git push
+      - name: Make uzerinden Instagram'a gonder
+        env:
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
+          MAKE_API_KEY: ${{ secrets.MAKE_API_KEY }}
+          # Durdurmak icin: Variables > HAFTALIK_PAYLAS = 0
+          PAYLAS: ${{ github.event_name == 'schedule' && (vars.HAFTALIK_PAYLAS == '0' && '0' || '1') || inputs.paylas }}
+        run: python motor/paylas.py cikti/son-haftalik.json

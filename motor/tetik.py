@@ -18,6 +18,8 @@ if s in (10, 11, 12):        # ~10:40 hedef; günde-bir-kez koruması tekrarlar�
     calisacak.append("elektrik.yml")
 if s in (17, 18):            # ~17:30 hedef
     calisacak.append("eczane.yml")
+if simdi.weekday() == 0 and s in (10, 11):   # pazartesi ~10:00 haftalık etkinlik listesi
+    calisacak.append("haftalik.yml")
 if s in (19, 20):            # ~19:40 hedef
     calisacak.append("reels.yml")
 

@@ -673,3 +673,78 @@ def son_dakika_karti(baslik, kaynak, cikis, saat="", etiket="TÜRKİYE GENELİ",
     img.paste(logo, (M - 30, 40), m)
     img.save(cikis, "JPEG", quality=90)
     return cikis
+
+
+def haftalik_etkinlik_karti(baslik_tarih, etkinlikler, cikis, plaka="07"):
+    """'Bu hafta Antalya'da' listesi. etkinlikler: [{gun:'31', ay:'ARA', gun_adi:'PER', ad, yer, tur}]"""
+    LAC, LAC2 = (12, 34, 66), (22, 58, 104)
+    img = Image.new("RGB", (W, H), LAC)
+    d = ImageDraw.Draw(img)
+    for yy in range(H):
+        t = yy / H
+        d.line((0, yy, W, yy), fill=tuple(int(LAC2[i] * (1 - t) + LAC[i] * t) for i in range(3)))
+    M = 60
+    # Logo + başlık
+    yol = KOK / "assets" / f"logo-{plaka}-yeni.png"
+    if not yol.exists():
+        yol = KOK / "assets" / f"logo-{plaka}.png"
+    LG = 112
+    logo = Image.open(yol).convert("RGB").resize((LG, LG), Image.LANCZOS)
+    m = Image.new("L", (LG, LG), 0)
+    ImageDraw.Draw(m).ellipse((0, 0, LG - 1, LG - 1), fill=255)
+    d.ellipse((M - 4, 46, M + LG + 4, 46 + LG + 8), fill=BEYAZ)
+    img.paste(logo, (M, 50), m)
+    d.text((M + LG + 30, 62), "BU HAFTA", font=f("Poppins-Bold.ttf", 40), fill=TURUNCU)
+    d.text((M + LG + 30, 100), "ANTALYA'DA", font=f("Poppins-Bold.ttf", 64), fill=BEYAZ)
+    d.text((W - M, 76), baslik_tarih, font=f("Inter-SemiBold.otf", 28), fill=(190, 210, 235), anchor="ra")
+    # Satırlar
+    n = max(1, min(len(etkinlikler), 8))
+    ust, alt = 210, H - 96
+    sh = (alt - ust) // n
+    sh = min(sh, 150)
+    y = ust + max(0, ((alt - ust) - sh * n) // 2)
+    renk = {"Konser": (255, 138, 0), "Stand-up": (255, 92, 120), "Tiyatro": (150, 110, 255),
+            "Festival": (0, 190, 170), "Çocuk": (255, 196, 60), "Parti": (255, 92, 120)}
+    for e in etkinlikler[:8]:
+        kutu_h = sh - 16
+        d.rounded_rectangle((M, y, W - M, y + kutu_h), radius=22, fill=(255, 255, 255))
+        # Tarih bloğu
+        tr = renk.get(e.get("tur", ""), TURKUAZ)
+        tw = 116
+        d.rounded_rectangle((M, y, M + tw, y + kutu_h), radius=22, fill=tr)
+        d.rectangle((M + tw - 22, y, M + tw, y + kutu_h), fill=tr)
+        cy = y + kutu_h / 2
+        gf = f("Poppins-Bold.ttf", int(min(52, kutu_h * 0.42)))
+        af = f("Inter-Bold.otf", int(min(22, kutu_h * 0.19)))
+        d.text((M + tw / 2, cy - kutu_h * 0.10), str(e.get("gun", "")), font=gf, fill=BEYAZ, anchor="mm")
+        d.text((M + tw / 2, cy + kutu_h * 0.27), f"{e.get('ay', '')} {e.get('gun_adi', '')}".strip(),
+               font=af, fill=BEYAZ, anchor="mm")
+        # Ad + yer
+        tx = M + tw + 28
+        gen = W - M - 28 - tx
+        for boyut in (36, 33, 30, 28, 26):
+            nf = f("Poppins-Bold.ttf", min(boyut, int(kutu_h * 0.30)))
+            sat = sar(d, e.get("ad", ""), nf, gen)
+            if len(sat) <= 2:
+                break
+        sat = sat[:2]
+        if len(sat) == 2 and d.textlength(sat[1], font=nf) > gen:
+            sat[1] = sat[1][:40] + "…"
+        satir_h = int(nf.size * 1.18)
+        yf = f("Inter-Medium.otf", int(min(24, kutu_h * 0.2)))
+        blok = len(sat) * satir_h + int(yf.size * 1.4)
+        ty = cy - blok / 2
+        for s_ in sat:
+            d.text((tx, ty), s_, font=nf, fill=(18, 34, 60))
+            ty += satir_h
+        yer = e.get("yer", "")
+        if e.get("tur"):
+            yer = f"{e['tur']}  ·  {yer}" if yer else e["tur"]
+        d.text((tx, ty + 4), yer[:60], font=yf, fill=(96, 110, 130))
+        y += sh
+    d.text((M, H - 52), "Biletler ve tüm liste açıklamada 👇".replace("👇", ""), font=f("Inter-Medium.otf", 26),
+           fill=(190, 210, 235), anchor="lm")
+    d.text((W - M, H - 52), "@antalyacebimde" if plaka == "07" else "", font=f("Inter-SemiBold.otf", 26),
+           fill=TURUNCU, anchor="rm")
+    img.save(cikis, "JPEG", quality=90)
+    return cikis
