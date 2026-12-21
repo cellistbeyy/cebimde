@@ -20,7 +20,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gemini import json_uret  # noqa: E402
 import hikaye  # noqa: E402
-from tasarim import haber_karti_fotolu  # noqa: E402
+from tasarim import haber_karti_v2  # noqa: E402
 from foto import foto_bul  # noqa: E402
 import kanca  # noqa: E402
 
@@ -161,6 +161,7 @@ JSON döndür:
 {{"uygun": true/false,
  "basliklar": [{{"formul": "kalıp adı", "metin": "en fazla 65 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
  "baslik": "adaylardan en iyisi",
+ "spot": "başlığın üstünde duracak 2-4 kelimelik vurucu üst başlık, başlığı tekrar etmesin (ör. 'Gazipaşa'da acı kaza', 'Sahilde yeni dönem', 'Kiracılara kötü haber')",
  "ozet": "2-3 cümle, en fazla 320 karakter",
  "kategori": "{'/'.join(KATEGORILER)} kategorilerinden biri",
  "ilce": "haberin geçtiği Antalya ilçesi ({', '.join(ILCELER)}) ya da boş",
@@ -238,8 +239,10 @@ def main():
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()]
         sorgular.append("Antalya")
         foto = foto_bul(sorgular, durum.get("fotolar", []))
-        haber_karti_fotolu(kategori, icerik["baslik"], icerik["ozet"], h["kaynak"], CIKTI / dosya,
-                           foto=foto["yol"] if foto else None, temsili=bool(foto), son_dakika=son_dakika)
+        spot = (icerik.get("spot") or kategori).strip()
+        haber_karti_v2(spot, icerik["baslik"], h["kaynak"], CIKTI / dosya,
+                       foto=foto["yol"] if foto else None, temsili=bool(foto), son_dakika=son_dakika,
+                       renk=os.environ.get("HABER_RENK", "kirmizi"))
         if foto:
             durum.setdefault("fotolar", []).append(foto["id"])
             durum["fotolar"] = durum["fotolar"][-200:]

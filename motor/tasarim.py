@@ -482,3 +482,114 @@ if __name__ == "__main__":
     ]
     kesinti_gonderisi("21 Aralık Pazartesi", ornek, KOK / "ornekler" / "ornek-kesinti.jpg")
     print("tamam")
+
+
+def _buyuk(s):
+    return s.replace("i", "İ").replace("ı", "I").upper()
+
+
+def haber_karti_v2(spot, baslik, kaynak, cikis, foto=None, temsili=False, plaka="07",
+                   son_dakika=False, renk="kirmizi"):
+    """Tam ekran fotoğraf + alta doğru marka rengine geçiş + üst başlık (spot) + büyük başlık.
+    Görselde özet yok; özet açıklamada."""
+    renkler = {"kirmizi": ((120, 8, 22), (176, 18, 34)), "lacivert": ((10, 30, 58), (18, 52, 96))}
+    koyu, orta = renkler.get(renk, renkler["kirmizi"])
+    img = Image.new("RGB", (W, H), koyu)
+    if foto:
+        img.paste(_kapla(Image.open(foto).convert("RGB"), W, H), (0, 0))
+    else:
+        d0 = ImageDraw.Draw(img)
+        for yy in range(H):
+            t = yy / H
+            d0.line((0, yy, W, yy), fill=tuple(int(orta[i] * (1 - t) + koyu[i] * t) for i in range(3)))
+    d = ImageDraw.Draw(img)
+    M, SOL = 64, 104  # SOL: dikey şeridin sağında metin başlangıcı
+
+    # Başlık ölçüsü (önce hesapla, geçişi ona göre başlat)
+    gen = W - SOL - M
+    for boyut in (84, 78, 72, 66, 60, 56):
+        bf = f("Poppins-Bold.ttf", boyut)
+        satirlar = sar(d, baslik, bf, gen)
+        if len(satirlar) <= 4:
+            break
+    satirlar = satirlar[:4]
+    sy = int(boyut * 1.14)
+    alt_bosluk = 112
+    baslik_y = H - alt_bosluk - len(satirlar) * sy
+    spot_y = baslik_y - 62
+
+    # Geçiş: spotun biraz üstünden başlayıp tamamen marka rengine
+    bas = max(int(H * 0.38), spot_y - 330)
+    gecis = Image.new("L", (1, H), 0)
+    for yy in range(bas, H):
+        t = min(1.0, (yy - bas) / (spot_y + 40 - bas))
+        gecis.putpixel((0, yy), int(255 * (t ** 1.25) * (0.97 if yy < spot_y + 40 else 1)))
+    img.paste(Image.new("RGB", (W, H), koyu), (0, 0), gecis.resize((W, H)))
+    # üstte hafif karartma (logo, etiket okunsun)
+    ust = Image.new("L", (1, 240))
+    for yy in range(240):
+        ust.putpixel((0, yy), int(120 * (1 - yy / 240) ** 1.5))
+    img.paste(Image.new("RGB", (W, 240), (0, 0, 0)), (0, 0), ust.resize((W, 240)))
+    d = ImageDraw.Draw(img)
+
+    # Sol dikey beyaz şerit: konum işareti + ANTALYA CEBİMDE
+    sx0, sx1 = 26, 70
+    sy0, sy1 = spot_y - 8, H - alt_bosluk + 10
+    d.rounded_rectangle((sx0, sy0, sx1, sy1), radius=22, fill=BEYAZ)
+    il = {"07": "ANTALYA"}.get(plaka, "")
+    yazi = f"{il} CEBİMDE".strip()
+    tf = f("Poppins-Bold.ttf", 22)
+    tw = int(d.textlength(yazi, font=tf)) + 8
+    t_img = Image.new("RGBA", (tw, 34), (0, 0, 0, 0))
+    ImageDraw.Draw(t_img).text((4, 17), yazi, font=tf, fill=koyu, anchor="lm")
+    t_img = t_img.rotate(90, expand=True)
+    orta_x = (sx0 + sx1) // 2
+    ty = sy0 + 24
+    if ty + t_img.height < sy1 - 46:
+        img.paste(t_img, (orta_x - t_img.width // 2, ty), t_img)
+    # konum iğnesi (altta)
+    px, py = orta_x, sy1 - 30
+    d.ellipse((px - 10, py - 16, px + 10, py + 4), fill=TURUNCU)
+    d.polygon([(px - 9, py - 2), (px + 9, py - 2), (px, py + 14)], fill=TURUNCU)
+    d.ellipse((px - 4, py - 10, px + 4, py - 2), fill=BEYAZ)
+
+    # Spot (üst başlık)
+    spot = _buyuk(spot or "")[:48]
+    sf = f("Poppins-Bold.ttf", 30)
+    if spot:
+        d.text((SOL, spot_y + 2), spot, font=sf, fill=(255, 196, 60))
+    # Başlık (gölgeli)
+    golge = Image.new("L", (W, H), 0)
+    gd = ImageDraw.Draw(golge)
+    for i, s in enumerate(satirlar):
+        gd.text((SOL + 3, baslik_y + i * sy + 4), s, font=bf, fill=170)
+    img.paste(Image.new("RGB", (W, H), (0, 0, 0)), (0, 0), golge.filter(ImageFilter.GaussianBlur(7)))
+    d = ImageDraw.Draw(img)
+    for i, s in enumerate(satirlar):
+        d.text((SOL, baslik_y + i * sy), s, font=bf, fill=BEYAZ)
+
+    # Alt satır: kaynak · temsili
+    alt = f"Kaynak: {kaynak}" + ("   ·   Temsili görsel" if temsili and foto else "")
+    d.text((SOL, H - 56), alt, font=f("Inter-Medium.otf", 24), fill=(255, 255, 255, 190), anchor="lm")
+    d.text((W - M, H - 56), "@antalyacebimde" if plaka == "07" else "", font=f("Inter-SemiBold.otf", 24),
+           fill=(255, 196, 60), anchor="rm")
+
+    # Sol üst: yuvarlak logo
+    yol = KOK / "assets" / f"logo-{plaka}-yeni.png"
+    if not yol.exists():
+        yol = KOK / "assets" / f"logo-{plaka}.png"
+    LG = 124
+    logo = Image.open(yol).convert("RGB").resize((LG, LG), Image.LANCZOS)
+    m = Image.new("L", (LG, LG), 0)
+    ImageDraw.Draw(m).ellipse((0, 0, LG - 1, LG - 1), fill=255)
+    d.ellipse((M - 34, 36, M - 34 + LG + 8, 36 + LG + 8), fill=BEYAZ)
+    img.paste(logo, (M - 30, 40), m)
+    # Sağ üst: SON DAKİKA
+    if son_dakika:
+        ef = f("Inter-Bold.otf", 30)
+        ew = d.textlength("SON DAKİKA", font=ef) + 70
+        d.rounded_rectangle((W - M - ew, 66, W - M, 130), radius=32, fill=(226, 20, 36))
+        d.ellipse((W - M - ew + 24, 90, W - M - ew + 40, 106), fill=BEYAZ)
+        d.text((W - M - ew / 2 + 14, 98), "SON DAKİKA", font=ef, fill=BEYAZ, anchor="mm")
+    img.save(cikis, "JPEG", quality=90)
+    return cikis
