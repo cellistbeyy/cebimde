@@ -42,6 +42,18 @@ ILCELER = ["Akseki", "Aksu", "Alanya", "Demre", "Döşemealtı", "Elmalı", "Fin
            "Manavgat", "Muratpaşa", "Serik"]
 
 
+def kaynak_adi(ad, eleman=None):
+    """Kaynak adı bazen çıplak adres geliyor (https://www.site.com/); okunur ada çevir."""
+    ad = (ad or "").strip()
+    if not ad and eleman is not None:
+        ad = eleman.get("url", "")
+    if ad.startswith("http") or ad.startswith("www.") or ("." in ad and " " not in ad):
+        alan = re.sub(r"^https?://", "", ad).split("/")[0]
+        alan = re.sub(r"^www\.", "", alan).split(".")[0]
+        return alan.replace("-", " ").title() if alan else ad
+    return ad
+
+
 def kimlik(baslik):
     sade = re.sub(r"[^a-z0-9çğıöşü]+", "", baslik.lower())
     return hashlib.sha1(sade.encode()).hexdigest()[:16]
@@ -70,7 +82,7 @@ def haberleri_topla(gorulen, saat=8):
     haberler = []
     for item in kok.iter("item"):
         baslik = html.unescape(item.findtext("title", ""))
-        kaynak = item.findtext("source", "").strip()
+        kaynak = kaynak_adi(item.findtext("source", "").strip(), item.find("source"))
         if kaynak and baslik.endswith(f" - {kaynak}"):
             baslik = baslik[: -len(kaynak) - 3]
         baslik = re.sub(r"\s*\|\s*(Son dakika.*|.*haberleri.*)$", "", baslik, flags=re.I).strip()

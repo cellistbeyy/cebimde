@@ -23,7 +23,7 @@ import hikaye  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
 from gemini import json_uret  # noqa: E402
-from haber import CIKTI, DEPO, DURUM, TR, etiket, kimlik, metni_al  # noqa: E402
+from haber import CIKTI, DEPO, DURUM, TR, etiket, kaynak_adi, kimlik, metni_al  # noqa: E402
 from haber import durum_oku as haber_durum_oku, durum_yaz as haber_durum_yaz  # noqa: E402
 from tasarim import magazin_karti  # noqa: E402
 
@@ -71,7 +71,7 @@ def topla(gorulen):
             continue
         for item in kok.iter("item"):
             baslik = html.unescape(item.findtext("title", ""))
-            kaynak = item.findtext("source", "").strip()
+            kaynak = kaynak_adi(item.findtext("source", "").strip(), item.find("source"))
             if kaynak and baslik.endswith(f" - {kaynak}"):
                 baslik = baslik[: -len(kaynak) - 3]
             try:
@@ -95,14 +95,17 @@ def sec(haberler, onceki):
     once = "\n".join(f"- {p['baslik']}" for p in onceki[-15:]) or "(yok)"
     istem = f"""Sen "Antalya Cebimde" Instagram sayfasının MAGAZİN & YAŞAM editörüsün. Amaç: Antalya'da yaşayanların merak edip arkadaşına göndereceği, keyifli ve hafif içerikler.
 
-Seçilebilecekler: Antalya'ya gelen ya da Antalya'da görüntülenen tanınmış kişiler (sanatçı, sporcu, oyuncu), Antalya'daki konserler, festivaller, film festivali, sergiler, yeni açılan mekânlar, rekorlar, ilginç doğa/hayvan olayları, şaşırtıcı ama zararsız yerel hikâyeler.
+Seçilebilecekler: Antalya'ya gelen ya da Antalya'da görüntülenen tanınmış kişiler (sanatçı, sporcu, oyuncu), Antalya'daki konserler, festivaller, film festivali, sergiler, yeni açılan mekânlar, rekorlar, doğada görülen nadir/sevimli olaylar (yunus, caretta, kar yağışı), rekorlar, şaşırtıcı ve İÇİNDE ŞİKÂYET OLMAYAN olumlu yerel hikâyeler.
 
 KESİNLİKLE ELE:
 - Suç, kaza, ölüm, yaralanma, yangın, hastalık, siyaset, dava/mahkeme haberleri.
 - Ünlülerin özel hayatı hakkında dedikodu, ilişki/ayrılık iddiaları, vücut/kilo yorumları, bikini galerileri.
 - Çocukları ya da tanınmamış sıradan kişileri konu alan haberler.
 - Antalya ile ilgisi zayıf (Antalya sadece geçen) haberler, reklam/tanıtım yazıları.
+- Şikâyet, sorun, hizmet aksaklığı haberleri: fare/haşere, çöp, kirlilik, ilaçlama, su/elektrik/yol sorunu, esnaf ya da vatandaş tepkisi, belediyeden talep. Bunlar magazin değil, haber konusudur; ele.
+- Belediye/kurum duyuruları, ekonomi, fiyat, trafik haberleri.
 - Daha önce paylaşılanlarla aynı olay.
+Emin değilsen ELE. Hiç uygun haber yoksa boş liste döndür; zorla magazin üretme.
 
 Puan (1-10): merak uyandırması, paylaşılabilirliği, Antalya'ya özgülüğü, tazeliği.
 
