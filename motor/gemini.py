@@ -49,9 +49,22 @@ def modeller():
     return _modeller
 
 
-def json_uret(istem, sicaklik=0.3):
-    """İsteme JSON cevap döndürür. Yoğunluk hatasında bekleyip tekrar dener, sonra diğer modele geçer."""
+def _resim_parcasi(yol):
+    import base64
+    import io
+    from PIL import Image
+    im = Image.open(yol).convert("RGB")
+    im.thumbnail((768, 768))
+    b = io.BytesIO()
+    im.save(b, "JPEG", quality=85)
+    return {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}}
+
+
+def json_uret(istem, sicaklik=0.3, resim=None):
+    """İsteme JSON cevap döndürür. Yoğunluk hatasında bekleyip tekrar dener, sonra diğer modele geçer.
+    resim: verilirse fotoğraf da modele gösterilir."""
     son_hata = None
+    parcalar = [{"text": istem}] + ([_resim_parcasi(resim)] if resim else [])
     for model in modeller():
         for deneme in range(3):
             try:
@@ -59,7 +72,7 @@ def json_uret(istem, sicaklik=0.3):
                     f"{TABAN}/models/{model}:generateContent",
                     params={"key": _anahtar()}, timeout=90,
                     json={
-                        "contents": [{"parts": [{"text": istem}]}],
+                        "contents": [{"parts": parcalar}],
                         "generationConfig": {"responseMimeType": "application/json", "temperature": sicaklik},
                     },
                 )

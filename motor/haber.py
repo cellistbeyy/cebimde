@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gemini import json_uret  # noqa: E402
 import hikaye  # noqa: E402
 from tasarim import haber_karti_v2  # noqa: E402
-from foto import foto_bul  # noqa: E402
+from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
@@ -161,11 +161,12 @@ JSON döndür:
 {{"uygun": true/false,
  "basliklar": [{{"formul": "kalıp adı", "metin": "en fazla 65 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
  "baslik": "adaylardan en iyisi",
+ "ton": "trajik (ölüm, ağır yaralı, çocuk mağdur) / ciddi (suç, kaza, afet, hastalık) / notr / olumlu",
  "spot": "başlığın üstünde duracak 2-4 kelimelik vurucu üst başlık, başlığı tekrar etmesin (ör. 'Gazipaşa'da acı kaza', 'Sahilde yeni dönem', 'Kiracılara kötü haber')",
  "ozet": "2-3 cümle, en fazla 320 karakter",
  "kategori": "{'/'.join(KATEGORILER)} kategorilerinden biri",
  "ilce": "haberin geçtiği Antalya ilçesi ({', '.join(ILCELER)}) ya da boş",
- "gorsel": ["habere uyan TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, en özelden genele; her biri 2-4 kelime. Somut, fotoğraflanabilir nesne/mekan yaz (ör. 'police car night', 'earthquake rubble', 'firefighters fire truck', 'turkish lira banknotes', 'beach umbrellas sunny'). Kişi adı, marka, kan, ceset, yaralı yazma. Son ifade her zaman genel olsun (ör. 'Antalya city')."]}}"""
+ "gorsel": ["habere uyan TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, en özelden genele; her biri 2-4 kelime. Somut, fotoğraflanabilir nesne/mekan yaz (ör. 'police car night', 'earthquake rubble', 'firefighters fire truck', 'turkish lira banknotes', 'beach umbrellas sunny'). Kişi adı, marka, kan, ceset, yaralı yazma. Trajik ve ciddi haberlerde yalnızca ağırbaşlı, insansız sahneler seç (ör. 'ambulance lights night', 'police car lights night', 'hospital emergency entrance', 'empty road night'); asla komik, neşeli, oyuncak/figür çağrıştıran ifade yazma. Son ifade her zaman genel olsun (ör. 'Antalya city')."]}}"""
     return json_uret(istem, sicaklik=0.4)
 
 
@@ -238,7 +239,8 @@ def main():
         kategori = icerik.get("kategori") or "Gündem"
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()]
         sorgular.append("Antalya")
-        foto = foto_bul(sorgular, durum.get("fotolar", []))
+        ton = (icerik.get("ton") or "notr").split()[0].lower()
+        foto = foto_bul(sorgular, durum.get("fotolar", []), kontrol=gorsel_kontrolcusu(icerik["baslik"], ton))
         spot = (icerik.get("spot") or kategori).strip()
         haber_karti_v2(spot, icerik["baslik"], h["kaynak"], CIKTI / dosya,
                        foto=foto["yol"] if foto else None, temsili=bool(foto), son_dakika=son_dakika,

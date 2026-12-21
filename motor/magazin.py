@@ -20,7 +20,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hikaye  # noqa: E402
-from foto import foto_bul  # noqa: E402
+from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
 from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, DURUM, TR, etiket, kimlik, metni_al  # noqa: E402
@@ -214,7 +214,7 @@ def main():
         et = icerik.get("etiket") if icerik.get("etiket") in ETIKETLER else "Magazin"
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()]
         sorgular.append("Antalya city night")
-        foto = foto_bul(sorgular, durum.get("fotolar", []))
+        foto = foto_bul(sorgular, durum.get("fotolar", []), kontrol=gorsel_kontrolcusu(icerik["baslik"], "notr"))
         dosya = f"magazin-{simdi.strftime('%Y%m%d-%H%M')}.jpg"
         magazin_karti(et, icerik["baslik"], icerik["ozet"], h["kaynak"], CIKTI / dosya,
                       unlu=unlu, foto=foto["yol"] if foto else None)

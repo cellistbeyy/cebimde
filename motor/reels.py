@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elektrik import AYLAR, GUNLER  # noqa: E402
-from foto import foto_bul  # noqa: E402
+from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, ILCELER, KATEGORILER, TR, etiket, metni_al  # noqa: E402
 import haber  # noqa: E402
@@ -68,7 +68,7 @@ JSON:
  "kategori": "{'/'.join(KATEGORILER)} içinden biri",
  "ilce": "{', '.join(ILCELER)} içinden biri ya da boş",
  "vurgu": {{"deger": "metindeki EN çarpıcı somut bilgi, en fazla 3 kelime (ör. '10,8 milyon TL', '4,1 büyüklüğünde', '27 lojman'); yoksa boş", "etiket": "bu bilginin ne olduğu, en fazla 4 kelime (ör. 'kesilen toplam ceza')"}},
- "gorsel": ["TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, özelden genele, 2-4 kelime, kişi adı yok"]}}"""
+ "gorsel": ["TEMSİLİ stok fotoğraf için 3 İngilizce arama ifadesi, özelden genele, 2-4 kelime, kişi adı yok; ölüm, kaza, suç gibi haberlerde yalnızca ağırbaşlı, insansız sahne (ör. ambulance lights night); asla komik ya da oyuncak çağrıştıran ifade"]}}"""
     return json_uret(istem, sicaklik=0.4)
 
 
@@ -108,7 +108,7 @@ def main():
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
         fotolar = []
         for _ in range(2):   # her ~4 sn'de görüntü değişsin diye 2 fotoğraf
-            foto = foto_bul(sorgular, kullanilan_foto)
+            foto = foto_bul(sorgular, kullanilan_foto, kontrol=gorsel_kontrolcusu(icerik["baslik"], "ciddi"), en_fazla_kontrol=3)
             if not foto:
                 break
             kullanilan_foto.append(foto["id"])

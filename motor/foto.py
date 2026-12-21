@@ -25,6 +25,10 @@ def _indir(url):
     return yol
 
 
+YASAK_ETIKET = ("figure", "figurine", "toy", "cartoon", "funny", "humor", "comic", "clown", "doll",
+                "caricature", "fantasy", "3d", "render", "illustration", "lego", "miniature", "joke")
+
+
 def _pexels(sorgu, kullanilan):
     anahtar = os.environ.get("PEXELS_KEY", "").strip()
     if not anahtar:
@@ -36,15 +40,17 @@ def _pexels(sorgu, kullanilan):
         pid = f"pexels-{p['id']}"
         if pid in kullanilan or p.get("width", 0) < 1200:
             continue
-        return {"id": pid, "yol": _indir(p["src"]["large2x"]),
-                "kredi": f"Görsel: {p.get('photographer', 'Pexels')} / Pexels"}
-    return None
+        alt = (p.get("alt") or "").lower()
+        if any(y in alt for y in YASAK_ETIKET):
+            continue
+        yield {"id": pid, "url": p["src"]["large2x"],
+               "kredi": f"Görsel: {p.get('photographer', 'Pexels')} / Pexels"}
 
 
 def _pixabay(sorgu, kullanilan):
     anahtar = os.environ.get("PIXABAY_KEY", "").strip()
     if not anahtar:
-        return None
+        return
     r = requests.get("https://pixabay.com/api/", timeout=20, params={
         "key": anahtar, "q": sorgu, "image_type": "photo", "orientation": "horizontal",
         "safesearch": "true", "per_page": 20, "min_width": 1200, "lang": "en"})
@@ -53,9 +59,11 @@ def _pixabay(sorgu, kullanilan):
         pid = f"pixabay-{p['id']}"
         if pid in kullanilan:
             continue
-        return {"id": pid, "yol": _indir(p["largeImageURL"]),
-                "kredi": f"Görsel: {p.get('user', 'Pixabay')} / Pixabay"}
-    return None
+        etiket = (p.get("tags") or "").lower()
+        if any(y in etiket for y in YASAK_ETIKET):
+            continue
+        yield {"id": pid, "url": p["largeImageURL"],
+               "kredi": f"Görsel: {p.get('user', 'Pixabay')} / Pixabay"}
 
 
 def _openverse(sorgu, kullanilan):
@@ -75,28 +83,70 @@ def _openverse(sorgu, kullanilan):
             continue
         if (g.get("provider") or "") in ("thegetty", "rawpixel", "smithsonian", "met", "europeana"):
             continue  # arşiv/müze görselleri haberle uyuşmuyor
-        try:
-            yol = _indir(g["url"])
-        except Exception:
+        if any(y in metin for y in YASAK_ETIKET):
             continue
         lisans = f"CC {g.get('license', '').upper()}".strip()
-        return {"id": gid, "yol": yol,
-                "kredi": f"Görsel: {g.get('creator') or 'bilinmiyor'} / {g.get('source', 'Openverse')} ({lisans})"}
-    return None
+        yield {"id": gid, "url": g["url"],
+               "kredi": f"Görsel: {g.get('creator') or 'bilinmiyor'} / {g.get('source', 'Openverse')} ({lisans})"}
 
 
-def foto_bul(sorgular, kullanilan=()):
-    """sorgular: en özelden genele İngilizce arama kelimeleri listesi."""
+def foto_bul(sorgular, kullanilan=(), kontrol=None, en_fazla_kontrol=5):
+    """sorgular: en özelden genele İngilizce arama kelimeleri listesi.
+    kontrol(yol) -> (uygun_mu, neden): verilirse her aday fotoğraf indirildikten sonra
+    yapay zekâya gösterilir; uygun bulunmayan atlanır."""
     kullanilan = set(kullanilan)
+    denenen = 0
     for sorgu in sorgular:
         for kaynak in (_pixabay, _pexels, _openverse):
             try:
-                sonuc = kaynak(sorgu, kullanilan)
+                adaylar = list(kaynak(sorgu, kullanilan) or [])[:3]
             except Exception as e:  # bir kaynak çökerse diğerini dene
                 print(f"Foto kaynağı hata ({kaynak.__name__}, {sorgu}):", e)
                 continue
-            if sonuc:
-                print(f"Foto bulundu ({sorgu}):", sonuc["kredi"])
-                return sonuc
+            for aday in adaylar:
+                try:
+                    yol = _indir(aday["url"])
+                except Exception:
+                    continue
+                if kontrol:
+                    if denenen >= en_fazla_kontrol:
+                        print("Kontrol sınırı doldu, fotoğrafsız tasarım kullanılacak")
+                        return None
+                    denenen += 1
+                    try:
+                        uygun, neden = kontrol(yol)
+                    except Exception as e:
+                        print("Görsel kontrolü yapılamadı, aday atlandı:", e)
+                        continue
+                    if not uygun:
+                        print(f"Foto reddedildi ({sorgu}): {neden}")
+                        kullanilan.add(aday["id"])
+                        continue
+                print(f"Foto bulundu ({sorgu}):", aday["kredi"])
+                return {"id": aday["id"], "yol": yol, "kredi": aday["kredi"]}
     print("Uygun foto bulunamadı, fotoğrafsız tasarım kullanılacak")
     return None
+
+
+def gorsel_kontrolcusu(baslik, ton="notr"):
+    """Gemini ile fotoğrafın habere uygunluğunu denetleyen fonksiyon döndürür."""
+    from gemini import json_uret
+
+    def kontrol(yol):
+        istem = f"""Bir Antalya yerel haber sayfası bu fotoğrafı şu haberin TEMSİLİ görseli olarak kullanacak.
+Haber başlığı: {baslik}
+Haberin tonu: {ton} (trajik = ölüm/ağır yaralanma/çocuk mağdur; ciddi = suç, kaza, afet, hastalık; notr; olumlu)
+
+Fotoğrafı dikkatle incele. Şunlardan BİRİ varsa uygun DEĞİL:
+- Oyuncak, figür, biblo, maket, çizim, karikatür, 3D görsel, yapay/kurgusal sahne
+- Trajik veya ciddi haberde: gülen, poz veren, eğlenen insanlar; komik, şakacı, renkli-neşeli hava
+- Kan, ceset, yaralı, şiddet ya da rahatsız edici ayrıntı
+- Yakın plan, tanınabilir yüz (gerçek kişiyle karıştırılabilir)
+- Belirgin yazı, logo, marka, filigran ya da başka bir ülkeye ait belirgin işaret (yabancı plaka, yabancı polis yazısı)
+- Haberin konusuyla açıkça ilgisiz
+Saygılı, sade ve haberin ciddiyetine uygun gerçek bir fotoğrafsa uygundur.
+
+JSON: {{"uygun": true/false, "neden": "kısa açıklama"}}"""
+        cevap = json_uret(istem, sicaklik=0.0, resim=yol)
+        return bool(cevap.get("uygun")), cevap.get("neden", "")
+    return kontrol
