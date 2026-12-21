@@ -119,8 +119,8 @@ def main():
     etk.sort(key=lambda e: (e["_t"], e.get("saat") or "99"))
     etk = etk[:8]
     print("Etkinlikler:", [(str(e["_t"]), e["ad"]) for e in etk])
-    if len(etk) < 3:
-        print("Yeterli etkinlik bulunamadı (en az 3 gerekli); paylaşılmıyor.")
+    if len(etk) < 5:
+        print("Yeterli etkinlik bulunamadı (en az 5 gerekli); paylaşılmıyor.")
         return
     kart = [{"gun": f"{e['_t'].day:02d}", "ay": AYLAR[e["_t"].month - 1][:3].upper().replace("İ", "I"),
              "gun_adi": GUNLER[e["_t"].weekday()], "ad": e["ad"][:60], "yer": e.get("yer", ""),
