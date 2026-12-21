@@ -1,30 +1,23 @@
-name: Kaynak kesfi
-
+name: Kesif (gecici)
 on:
   workflow_dispatch:
-
-permissions:
-  contents: write
-
 jobs:
   kesif:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Kurulum
-        run: |
-          pip install playwright
-          python -m playwright install --with-deps chromium
-      - name: Kesif
-        run: python motor/kesif.py
-      - name: Sonuclari kaydet
-        run: |
-          git config user.name "cebimde-bot"
-          git config user.email "cebimde-bot@users.noreply.github.com"
-          git add kesif
-          git commit -m "Kaynak kesfi sonuclari" || echo "degisiklik yok"
-          git push
+      - run: |
+          mkdir k && cd k
+          UA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"
+          i=0
+          for u in \
+            "https://www.bubilet.com.tr/robots.txt" \
+            "https://www.bubilet.com.tr/antalya" \
+            "https://www.biletix.com/robots.txt" \
+            "https://www.biletix.com/search/TURKIYE/tr?category_sb=-1&date_sb=-1&city_sb=Antalya" \
+            "https://biletinial.com/robots.txt" \
+            "https://biletinial.com/tr-tr/sehrinizdekiler/antalya" \
+            "https://www.passo.com.tr/robots.txt" ; do
+            i=$((i+1)); curl -sL -A "$UA" -o "$i.html" -w "$i %{http_code} %{size_download} $u\n" "$u" || echo "$i HATA $u"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: kesif, path: k }
