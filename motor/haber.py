@@ -206,11 +206,25 @@ def main():
         print(f"Son haberden bu yana {gecen_dk:.0f} dk geçti, bekleniyor.")
         return
 
-    haberler = haberleri_topla(durum["gorulen"])
-    print(f"{len(haberler)} yeni haber başlığı")
-    if not haberler:
-        return
-    secim = sec(haberler, durum["paylasilan"])
+    zorla = os.environ.get("ZORLA_BASLIK", "").strip()
+    if zorla:
+        # Silinen bir gönderiyi yeniden üret: o haberi "görülmedi" yap, seçimi atla
+        k = kimlik(zorla)
+        durum["gorulen"].pop(k, None)
+        durum["paylasilan"] = [p for p in durum["paylasilan"] if kimlik(p.get("orijinal", "")) != k
+                               and kimlik(p["baslik"]) != k]
+        haberler = [h for h in haberleri_topla(durum["gorulen"], saat=36) if h["id"] == k]
+        print("Zorla yeniden üretilecek:", zorla, "| bulundu:", len(haberler))
+        if not haberler:
+            return
+        gecen_dk = 10_000
+        secim = {"secimler": [{"no": 0, "puan": 10, "son_dakika": False}], "elenenler": []}
+    else:
+        haberler = haberleri_topla(durum["gorulen"])
+        print(f"{len(haberler)} yeni haber başlığı")
+        if not haberler:
+            return
+        secim = sec(haberler, durum["paylasilan"])
     damga = datetime.now(timezone.utc).isoformat()
     for no in secim.get("elenenler", []):
         if isinstance(no, int) and 0 <= no < len(haberler):
@@ -269,7 +283,8 @@ def main():
         "story_url": hikaye.olustur(CIKTI / dosya, "haber"),
             "kaynak_adres": adres, "orijinal_baslik": h["baslik"],
         }, ensure_ascii=False, indent=2), encoding="utf-8")
-        durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": icerik["baslik"], "kaynak": h["kaynak"]})
+        durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": icerik["baslik"], "kaynak": h["kaynak"],
+                                    "orijinal": h["baslik"]})
         print("Gönderi hazır:", icerik["baslik"])
         break
     if not onizleme:
