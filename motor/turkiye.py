@@ -172,7 +172,7 @@ def main():
     for h in haberler:   # bu turda görülenleri bir daha değerlendirme
         durum["gorulen"].setdefault(h["id"], damga)
     no = s.get("secim")
-    if not isinstance(no, int) or not 0 <= no < len(haberler) or (s.get("puan") or 0) < 9:
+    if not isinstance(no, int) or not 0 <= no < len(haberler) or (s.get("puan") or 0) < 8:
         print("Paylaşılacak kadar önemli bir gelişme yok.")
         if not onizleme:
             durum_yaz(durum)
