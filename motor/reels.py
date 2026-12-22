@@ -167,9 +167,10 @@ def main():
     print("Kanca:", ekran_kancasi, "|", ses_kanca)
     # Giriş cümlesi yok: kanca ilk saniyede, ardından doğrudan 1. haber
     metinler = [ses_kanca or secilen[0]["baslik"].rstrip(".") + "."]
-    gecisler = ["", "İkinci haber. ", "Ve son haber. "]
-    for i, s in enumerate(secilen):
-        metinler.append(gecisler[i] + s["seslendirme"].strip())
+    # Haberler sayılmadan, aralarında geçiş cümlesi olmadan sıralanır
+    metinler[0] = f"Antalya cebinde, 30 saniyede günün 3 haberi. {metinler[0]}"
+    for s in secilen:
+        metinler.append(s["seslendirme"].strip())
     metinler += [f"{SLOGAN_UST} {SLOGAN_ALT} Takip et."]
     try:
         ses = seslendir(metinler)
