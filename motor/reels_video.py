@@ -183,7 +183,7 @@ class Giris:
                 break
         self.kanca = katman_metin(sat[:4], kf, BEYAZ, int(boyut * 1.08), ortala=True)
         self.sari = Image.new("RGBA", (200, 14), SARI + (255,))
-        self.ipucu = katman_metin(["3 haber · 30 saniye"], f("Inter-Bold.otf", 40), (255, 230, 120), 50, ortala=True)
+        self.ipucu = katman_metin(["Antalya'da bugün · 3 haber"], f("Inter-Bold.otf", 40), (255, 230, 120), 50, ortala=True)
 
     def kare(self, t):
         bw, bh = self.zemin.size

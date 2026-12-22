@@ -83,7 +83,7 @@ JSON:
 {{"uygun": true/false,
  "basliklar": [{{"formul": "kalıp adı", "metin": "ekranda görünecek, en fazla 55 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
  "baslik": "adaylardan en iyisi",
- "seslendirme": "spikerin okuyacağı 2 kısa cümle, toplam 15-20 kelime, en önemli bilgi ilk cümlede, konuşma dilinde akıcı Türkçe; rakamları okunuşlarıyla yaz (ör. 'on milyon lira')",
+ "seslendirme": "spikerin okuyacağı 2 kısa cümle, toplam 12-16 kelime, en önemli bilgi ilk cümlede, konuşma dilinde akıcı Türkçe; rakamları okunuşlarıyla yaz (ör. 'on milyon lira')",
  "kategori": "{'/'.join(KATEGORILER)} içinden biri",
  "ilce": "{', '.join(ILCELER)} içinden biri ya da boş",
  "vurgu": {{"deger": "metindeki EN çarpıcı somut bilgi, en fazla 3 kelime (ör. '10,8 milyon TL', '4,1 büyüklüğünde', '27 lojman'); yoksa boş", "etiket": "bu bilginin ne olduğu, en fazla 4 kelime (ör. 'kesilen toplam ceza')"}},
@@ -151,7 +151,7 @@ def main():
             "En çarpıcı somut bilgiyle (sayı, yer) doğrudan aç; sadece haberlerde olan bilgiyi kullan, abartma.\n"
             "YALNIZCA İLK habere (listedeki 1. habere) odaklan; diğerlerini sayma. Kanca bitince doğrudan o haber okunacak. Tek cümle.\n"
             + kanca.KURALLAR + "\nHaberler:\n" + ozet + "\n"
-            'JSON: {"ses": "spikerin ilk cümlesi, en fazla 14 kelime, rakamları okunuşuyla", '
+            'JSON: {"ses": "spikerin ilk cümlesi, en fazla 8 kelime, rakamları okunuşuyla", '
             '"ekran": "ekrandaki dev yazı, en fazla 6 kelime, rakamlar rakamla"}')
         kk = json_uret(istem, sicaklik=0.5)
         if isinstance(kk, list):
@@ -163,7 +163,7 @@ def main():
     ses_kanca = (kk.get("ses") or "").strip()
     # Kanca uzun ya da birden fazla cümleyse (haberleri baştan sayıyorsa) kullanma
     ilk = re.split(r"(?<=[.!?])\s+", ses_kanca)[0] if ses_kanca else ""
-    ses_kanca = ilk if 3 <= len(ilk.split()) <= 16 else ""
+    ses_kanca = ilk if 3 <= len(ilk.split()) <= 10 else ""
     print("Kanca:", ekran_kancasi, "|", ses_kanca)
     # Giriş cümlesi yok: kanca ilk saniyede, ardından doğrudan 1. haber
     metinler = [ses_kanca or secilen[0]["baslik"].rstrip(".") + "."]
