@@ -1,1 +1,109 @@
-{"paylas": false}
+{
+  "paylas": true,
+  "tur": "reel",
+  "gunluk": "reels",
+  "dosya": "cikti/reels-20261223-0041.mp4",
+  "sure": 36.6,
+  "caption": "Antalya'da bugün: Antalya'da 5 milyarlık 3 yeni kavşak açıldı; Alanyalı muhtarlar TBMM'de taleplerini iletti; Antalya'da 17 ilçeye 3 gün elektrik verilmeyecek.\n\nAntalya haberleri, 23 Aralık Çarşamba:\n1. Antalya'da 5 milyarlık 3 yeni kavşak açıldı\n2. Alanyalı muhtarlar TBMM'de taleplerini iletti (Alanya)\n3. Antalya'da 17 ilçeye 3 gün elektrik verilmeyecek\n\nKaynaklar: Saray Medya, Yeni Alanya, Akdeniz Gerçek\nTemsili görseller: csliaw / Pixabay; Pexels / Pixabay; Pexels / Pixabay; jplenio / Pixabay; analogicus / Pixabay; blickpixel / Pixabay\nMüzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #alanya",
+  "haberler": [
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "Antalya'da 5 milyarlık 3 yeni kavşak açıldı"
+        },
+        {
+          "formul": "ÖNCE-SONRA",
+          "metin": "10 dakikalık seyahat süresi 1 dakikaya indi"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya'da 3 farklı seviyeli kavşak açıldı"
+        }
+      ],
+      "baslik": "Antalya'da 5 milyarlık 3 yeni kavşak açıldı",
+      "seslendirme": "Antalya'da beş milyar liraya tamamlanan üç kavşak trafiğe açıldı. Güzergahtaki on dakikalık yol bir dakikaya indi.",
+      "kategori": "Ulaşım",
+      "ilce": "",
+      "vurgu": {
+        "deger": "5 milyar TL",
+        "etiket": "toplam yatırım bedeli"
+      },
+      "gorsel": [
+        "highway interchange aerial",
+        "modern road junction",
+        "traffic overpass bridge"
+      ],
+      "kaynak": "Saray Medya",
+      "adres": "https://www.saraymedya.com/foto/antalya-da-5-milyar-lirayi-asan-uc-kavsak-acildi_337231/",
+      "orijinal": "Antalya’da 5 milyar lirayı aşan üç kavşak açıldı"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "YER + OLAY",
+          "metin": "Alanyalı muhtarlar TBMM'de taleplerini iletti"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Alanya'nın mahalle talepleri Meclis'e taşındı"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Ankara'da Alanya'nın mahalle sorunları görüşüldü"
+        }
+      ],
+      "baslik": "Alanyalı muhtarlar TBMM'de taleplerini iletti",
+      "seslendirme": "Alanyalı muhtarlar Meclis'te milletvekilleriyle buluşup mahallelerin taleplerini iletti. Görüşmede çözüm bekleyen sorunlar değerlendirildi.",
+      "kategori": "Gündem",
+      "ilce": "Alanya",
+      "vurgu": {
+        "deger": "",
+        "etiket": ""
+      },
+      "gorsel": [
+        "parliament building exterior",
+        "government meeting hall",
+        "modern public library"
+      ],
+      "kaynak": "Yeni Alanya",
+      "adres": "https://www.yenialanya.com/alanyali-muhtarlar-ankarada-taleplerini-iletti",
+      "orijinal": "Alanya muhtarları Ankara’da taleplerini TBMM’de iletti"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "17 ilçede 102 ayrı elektrik kesintisi yapılacak"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Antalya'da 17 ilçeye 3 gün elektrik verilmeyecek"
+        },
+        {
+          "formul": "ZAMAN",
+          "metin": "23-25 Aralık'ta 17 ilçede elektrik kesintisi var"
+        }
+      ],
+      "baslik": "Antalya'da 17 ilçeye 3 gün elektrik verilmeyecek",
+      "seslendirme": "Antalya'da onyedi ilçede üç gün sürecek planlı elektrik kesintisi yapılacak. Toplam yüz iki noktada enerji kesilecek.",
+      "kategori": "Gündem",
+      "ilce": "",
+      "vurgu": {
+        "deger": "102 kesinti",
+        "etiket": "üç günlük plan"
+      },
+      "gorsel": [
+        "electricity pylon silhouette",
+        "power grid maintenance",
+        "power transmission tower"
+      ],
+      "kaynak": "Akdeniz Gerçek",
+      "adres": "https://www.akdenizgercek.com.tr/antalya/antalyada-salterler-3-gun-iniyor-23-24-25-aralik-elektrik-kesintisi-programi/392003",
+      "orijinal": "Antalya’da Şalterler 3 Gün İniyor: 23-24-25 Aralık Elektrik Kesintisi Programı"
+    }
+  ]
+}
