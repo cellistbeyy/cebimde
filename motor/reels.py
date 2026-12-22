@@ -189,6 +189,7 @@ def main():
     kredi = [f["kredi"] for s in secilen for f in s["fotolar"]]
     if kredi:
         satirlar.append("Temsili görseller: " + "; ".join(k.replace("Görsel: ", "") for k in kredi))
+    satirlar.append("Müzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)")
     satirlar += ["", "Her akşam Antalya'nın günü 30 saniyede burada. Takip et 📍", ""]
     etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde"] + [etiket(s["ilce"]) for s in secilen if s.get("ilce")]
     satirlar.append(" ".join(kanca.etiket_sinirla(etiketler)))
