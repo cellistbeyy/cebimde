@@ -1,1 +1,9 @@
-{"paylas": false}
+{
+  "paylas": true,
+  "dosya": "cikti/haber-20261222-1731.jpg",
+  "caption": "📰 Lara ve Kemer'deki otellerde 70 bin veri sızdırıldı\n\nAntalya'daki Corendon otellerini işleten şirketin sunucularına siber saldırı düzenlendi. 4 Aralık'ta tespit edilen veri ihlalinden yaklaşık 70 bin kişinin kimlik, iletişim ve finansal bilgileri etkilendi.\n\n📋 Detaylar:\n• İhlal 4 Aralık'ta tespit edildi, yaklaşık 70 bin kişi etkilendi.\n• Sızan veriler: kimlik, iletişim, müşteri işlem, finansal, ses ve görüntü kayıtları.\n• Etkilenen tesisler: Corendon Grand Park Lara, Playa Kemer ve Hydros Club Kemer.\n• Müşteriler, bilgilerinin sızıp sızmadığını öğrenmek için şirkete başvuru yapabiliyor.\n• KVKK'nın olayla ilgili kapsamlı incelemesi devam ediyor.\n\nKaynak: Yeni Alanya\n\nAntalya'da olanları ilk sen öğren, takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #gundem #kemer",
+  "photo_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/haber-20261222-1731.jpg",
+  "story_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/haber-20261222-1731-hikaye.jpg",
+  "kaynak_adres": "https://www.yenialanya.com/antalyadaki-otel-zincirine-siber-saldiri-70-bin-veri-sizdirildi",
+  "orijinal_baslik": "Antalya'daki otel zincirine siber saldırı: 70 bin veri sızdırıldı"
+}
