@@ -194,7 +194,7 @@ def gorsel(v, simdi, cikis):
     d.text((cx + 34, 850), f"En düşük {v['min']}°", font=f("Inter-SemiBold.otf", 40), fill=(225, 245, 250))
     d.text((cx, 960), ad, font=f("Poppins-Bold.ttf", 66), fill=BEYAZ, anchor="mm")
     # bilgi kartları
-    bilgiler = [("YAĞIŞ", f"%{v['yagis']}"), ("RÜZGÂR", f"{v['ruzgar']} km/s")]
+    bilgiler = [("YAĞIŞ", f"%{v['yagis']}"), ("RÜZGÂR", f"{v['ruzgar']} km/sa")]
     bilgiler.append(("DENİZ", f"{v['deniz']}°") if v.get("deniz") is not None else ("UV", str(v["uv"])))
     kw, kh, ky = 300, 150, 1040
     for i, (bas, deger) in enumerate(bilgiler):
