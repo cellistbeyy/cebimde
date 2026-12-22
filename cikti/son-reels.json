@@ -1,1 +1,109 @@
-{"paylas": false}
+{
+  "paylas": true,
+  "tur": "reel",
+  "gunluk": "reels",
+  "dosya": "cikti/reels-20261222-1931.mp4",
+  "sure": 36.6,
+  "caption": "Antalya'da bugün: Korkuteli'nin 2 mahallesinde 3 gün su kesintisi; 38 ülkeden 1700 sporcu Konyaaltı'nda yarışacak; 35 metrelik falezden kediyi itfaiye kurtardı.\n\nAntalya haberleri, 22 Aralık Salı:\n1. Korkuteli'nin 2 mahallesinde 3 gün su kesintisi (Korkuteli)\n2. 38 ülkeden 1700 sporcu Konyaaltı'nda yarışacak (Konyaaltı)\n3. 35 metrelik falezden kediyi itfaiye kurtardı (Muratpaşa)\n\nKaynaklar: Antalya Gündem Gazetesi, Haber 500, Saray Medya\nTemsili görseller: stevepb / Pixabay; 3345408 / Pixabay; Alexas_Fotos / Pixabay; kinkate / Pixabay; Pexels / Pixabay; Pexels / Pixabay; Olgaozik / Pixabay\nMüzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #korkuteli #konyaalti",
+  "haberler": [
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Korkuteli'nin 2 mahallesinde 3 gün su kesintisi"
+        },
+        {
+          "formul": "ZAMAN",
+          "metin": "Korkuteli'de yarın 09.00'da su kesintisi başlıyor"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Aşağıpazar ve Kiremitli'de 3 gün sular kesilecek"
+        }
+      ],
+      "baslik": "Korkuteli'nin 2 mahallesinde 3 gün su kesintisi",
+      "seslendirme": "Korkuteli’nin iki mahallesinde üç gün su kesilecek. Kesintiler saat dokuz ile on altı otuz arasında uygulanacak.",
+      "kategori": "Belediye",
+      "ilce": "Korkuteli",
+      "vurgu": {
+        "deger": "3 gün",
+        "etiket": "planlı su kesintisi"
+      },
+      "gorsel": [
+        "water pipe repair street",
+        "water supply maintenance",
+        "city infrastructure work"
+      ],
+      "kaynak": "Antalya Gündem Gazetesi",
+      "adres": "https://www.antalyagundem.com.tr/antalya-buyuksehir-belediyesi-duyurdu-o-mahallelerde-3-gun-su-kesintisi-uygulanacak",
+      "orijinal": "Antalya Büyükşehir Belediyesi duyurdu! O mahallelerde 3 gün su kesintisi uygulanacak"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "38 ülkeden 1700 sporcu Konyaaltı'nda yarışacak"
+        },
+        {
+          "formul": "ZAMAN",
+          "metin": "26-27 Aralık'ta Konyaaltı'nda maraton başlıyor"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Konyaaltı'nda 6. Uluslararası Ultra Maraton heyecanı"
+        }
+      ],
+      "baslik": "38 ülkeden 1700 sporcu Konyaaltı'nda yarışacak",
+      "seslendirme": "Konyaaltı maratonuna otuz sekiz ülkeden bin yedi yüz sporcu katılıyor. Organizasyon kente on yedi milyon lira kazandıracak.",
+      "kategori": "Spor",
+      "ilce": "Konyaaltı",
+      "vurgu": {
+        "deger": "1.700 sporcu",
+        "etiket": "beklenen sporcu sayısı"
+      },
+      "gorsel": [
+        "marathon runners trail",
+        "coastal running race",
+        "marathon event aerial"
+      ],
+      "kaynak": "Haber 500",
+      "adres": "https://www.haber500.com/6-uluslararasi-antalya-ultra-maratonu-icin-geri-sayim-basladi",
+      "orijinal": "6. Uluslararası Antalya Ultra Maratonu için geri sayım başladı"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "35 metrelik falezden kediyi itfaiye kurtardı"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Falezde mahsur kalan kedi 1 saatte kurtarıldı"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Muratpaşa'da falezde mahsur kalan kedi kurtarıldı"
+        }
+      ],
+      "baslik": "35 metrelik falezden kediyi itfaiye kurtardı",
+      "seslendirme": "Muratpaşa'da otuz beş metrelik falezde mahsur kalan kedi kurtarıldı. İtfaiye ekipleri kediyi bir saatlik çalışmayla çıkardı.",
+      "kategori": "Gündem",
+      "ilce": "Muratpaşa",
+      "vurgu": {
+        "deger": "35 metrelik",
+        "etiket": "falez yüksekliği"
+      },
+      "gorsel": [
+        "firefighter rescue cliff",
+        "cat rescue operation",
+        "coastal cliff rocks"
+      ],
+      "kaynak": "Saray Medya",
+      "adres": "https://www.saraymedya.com/haber/antalya-da-itfaiye-35-metrelik-falezden-kediyi-kurtardi_337190/",
+      "orijinal": "Antalya'da itfaiye 35 metrelik falezden kediyi kurtardı"
+    }
+  ]
+}
