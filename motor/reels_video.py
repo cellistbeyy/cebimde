@@ -459,8 +459,21 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
     p.wait()
     # Fon müziği yok (istek üzerine); yalnız temizlenmiş seslendirme
     # Ses işlenmeden, ilk videodaki gibi doğal bırakılır (gürültü azaltma/sıkıştırma sesi yapay yapıyordu)
-    filtre = "[1:a]aresample=48000,aformat=channel_layouts=stereo,alimiter=limit=0.97[a]"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(sessiz), "-i", str(ses),
+    sure = kare_sayisi / FPS
+    muzik = KOK / "assets" / "muzik" / "just-breaking.mp3"
+    girdi = ["-i", str(sessiz), "-i", str(ses)]
+    if muzik.exists():
+        # Fon müziği: video boyunca döngü, kısık; spiker konuşurken biraz daha kısılır, sonda yavaşça biter.
+        # Seslendirmenin kendisine işlem yapılmaz (doğal kalsın).
+        girdi += ["-stream_loop", "-1", "-i", str(muzik)]
+        filtre = ("[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,asplit=2[v][sc];"
+                  "[2:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.16[m];"
+                  "[m][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[md];"
+                  f"[md]afade=t=in:d=0.3,afade=t=out:st={max(0.0, sure - 1.5):.2f}:d=1.5[mf];"
+                  "[v][mf]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.97[a]")
+    else:
+        filtre = "[1:a]aresample=48000,aformat=channel_layouts=stereo,alimiter=limit=0.97[a]"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *girdi,
                     "-filter_complex", filtre, "-map", "0:v", "-map", "[a]",
                     "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-b:a", "128k", "-shortest",
                     "-movflags", "+faststart", str(cikis)], check=True)
