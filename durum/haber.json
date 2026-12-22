@@ -486,7 +486,14 @@
   "32c48c54f74e2df3": "2026-12-22T08:31:24.882931+00:00",
   "ddf10a8b00467fbe": "2026-12-22T08:31:24.882931+00:00",
   "52d2dc74a755b400": "2026-12-22T08:31:24.882931+00:00",
-  "dcdf061f827367d7": "2026-12-22T08:31:24.882931+00:00"
+  "dcdf061f827367d7": "2026-12-22T08:31:24.882931+00:00",
+  "c6733a9325ebdfbc": "2026-12-22T08:43:47.733679+00:00",
+  "6c00ad9ed60507b3": "2026-12-22T08:43:47.733679+00:00",
+  "310292d0eff40fd1": "2026-12-22T08:43:47.733679+00:00",
+  "8228a2e0fa10b57c": "2026-12-22T08:43:47.733679+00:00",
+  "fb318056008082d0": "2026-12-22T08:43:47.733679+00:00",
+  "d77d2c3111bcc5eb": "2026-12-22T08:43:47.733679+00:00",
+  "bb6dfbfce383fdd9": "2026-12-22T08:43:47.733679+00:00"
  },
  "paylasilan": [
   {
@@ -549,6 +556,12 @@
    "baslik": "Antalya'da sıcaklıklar 1 ila 2 derece düşüyor",
    "kaynak": "Akdeniz Gerçek",
    "orijinal": "Antalya’da Yağmur Mesaisi! Meteoroloji’den Sağanak Uyarısı: İlçe İlçe Hava Durumu"
+  },
+  {
+   "zaman": "2026-12-22T11:43:44.718278+03:00",
+   "baslik": "Serik Çandır'da servis minibüsü tırla çarpıştı: 3 yaralı",
+   "kaynak": "Canlı Gaste",
+   "orijinal": "Antalya’da Servis Minibüsü ile Tır Çarpıştı: 3 Öğrenci Yaralı"
   }
  ],
  "fotolar": [
@@ -563,6 +576,7 @@
   "pixabay-14824",
   "pixabay-502970",
   "pixabay-6281973",
-  "pixabay-455120"
+  "pixabay-455120",
+  "pixabay-10399093"
  ]
 }
