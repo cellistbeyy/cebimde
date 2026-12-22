@@ -14,6 +14,46 @@ KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
+def mod():
+    """motor/mod.txt: 'make' = Make ile otomatik paylaş, 'manuel' = paylaşım kutusuna düşür (elle paylaşılır)."""
+    try:
+        return (KOK / "motor" / "mod.txt").read_text(encoding="utf-8").strip().lower() or "make"
+    except OSError:
+        return "make"
+
+
+def manuel_kaydet(veri, dosya):
+    """Gönderiyi cikti/manuel/ klasörüne yazar; paylaşım kutusu sayfası buradan okur."""
+    import subprocess
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    depo = os.environ.get("GITHUB_REPOSITORY", "cellistbeyy/cebimde")
+    simdi = datetime.now(ZoneInfo("Europe/Istanbul"))
+    tur = Path(dosya).stem.replace("son-", "")
+    kayit = {"zaman": simdi.isoformat(timespec="seconds"), "tur": tur, "caption": veri.get("caption", "")}
+    if veri.get("tur") == "reel":
+        kayit["video"] = f"https://raw.githubusercontent.com/{depo}/main/{veri['dosya']}"
+    else:
+        kayit["gorsel"] = veri.get("photo_url")
+        if veri.get("story_url") and veri.get("story_url") != veri.get("photo_url"):
+            kayit["hikaye"] = veri["story_url"]
+    klasor = KOK / "cikti" / "manuel"
+    klasor.mkdir(parents=True, exist_ok=True)
+    yol = klasor / f"{simdi:%Y%m%d-%H%M%S}-{tur}.json"
+    yol.write_text(json.dumps(kayit, ensure_ascii=False, indent=1), encoding="utf-8")
+    for komut in (["git", "add", str(yol)], ["git", "commit", "-m", f"Paylasim kutusu: {tur}"]):
+        subprocess.run(komut, cwd=KOK, capture_output=True)
+    for i in range(6):
+        if subprocess.run(["git", "pull", "--rebase", "-q"], cwd=KOK, capture_output=True).returncode == 0 and \
+                subprocess.run(["git", "push", "-q"], cwd=KOK, capture_output=True).returncode == 0:
+            break
+        subprocess.run(["git", "rebase", "--abort"], cwd=KOK, capture_output=True)
+        time.sleep(5 * (i + 1))
+    else:
+        sys.exit("Paylaşım kutusuna yazılamadı (git push).")
+    print("Paylaşım kutusuna eklendi:", yol.name)
+
+
 def main(dosya="cikti/son-elektrik.json"):
     veri = json.loads((KOK / dosya).read_text(encoding="utf-8"))
     if not veri.get("paylas"):
@@ -21,6 +61,12 @@ def main(dosya="cikti/son-elektrik.json"):
         return
     if os.environ.get("PAYLAS") != "1":
         print("Deneme modu: gönderi hazır ama Instagram'a yollanmadı.")
+        return
+    if mod() == "manuel":
+        manuel_kaydet(veri, dosya)
+        if veri.get("gunluk"):
+            import gunluk
+            gunluk.isaretle(veri["gunluk"])
         return
     url, anahtar = os.environ.get("MAKE_WEBHOOK_URL"), os.environ.get("MAKE_API_KEY")
     if veri.get("tur") == "reel":

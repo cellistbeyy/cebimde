@@ -32,12 +32,6 @@ if (s == 17 and simdi.minute >= 30) or s == 18:   # ~17:30 akşam trafik; olmazs
 if s in (19, 20, 21, 22):    # ~19:40 hedef; Gemini hata verirse sonraki turlarda tekrar dener
     calisacak.append("reels.yml")
 
-# Geçici duraklatma: Instagram istek sınırı (Make, kod 4) kalkana kadar Make'e gönderim yok
-DURAKLAT_BITIS = datetime(2026, 12, 22, 16, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
-if simdi < DURAKLAT_BITIS:
-    calisacak = [w for w in calisacak if w == "hava.yml"]
-    print("Paylaşımlar 16:00'ya kadar duraklatıldı.")
-
 print(f"Saat {simdi:%H:%M} (TR) -> {calisacak or 'çalışacak bot yok'}")
 for w in calisacak:
     r = subprocess.run(["gh", "workflow", "run", w, "-f", "paylas=1"] + ekstra.get(w, []), capture_output=True, text=True)

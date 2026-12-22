@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paylaşım kutusu · Antalya Cebimde</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef6f8;--kart:#fff;--ink:#0e2848;--gri:#5d7183;--tur:#00a2c0;--koyu:#0b5f86;--tur2:#ff7a1a;--ok:#16a34a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+header{background:linear-gradient(135deg,var(--tur),var(--koyu));color:#fff;padding:22px 16px 18px}
+header h1{font:700 26px/1.1 Poppins,sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.9;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.bar button{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.bar button.on{background:#fff;color:var(--koyu)}
+main{max-width:640px;margin:0 auto;padding:14px 12px 60px}
+button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:12px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.kart{background:var(--kart);border-radius:20px;margin:0 0 16px;overflow:hidden;box-shadow:0 2px 10px rgba(14,40,72,.08)}
+.kart.bitti{opacity:.5}
+.ust{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.etiket{font:700 13px Inter;color:#fff;background:var(--tur2);border-radius:20px;padding:4px 12px}
+.zaman{color:var(--gri);font-size:14px}
+.medya img,.medya video{width:100%;display:block;background:#dde8ee}
+.metin{padding:12px 14px;white-space:pre-wrap;font-size:14px;max-height:160px;overflow:auto;border-top:1px solid #e6eef2}
+.dugmeler{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 14px}
+.dugmeler .tam{grid-column:1/-1}
+.ana{background:var(--ink);color:#fff}
+.ikincil{background:#e3eff4;color:var(--ink)}
+.bitir{background:var(--ok);color:#fff}
+.kart.bitti .bitir{background:#cfd8dc;color:var(--ink)}
+.bos{text-align:center;color:var(--gri);padding:40px 10px}
+.not{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.not.goster{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Paylaşım kutusu</h1>
+  <p id="ozet">Yükleniyor…</p>
+  <div class="bar">
+    <button id="yenile">Yenile</button>
+    <button id="f-bekleyen" class="on">Bekleyenler</button>
+    <button id="f-hepsi">Hepsi</button>
+  </div>
+</header>
+<main id="liste"><p class="bos">Gönderiler yükleniyor…</p></main>
+<div class="not" id="not"></div>
+<script>
+{
+const DEPO = "cellistbeyy/cebimde";
+const ETIKET = {haber:"Haber", elektrik:"Elektrik kesintisi", eczane:"Nöbetçi eczane", trafik:"Trafik",
+  magazin:"Magazin", turkiye:"Son dakika", reels:"Reels", haftalik:"Haftalık etkinlik"};
+let kayitlar = [], filtre = "bekleyen";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bitenler = () => { try { return JSON.parse(localStorage.getItem("paylasildi") || "{}"); } catch { return {}; } };
+const kaydet = b => { try { localStorage.setItem("paylasildi", JSON.stringify(b)); } catch {} };
+const bildir = m => { const n = $("not"); n.textContent = m; n.classList.add("goster"); clearTimeout(bildir.t); bildir.t = setTimeout(() => n.classList.remove("goster"), 2200); };
+
+async function yukle() {
+  $("ozet").textContent = "Yükleniyor…";
+  try {
+    const r = await fetch(`https://api.github.com/repos/${DEPO}/contents/cikti/manuel?ref=main&t=${Date.now()}`, {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    const dosyalar = (await r.json()).filter(d => d.name.endsWith(".json")).sort((a, b) => b.name.localeCompare(a.name)).slice(0, 40);
+    kayitlar = await Promise.all(dosyalar.map(async d => {
+      try {
+        const k = await (await fetch(`https://raw.githubusercontent.com/${DEPO}/main/cikti/manuel/${d.name}?t=${d.sha}`)).json();
+        return {...k, id: d.name};
+      } catch { return null; }
+    }));
+    kayitlar = kayitlar.filter(Boolean);
+    ciz();
+  } catch (e) {
+    $("ozet").textContent = "Liste alınamadı. Biraz sonra Yenile'ye bas.";
+  }
+}
+
+function ciz() {
+  const b = bitenler();
+  const bekleyen = kayitlar.filter(k => !b[k.id]).length;
+  $("ozet").textContent = bekleyen ? `${bekleyen} gönderi paylaşılmayı bekliyor` : "Bekleyen gönderi yok";
+  document.title = (bekleyen ? `(${bekleyen}) ` : "") + "Paylaşım kutusu";
+  const liste = kayitlar.filter(k => filtre === "hepsi" || !b[k.id]);
+  if (!liste.length) { $("liste").innerHTML = `<p class="bos">${filtre === "hepsi" ? "Henüz gönderi yok." : "Hepsi paylaşıldı."}</p>`; return; }
+  $("liste").innerHTML = liste.map((k, i) => {
+    const z = new Date(k.zaman);
+    const saat = isNaN(z) ? "" : z.toLocaleString("tr-TR", {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"});
+    const medya = k.video ? `<video src="${esc(k.video)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(k.gorsel)}" alt="" loading="lazy">`;
+    return `<article class="kart${b[k.id] ? " bitti" : ""}" data-id="${esc(k.id)}">
+      <div class="ust"><span class="etiket">${esc(ETIKET[k.tur] || k.tur)}</span><span class="zaman">${esc(saat)}</span></div>
+      <div class="medya">${medya}</div>
+      <div class="metin">${esc(k.caption)}</div>
+      <div class="dugmeler">
+        <button class="ana tam" data-is="paylas">Açıklamayı kopyala + Instagram'da aç</button>
+        <button class="ikincil" data-is="kopyala">Açıklamayı kopyala</button>
+        <button class="ikincil" data-is="indir">${k.video ? "Videoyu indir" : "Görseli indir"}</button>
+        ${k.hikaye ? `<button class="ikincil tam" data-is="hikaye">Hikâye görselini indir</button>` : ""}
+        <button class="bitir tam" data-is="bitti">${b[k.id] ? "Paylaşılmadı olarak işaretle" : "Paylaştım ✓"}</button>
+      </div></article>`;
+  }).join("");
+}
+
+async function kopyala(k) {
+  try { await navigator.clipboard.writeText(k.caption); bildir("Açıklama kopyalandı"); return true; }
+  catch { bildir("Kopyalanamadı, metne basılı tutup kopyala"); return false; }
+}
+
+async function dosyaAl(url, ad) {
+  const r = await fetch(url);
+  const blob = await r.blob();
+  const tip = ad.endsWith(".mp4") ? "video/mp4" : "image/jpeg";
+  return new File([blob], ad, {type: tip});
+}
+
+async function indir(url, ad) {
+  bildir("İndiriliyor…");
+  try {
+    const f = await dosyaAl(url, ad);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(f); a.download = ad;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    bildir("İndirildi");
+  } catch { window.open(url, "_blank"); }
+}
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.id === "yenile") return yukle();
+  if (t.id === "f-bekleyen" || t.id === "f-hepsi") {
+    filtre = t.id === "f-hepsi" ? "hepsi" : "bekleyen";
+    $("f-bekleyen").classList.toggle("on", filtre === "bekleyen"); $("f-hepsi").classList.toggle("on", filtre === "hepsi");
+    return ciz();
+  }
+  const kart = t.closest(".kart"); if (!kart) return;
+  const k = kayitlar.find(x => x.id === kart.dataset.id); if (!k) return;
+  const ad = k.id.replace(".json", k.video ? ".mp4" : ".jpg");
+  const is = t.dataset.is;
+  if (is === "kopyala") kopyala(k);
+  if (is === "indir") indir(k.video || k.gorsel, ad);
+  if (is === "hikaye") indir(k.hikaye, ad.replace(".jpg", "-hikaye.jpg"));
+  if (is === "bitti") { const b = bitenler(); if (b[k.id]) delete b[k.id]; else b[k.id] = Date.now(); kaydet(b); ciz(); }
+  if (is === "paylas") {
+    await kopyala(k);
+    try {
+      const f = await dosyaAl(k.video || k.gorsel, ad);
+      if (navigator.canShare && navigator.canShare({files: [f]})) {
+        await navigator.share({files: [f]});
+        bildir("Instagram'ı seç, açıklamayı yapıştır");
+      } else { indir(k.video || k.gorsel, ad); }
+    } catch (err) { if (err && err.name !== "AbortError") indir(k.video || k.gorsel, ad); }
+  }
+});
+
+yukle();
+setInterval(yukle, 180000);
+}
+</script>
+</body>
+</html>
