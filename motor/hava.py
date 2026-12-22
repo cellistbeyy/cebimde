@@ -4,6 +4,7 @@ Veri: Open-Meteo (anahtar gerektirmez). Çıktı: cikti/hava-hikaye.jpg (her gü
 Kullanım: python motor/hava.py   (deneme için: python motor/hava.py ornek)
 """
 import math
+import os
 import shutil
 import sys
 from datetime import datetime
@@ -242,6 +243,15 @@ def main():
     gorsel(v, simdi, dosya)
     shutil.copy(dosya, CIKTI / "hava-hikaye.jpg")
     print("Hava hikâyesi hazır:", dosya.name)
+    # Paylaşım kutusuna ekle (günde bir kez); iş akışı cikti/ klasörünü depoya kaydediyor
+    kutu = CIKTI / "manuel"
+    kutu.mkdir(exist_ok=True)
+    if not list(kutu.glob(f"{simdi:%Y%m%d}-*-hava.json")) and not (len(sys.argv) > 1 and sys.argv[1] == "ornek"):
+        import json
+        depo = os.environ.get("GITHUB_REPOSITORY", "cellistbeyy/cebimde")
+        (kutu / f"{simdi:%Y%m%d-%H%M%S}-hava.json").write_text(json.dumps({
+            "zaman": simdi.isoformat(timespec="seconds"), "tur": "hava", "caption": "",
+            "gorsel": f"https://raw.githubusercontent.com/{depo}/main/cikti/{dosya.name}"}, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

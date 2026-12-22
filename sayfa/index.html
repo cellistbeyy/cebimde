@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paylaşım kutusu · Antalya Cebimde</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b5f86">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +58,7 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
 {
 const DEPO = "cellistbeyy/cebimde";
 const ETIKET = {haber:"Haber", elektrik:"Elektrik kesintisi", eczane:"Nöbetçi eczane", trafik:"Trafik",
-  magazin:"Magazin", turkiye:"Son dakika", reels:"Reels", haftalik:"Haftalık etkinlik"};
+  magazin:"Magazin", turkiye:"Son dakika", reels:"Reels", haftalik:"Haftalık etkinlik", hava:"Hava durumu · hikâye"};
 let kayitlar = [], filtre = "bekleyen";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -95,11 +99,11 @@ function ciz() {
     return `<article class="kart${b[k.id] ? " bitti" : ""}" data-id="${esc(k.id)}">
       <div class="ust"><span class="etiket">${esc(ETIKET[k.tur] || k.tur)}</span><span class="zaman">${esc(saat)}</span></div>
       <div class="medya">${medya}</div>
-      <div class="metin">${esc(k.caption)}</div>
+      ${k.caption ? `<div class="metin">${esc(k.caption)}</div>` : ""}
       <div class="dugmeler">
-        <button class="ana tam" data-is="paylas">Açıklamayı kopyala + Instagram'da aç</button>
-        <button class="ikincil" data-is="kopyala">Açıklamayı kopyala</button>
-        <button class="ikincil" data-is="indir">${k.video ? "Videoyu indir" : "Görseli indir"}</button>
+        <button class="ana tam" data-is="paylas">${k.caption ? "Açıklamayı kopyala + Instagram'da aç" : "Instagram'da aç (hikâyeye ekle)"}</button>
+        ${k.caption ? `<button class="ikincil" data-is="kopyala">Açıklamayı kopyala</button>` : ""}
+        <button class="ikincil${k.caption ? "" : " tam"}" data-is="indir">${k.video ? "Videoyu indir" : "Görseli indir"}</button>
         ${k.hikaye ? `<button class="ikincil tam" data-is="hikaye">Hikâye görselini indir</button>` : ""}
         <button class="bitir tam" data-is="bitti">${b[k.id] ? "Paylaşılmadı olarak işaretle" : "Paylaştım ✓"}</button>
       </div></article>`;
@@ -147,12 +151,12 @@ document.addEventListener("click", async e => {
   if (is === "hikaye") indir(k.hikaye, ad.replace(".jpg", "-hikaye.jpg"));
   if (is === "bitti") { const b = bitenler(); if (b[k.id]) delete b[k.id]; else b[k.id] = Date.now(); kaydet(b); ciz(); }
   if (is === "paylas") {
-    await kopyala(k);
+    if (k.caption) await kopyala(k);
     try {
       const f = await dosyaAl(k.video || k.gorsel, ad);
       if (navigator.canShare && navigator.canShare({files: [f]})) {
         await navigator.share({files: [f]});
-        bildir("Instagram'ı seç, açıklamayı yapıştır");
+        bildir(k.caption ? "Instagram'ı seç, açıklamayı yapıştır" : "Instagram'ı seç, hikâyene ekle");
       } else { indir(k.video || k.gorsel, ad); }
     } catch (err) { if (err && err.name !== "AbortError") indir(k.video || k.gorsel, ad); }
   }
@@ -160,6 +164,7 @@ document.addEventListener("click", async e => {
 
 yukle();
 setInterval(yukle, 180000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
 </body>
