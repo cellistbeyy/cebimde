@@ -165,7 +165,7 @@ class Giris:
         g = Image.new("L", (1, bh))
         for yy in range(bh):
             t = yy / bh
-            g.putpixel((0, yy), int(255 * (0.30 + 0.38 * math.exp(-((t - 0.47) / 0.22) ** 2))))
+            g.putpixel((0, yy), int(255 * (0.22 + 0.30 * math.exp(-((t - 0.64) / 0.20) ** 2))))
         kat = Image.new("RGB", (bw, bh), (12, 6, 10))
         self.zemin = Image.composite(kat, z, g.resize((bw, bh)))
         d = ImageDraw.Draw(Image.new("L", (1, 1)))
@@ -192,7 +192,7 @@ class Giris:
         x0, y0 = (bw - cw) / 2, (bh - ch) / 2
         im = self.zemin.resize((VW, VH), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
         cx = VW // 2
-        orta = int(VH * 0.45)
+        orta = int(VH * 0.64)
         ky = orta - self.kanca.height // 2
         im.paste(self.etiket, (cx - self.etiket.width // 2, ky - 120), self.etiket)
         im.paste(self.kanca, (cx - self.kanca.width // 2 + 10, ky), self.kanca)
@@ -270,16 +270,16 @@ class Haber:
             self.zaman.append(kz)
         self.alt_font = f("Poppins-Bold.ttf", 54)
         # karartma: üst şerit hafif, başlığın biraz üstünden aşağısı koyu (yazılar okunsun, fotoğraf üstte görünsün)
-        bas = max(SZ_UST + 200, self.y_baslik - (110 if self.pin else 0) - 160)
+        bas = max(SZ_UST + 200, self.y_baslik - (110 if self.pin else 0) - 40)
         son = SZ_ALT + 20
         g = Image.new("L", (1, VH))
         for yy in range(VH):
             if yy < SZ_UST + 120:
                 a = 0.40 * (1 - yy / (SZ_UST + 120))
             elif yy < son:
-                a = 0.80 * min(1.0, max(0.0, (yy - bas) / 220))
+                a = 0.72 * min(1.0, max(0.0, (yy - bas) / 300))
             else:   # yazı bloğunun altında fotoğraf yine görünsün (boş koyu alan kalmasın)
-                a = 0.92 - 0.30 * min(1.0, (yy - son) / 240)
+                a = 0.66 - 0.30 * min(1.0, (yy - son) / 240)
             g.putpixel((0, yy), int(255 * min(0.95, a)))
         self.ort = Image.new("RGBA", (VW, VH), KOYU_KIRMIZI + (255,))
         self.ort.putalpha(g.resize((VW, VH)))
