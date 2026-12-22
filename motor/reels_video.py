@@ -148,44 +148,56 @@ def kart(no, h, foto, gen=SZ_GEN, yuk=220):
 
 
 class Giris:
-    """İlk kare = kanca. Logo/selam yok: en çarpıcı bilgi 0. saniyeden ekranda, altında 3 haberin kartı."""
+    """İlk kare = kapak. 1. haberin fotoğrafı tam ekran, ortada dev kanca yazısı. 0. saniyeden tam görünür;
+    Reels kapağı da bu kare olur (profil ızgarasında boş kutu görünmez)."""
 
     def __init__(self, tarih, sure_sn, haberler, fotolar, ekran_kancasi):
+        from PIL import ImageEnhance
         self.sure = sure_sn
-        self.zemin = gecis_zemin(TURKUAZ, KOYU)
-        d = ImageDraw.Draw(self.zemin)
+        bw, bh = int(VW * 1.12), int(VH * 1.12)
+        foto = fotolar[0] if fotolar else None
+        if foto:
+            z = kapla(Image.open(foto).convert("RGB"), bw, bh)
+            z = ImageEnhance.Color(ImageEnhance.Contrast(z).enhance(1.12)).enhance(1.2)
+        else:
+            z = _bos_zemin(bw, bh)
+        # okunurluk için ortası koyu, kenarlar fotoğraf
+        g = Image.new("L", (1, bh))
+        for yy in range(bh):
+            t = yy / bh
+            g.putpixel((0, yy), int(255 * (0.30 + 0.38 * math.exp(-((t - 0.47) / 0.22) ** 2))))
+        kat = Image.new("RGB", (bw, bh), (12, 6, 10))
+        self.zemin = Image.composite(kat, z, g.resize((bw, bh)))
+        d = ImageDraw.Draw(Image.new("L", (1, 1)))
         etiket = f"GÜNÜN 3 HABERİ · {tarih}"
-        ef = f("Inter-Bold.otf", 30)
-        ew = yazi_genislik(d, etiket, ef) + 48
-        self.etiket = Image.new("RGBA", (int(ew), 62), (0, 0, 0, 0))
-        ImageDraw.Draw(self.etiket).rounded_rectangle((0, 0, ew - 1, 61), radius=31, fill=TURUNCU)
-        ImageDraw.Draw(self.etiket).text((ew / 2, 31), etiket, font=ef, fill=BEYAZ, anchor="mm")
+        ef = f("Inter-Bold.otf", 34)
+        ew = yazi_genislik(d, etiket, ef) + 56
+        self.etiket = Image.new("RGBA", (int(ew), 70), (0, 0, 0, 0))
+        ImageDraw.Draw(self.etiket).rounded_rectangle((0, 0, ew - 1, 69), radius=35, fill=TURUNCU)
+        ImageDraw.Draw(self.etiket).text((ew / 2, 35), etiket, font=ef, fill=BEYAZ, anchor="mm")
         metin = tr_buyuk(ekran_kancasi)
-        for boyut in (96, 88, 80, 72, 64):
+        for boyut in (128, 116, 104, 94, 84, 76):
             kf = f("Poppins-Bold.ttf", boyut)
             sat = sar(d, metin, kf, SZ_GEN)
-            if len(sat) <= 3:
+            if len(sat) <= 4:
                 break
-        self.kanca = katman_metin(sat[:3], kf, BEYAZ, int(boyut * 1.1))
-        self.kartlar = [kart(i + 1, h, fotolar[i]) for i, h in enumerate(haberler)]
+        self.kanca = katman_metin(sat[:4], kf, BEYAZ, int(boyut * 1.08), ortala=True)
+        self.sari = Image.new("RGBA", (200, 14), SARI + (255,))
+        self.ipucu = katman_metin(["3 haber · 30 saniye"], f("Inter-Bold.otf", 40), (255, 230, 120), 50, ortala=True)
 
     def kare(self, t):
-        im = self.zemin.copy()
-        toplam = 62 + 30 + self.kanca.height + 30 + len(self.kartlar) * 236
-        ust = max(SZ_UST, int((VH - toplam) / 2) - 40)
-        im.paste(self.etiket, (SZ_SOL, ust), self.etiket)
-        # kanca 0. karede tam görünür, sadece hafifçe büyüyerek oturur (hareket ilk karede başlar)
-        olc = 1.04 - 0.04 * yumusak(t / 0.6)
-        kk = self.kanca.resize((int(self.kanca.width * olc), int(self.kanca.height * olc)))
-        im.paste(kk, (SZ_SOL, ust + 92), kk)
-        y0 = ust + 92 + self.kanca.height + 30
-        for i, k in enumerate(self.kartlar):
-            ka = yumusak((t - 0.15 - i * 0.18) / 0.35)
-            if ka <= 0:
-                continue
-            ky = y0 + i * 236
-            kk = saydam(k, ka)
-            im.paste(kk, (int(SZ_SOL + 500 * (1 - ka)), ky), kk)
+        bw, bh = self.zemin.size
+        z = 1.0 + 0.06 * min(1.0, t / max(0.5, self.sure))
+        cw, ch = bw / z, bh / z
+        x0, y0 = (bw - cw) / 2, (bh - ch) / 2
+        im = self.zemin.resize((VW, VH), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
+        cx = VW // 2
+        orta = int(VH * 0.45)
+        ky = orta - self.kanca.height // 2
+        im.paste(self.etiket, (cx - self.etiket.width // 2, ky - 120), self.etiket)
+        im.paste(self.kanca, (cx - self.kanca.width // 2 + 10, ky), self.kanca)
+        im.paste(self.sari, (cx - 100, ky + self.kanca.height + 10), self.sari)
+        im.paste(self.ipucu, (cx - self.ipucu.width // 2 + 10, ky + self.kanca.height + 50), self.ipucu)
         return im
 
 
@@ -202,19 +214,21 @@ class Haber:
                 im_ = ImageEnhance.Color(im_).enhance(1.18)
                 return Image.blend(im_, Image.new("RGB", (bw, bh), KIRMIZI), 0.05)
             self.gorseller = [_canli(x) for x in fotolar]
+            while len(self.gorseller) < 3:   # 3'ten az bulunduysa aynı görsel farklı hareketle tekrar
+                self.gorseller.append(self.gorseller[len(self.gorseller) % len(fotolar)])
         else:
             self.gorseller = [_bos_zemin(bw, bh)]
         d = ImageDraw.Draw(Image.new("L", (1, 1)))
         # rozet
         self.rozet = Image.new("RGBA", (SZ_GEN, 84), (0, 0, 0, 0))
         rd = ImageDraw.Draw(self.rozet)
-        rd.ellipse((0, 0, 83, 83), fill=BEYAZ)
-        rd.text((42, 43), str(sira), font=f("Poppins-Bold.ttf", 52), fill=KIRMIZI, anchor="mm")
+        rd.rounded_rectangle((0, 0, 150, 83), radius=42, fill=BEYAZ)
+        rd.text((75, 43), f"{sira}/{toplam}", font=f("Poppins-Bold.ttf", 48), fill=KIRMIZI, anchor="mm")
         kat = tr_buyuk(h.get("kategori") or "GÜNDEM")
         kf = f("Inter-Bold.otf", 30)
         kw = yazi_genislik(rd, kat, kf) + 48
-        rd.rounded_rectangle((100, 14, 100 + kw, 70), radius=28, fill=KIRMIZI)
-        rd.text((100 + kw / 2, 42), kat, font=kf, fill=BEYAZ, anchor="mm")
+        rd.rounded_rectangle((166, 14, 166 + kw, 70), radius=28, fill=KIRMIZI)
+        rd.text((166 + kw / 2, 42), kat, font=kf, fill=BEYAZ, anchor="mm")
         self.pin = pin_katmani(h["ilce"]) if h.get("ilce") else None
         for boyut in (66, 60, 56, 52):
             bf = f("Poppins-Bold.ttf", boyut)
@@ -286,7 +300,8 @@ class Haber:
         return k
 
     def _arka(self, t):
-        vurus = int(t // VURUS)
+        VURUS = self.sure / 3   # her haberde 3 görsel eşit sürede değişir
+        vurus = min(2, int(t // VURUS))
         img = self.gorseller[vurus % len(self.gorseller)]
         yerel = (t - vurus * VURUS) / VURUS
         bw, bh = img.size
@@ -430,7 +445,7 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
     for i, h in enumerate(haberler):
         fl = fotolar[i] if isinstance(fotolar[i], (list, tuple)) else [fotolar[i]]
         sahneler.append(Haber(i + 1, len(haberler), h, fl, sureler[i + 1] + PAD, ses_metinleri[i + 1]))
-    sahneler.append(Kapanis(sureler[-1] + PAD + 0.6))
+    sahneler.append(Kapanis(sureler[-1] + PAD + 0.3))
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{VW}x{VH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
                           "-crf", "24", "-pix_fmt", "yuv420p", str(sessiz)], stdin=subprocess.PIPE)

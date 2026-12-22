@@ -83,7 +83,7 @@ JSON:
 {{"uygun": true/false,
  "basliklar": [{{"formul": "kalıp adı", "metin": "ekranda görünecek, en fazla 55 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
  "baslik": "adaylardan en iyisi",
- "seslendirme": "spikerin okuyacağı 2 kısa cümle, toplam 22-30 kelime, konuşma dilinde akıcı Türkçe; rakamları okunuşlarıyla yaz (ör. 'on milyon lira')",
+ "seslendirme": "spikerin okuyacağı 2 kısa cümle, toplam 15-20 kelime, en önemli bilgi ilk cümlede, konuşma dilinde akıcı Türkçe; rakamları okunuşlarıyla yaz (ör. 'on milyon lira')",
  "kategori": "{'/'.join(KATEGORILER)} içinden biri",
  "ilce": "{', '.join(ILCELER)} içinden biri ya da boş",
  "vurgu": {{"deger": "metindeki EN çarpıcı somut bilgi, en fazla 3 kelime (ör. '10,8 milyon TL', '4,1 büyüklüğünde', '27 lojman'); yoksa boş", "etiket": "bu bilginin ne olduğu, en fazla 4 kelime (ör. 'kesilen toplam ceza')"}},
@@ -128,7 +128,7 @@ def main():
             icerik["baslik"] = h["baslik"][:70]
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
         fotolar = []
-        for _ in range(2):   # her ~4 sn'de görüntü değişsin diye 2 fotoğraf
+        for _ in range(3):   # her haberde 3 görsel (3 haberde 9 görsel)
             foto = foto_bul(sorgular, kullanilan_foto, kontrol=gorsel_kontrolcusu(icerik["baslik"], "ciddi"), en_fazla_kontrol=4)
             if not foto:
                 break
@@ -149,7 +149,7 @@ def main():
             "Bu 3 Antalya haberinden 'Günün 3 Haberi' Reels videosunun AÇILIŞ KANCASINI yaz.\n"
             "Video ilk 2 saniyede izleyiciyi tutmalı. Selam, 'bu videoda', 'merhaba' YOK.\n"
             "En çarpıcı somut bilgiyle (sayı, yer) doğrudan aç; sadece haberlerde olan bilgiyi kullan, abartma.\n"
-            "TEK bir habere odaklan, üç haberi sayma/özetleme (haberler zaten sırayla okunacak). Tek cümle.\n"
+            "YALNIZCA İLK habere (listedeki 1. habere) odaklan; diğerlerini sayma. Kanca bitince doğrudan o haber okunacak. Tek cümle.\n"
             + kanca.KURALLAR + "\nHaberler:\n" + ozet + "\n"
             'JSON: {"ses": "spikerin ilk cümlesi, en fazla 14 kelime, rakamları okunuşuyla", '
             '"ekran": "ekrandaki dev yazı, en fazla 6 kelime, rakamlar rakamla"}')
@@ -159,14 +159,15 @@ def main():
     except Exception as e:
         print("Kanca üretilemedi:", e)
         kk = {}
-    ekran_kancasi = (kk.get("ekran") or secilen[0]["baslik"])[:48]
+    ekran_kancasi = (kk.get("ekran") or secilen[0]["baslik"])[:60]
     ses_kanca = (kk.get("ses") or "").strip()
     # Kanca uzun ya da birden fazla cümleyse (haberleri baştan sayıyorsa) kullanma
     ilk = re.split(r"(?<=[.!?])\s+", ses_kanca)[0] if ses_kanca else ""
     ses_kanca = ilk if 3 <= len(ilk.split()) <= 16 else ""
     print("Kanca:", ekran_kancasi, "|", ses_kanca)
-    metinler = [(ses_kanca + " " if ses_kanca else "") + "Antalya'da bugün konuşulan üç haber."]
-    gecisler = ["İlk olarak, ", "Gelelim ikinci habere. ", "Ve son olarak, "]
+    # Giriş cümlesi yok: kanca ilk saniyede, ardından doğrudan 1. haber
+    metinler = [ses_kanca or secilen[0]["baslik"].rstrip(".") + "."]
+    gecisler = ["", "İkinci haber. ", "Ve son haber. "]
     for i, s in enumerate(secilen):
         metinler.append(gecisler[i] + s["seslendirme"].strip())
     metinler += [f"{SLOGAN_UST} {SLOGAN_ALT} Takip et."]
@@ -188,7 +189,7 @@ def main():
     kredi = [f["kredi"] for s in secilen for f in s["fotolar"]]
     if kredi:
         satirlar.append("Temsili görseller: " + "; ".join(k.replace("Görsel: ", "") for k in kredi))
-    satirlar += ["", "Her akşam Antalya'nın günü 1 dakikada burada. Takip et 📍", ""]
+    satirlar += ["", "Her akşam Antalya'nın günü 30 saniyede burada. Takip et 📍", ""]
     etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde"] + [etiket(s["ilce"]) for s in secilen if s.get("ilce")]
     satirlar.append(" ".join(kanca.etiket_sinirla(etiketler)))
     sonuc_yolu.write_text(json.dumps({
