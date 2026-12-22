@@ -21,6 +21,8 @@ if s in (17, 18, 19, 20):    # ~17:30 hedef; olmazsa 21:00'e kadar tekrar dener
 if simdi.weekday() == 0 and s in (10, 11):   # pazartesi ~10:00 haftalık etkinlik listesi
     calisacak.append("haftalik.yml")
 ekstra = {}
+if (s == 6 and simdi.minute >= 30) or s == 7:     # ~06:30 hava durumu hikâye görseli (paylaşılmaz, hazırlanır)
+    calisacak.append("hava.yml")
 if (s == 7 and simdi.minute >= 30) or s == 8:     # ~07:30 sabah trafik; olmazsa 09:00'a kadar tekrar
     calisacak.append("trafik.yml")
     ekstra["trafik.yml"] = ["-f", "mod=sabah"]
