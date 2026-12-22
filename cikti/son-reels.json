@@ -2,108 +2,108 @@
   "paylas": true,
   "tur": "reel",
   "gunluk": "reels",
-  "dosya": "cikti/reels-20261222-0215.mp4",
-  "sure": 53.3,
-  "caption": "Antalya'da bugün: Pegasus, Antalya’dan Rotterdam’a Direkt Uçuş Başlatıyor; 15 ilçede 136 okula 7 bin 500 spor malzemesi; Antalya'da üç meslek grubunda 303 işçi alımı.\n\nAntalya haberleri, 22 Aralık Salı:\n1. Pegasus, Antalya’dan Rotterdam’a Direkt Uçuş Başlatıyor (Muratpaşa)\n2. 15 ilçede 136 okula 7 bin 500 spor malzemesi\n3. Antalya'da üç meslek grubunda 303 işçi alımı\n\nKaynaklar: HavaSosyalMedya, Yeni Alanya, Akdeniz Gerçek\nTemsili görseller: rauschenberger / Pixabay; InsightPhotography / Pixabay; Up-Free / Pixabay; markusweber93 / Pixabay; djedj / Pixabay; corgaasbeek / Pixabay\n\nHer akşam Antalya'nın günü 1 dakikada burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #muratpasa",
+  "dosya": "cikti/reels-20261222-0936.mp4",
+  "sure": 42.9,
+  "caption": "Antalya'da bugün: Bodrum-Kaş arasında 74 km/saat fırtına bekleniyor; ANTALYA TÜRK OCAĞI'NDA NARDUGAN BAYRAMI COŞKUSU; 24 milyon liralık havuz yenilemesi bitiyor.\n\nAntalya haberleri, 22 Aralık Salı:\n1. Bodrum-Kaş arasında 74 km/saat fırtına bekleniyor\n2. ANTALYA TÜRK OCAĞI'NDA NARDUGAN BAYRAMI COŞKUSU (Muratpaşa)\n3. 24 milyon liralık havuz yenilemesi bitiyor (Muratpaşa)\n\nKaynaklar: Akdeniz Gerçek, Antalya Son Haber, Saray Medya\nTemsili görseller: Pexels / Pixabay; Pexels / Pixabay; wal_172619 / Pixabay; analogicus / Pixabay\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #muratpasa",
   "haberler": [
     {
       "uygun": true,
       "basliklar": [
         {
-          "formul": "ZAMAN",
-          "metin": "19 Nisan 2027'de Rotterdam'a uçuş başlıyor"
-        },
-        {
-          "formul": "YER + OLAY",
-          "metin": "Antalya'dan Rotterdam'a direkt uçuş"
-        },
-        {
           "formul": "RAKAM",
-          "metin": "Haftada 4 gün karşılıklı sefer yapılacak"
-        }
-      ],
-      "baslik": "Pegasus, Antalya’dan Rotterdam’a Direkt Uçuş Başlatıyor",
-      "seslendirme": "Pegasus, on dokuz Nisan iki bin yirmi yedi tarihinde Antalya'dan Rotterdam'a direkt uçuşlara başlıyor. Seferler pazartesi, çarşamba, cuma ve pazar günleri yapılacak.",
-      "kategori": "Ulaşım",
-      "ilce": "Muratpaşa",
-      "vurgu": {
-        "deger": "19 Nisan 2027",
-        "etiket": "uçuş başlangıç tarihi"
-      },
-      "gorsel": [
-        "airplane taking off runway",
-        "commercial airliner in sky",
-        "modern airport terminal view"
-      ],
-      "kaynak": "HavaSosyalMedya",
-      "adres": "https://havasosyalmedya.com/pegasus-antalyadan-rotterdama-direkt-ucus-baslatiyor/",
-      "orijinal": "Pegasus, Antalya’dan Rotterdam’a Direkt Uçuş Başlatıyor"
-    },
-    {
-      "uygun": true,
-      "basliklar": [
-        {
-          "formul": "RAKAM",
-          "metin": "15 ilçede 136 okula 7 bin 500 spor malzemesi"
+          "metin": "Bodrum-Kaş arasında 74 km/saat fırtına bekleniyor"
         },
         {
           "formul": "DOĞRUDAN ETKİ",
-          "metin": "Antalya'da öğrencilere futbol, basketbol ve tenis desteği"
-        },
-        {
-          "formul": "YER + OLAY",
-          "metin": "Antalya genelinde okullara spor malzemesi dağıtıldı"
-        }
-      ],
-      "baslik": "15 ilçede 136 okula 7 bin 500 spor malzemesi",
-      "seslendirme": "Antalya Büyükşehir Belediyesi, on beş ilçedeki yüz otuz altı okulda yedi bin beş yüz adet spor malzemesi dağıttı. Öğrenciler futbol, basketbol ve voleybol malzemelerine kavuştu.",
-      "kategori": "Eğitim",
-      "ilce": "",
-      "vurgu": {
-        "deger": "7 bin 500",
-        "etiket": "spor malzemesi desteği"
-      },
-      "gorsel": [
-        "school sports equipment",
-        "students playing sports school yard",
-        "basketball volleyball balls school"
-      ],
-      "kaynak": "Yeni Alanya",
-      "adres": "https://www.yenialanya.com/gelecegin-sporcularina-malzeme-destegi",
-      "orijinal": "Antalya okullara spor malzemesi desteği: 7.500 adet"
-    },
-    {
-      "uygun": true,
-      "basliklar": [
-        {
-          "formul": "RAKAM",
-          "metin": "Antalya'da üç meslek grubunda 303 işçi alımı"
+          "metin": "Alanya, Demre ve Kaş 21 dereceyi görecek"
         },
         {
           "formul": "ZAMAN",
-          "metin": "Başvurular 22-28 Aralık 2026 tarihlerinde"
-        },
-        {
-          "formul": "DOĞRUDAN ETKİ",
-          "metin": "Sağlık sektöründe çalışmak isteyenlere 303 kadro"
+          "metin": "Sağanak yağışlar akşam saatlerinde kentten çekiliyor"
         }
       ],
-      "baslik": "Antalya'da üç meslek grubunda 303 işçi alımı",
-      "seslendirme": "Sağlık Bakanlığı tarafından Antalya'daki sağlık kuruluşları için üç yüz üç sürekli işçi kadrosu ayrıldı. Başvurular İŞKUR üzerinden yirmi iki yirmi sekiz Aralık iki bin yirmi altı tarihleri arasında yapılacak.",
-      "kategori": "Sağlık",
+      "baslik": "Bodrum-Kaş arasında 74 km/saat fırtına bekleniyor",
+      "seslendirme": "Antalya'da 22 Aralık Salı günü sağanak yağış bekleniyor. Hava sıcaklıkları bir ila iki derece azalırken denizlerde fırtına riski bulunuyor.",
+      "kategori": "Hava",
       "ilce": "",
       "vurgu": {
-        "deger": "303 kişi",
-        "etiket": "toplam kontenjan"
+        "deger": "74 km/saat",
+        "etken": "fırtına hızı"
       },
       "gorsel": [
-        "hospital building exterior",
-        "iskur building sign",
-        "medical staff hallway"
+        "Antalya rainy weather street",
+        "coastal storm sea waves",
+        "heavy rain meteorological background"
       ],
       "kaynak": "Akdeniz Gerçek",
-      "adres": "https://www.akdenizgercek.com.tr/antalya/antalyaya-303-surekli-isci-alinacak-basvurular-yarin-basliyor/391942",
-      "orijinal": "Antalya’ya 303 Sürekli İşçi Alınacak! Başvurular Yarın Başlıyor"
+      "adres": "https://www.akdenizgercek.com.tr/antalya/antalyada-yagmur-mesaisi-meteorolojiden-saganak-uyarisi-ilce-ilce-hava-durumu/391947",
+      "orijinal": "Antalya’da Yağmur Mesaisi! Meteoroloji’den Sağanak Uyarısı: İlçe İlçe Hava Durumu"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "ZAMAN",
+          "metin": "21 Aralık akşamı Nardugan Bayramı kutlandı"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Türk dünyası dernekleri Nardugan'da buluştu"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Muratpaşa'da Nardugan Bayramı kutlaması"
+        }
+      ],
+      "baslik": "ANTALYA TÜRK OCAĞI'NDA NARDUGAN BAYRAMI COŞKUSU",
+      "seslendirme": "Antalya Türk Ocağı'nda yirmi bir Aralık akşamı Nardugan Bayramı kutlandı. Türk dünyasını temsil eden derneklerin katıldığı etkinlikte kültürler paylaşıldı.",
+      "kategori": "Kültür",
+      "ilce": "Muratpaşa",
+      "vurgu": {
+        "deger": "21 Aralık akşamı",
+        "etiket": "kutlama zamanı"
+      },
+      "gorsel": [
+        "cultural celebration event indoor",
+        "traditional festival gathering",
+        "turkish cultural meeting"
+      ],
+      "kaynak": "Antalya Son Haber",
+      "adres": "https://www.antalyasonhaber.com/antalya-turk-ocaginda-nardugan-bayrami-coskusu-371749h.htm",
+      "orijinal": "ANTALYA TÜRK OCAĞI'NDA NARDUGAN BAYRAMI COŞKUSU"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "24 milyon liralık havuz yenilemesi bitiyor"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Cumhuriyet Meydanı havuzunda gösteriler başlıyor"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Cumhuriyet Meydanı havuzunda son kontroller yapılıyor"
+        }
+      ],
+      "baslik": "24 milyon liralık havuz yenilemesi bitiyor",
+      "seslendirme": "Antalya Cumhuriyet Meydanı'ndaki gösteri havuzunun yenileme çalışmaları tamamlanıyor. Yirmi dört milyon üç yüz elli bir bin lira bedelli havuzda müzikli su gösterileri yapılacak.",
+      "kategori": "Belediye",
+      "ilce": "Muratpaşa",
+      "vurgu": {
+        "deger": "24 milyon 351 bin TL",
+        "etiket": "yenileme sözleşme bedeli"
+      },
+      "gorsel": [
+        "Antalya Cumhuriyet Square fountain",
+        "modern city water fountain",
+        "public square water display"
+      ],
+      "kaynak": "Saray Medya",
+      "adres": "https://www.saraymedya.com/haber/antalya-da-meydan-havuzunun-yenilemesi-tamamlaniyor_337037/",
+      "orijinal": "Antalya'da meydan havuzunun yenilemesi tamamlanıyor"
     }
   ]
 }
