@@ -463,12 +463,14 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
     muzik = KOK / "assets" / "muzik" / "just-breaking.mp3"
     girdi = ["-i", str(sessiz), "-i", str(ses)]
     if muzik.exists():
-        # Fon müziği: video boyunca döngü, kısık; spiker konuşurken biraz daha kısılır, sonda yavaşça biter.
+        # Fon müziği: video boyunca döngü, sesin ~10 dB altında; spiker konuşurken biraz kısılır, sonda yavaşça biter.
         # Seslendirmenin kendisine işlem yapılmaz (doğal kalsın).
         girdi += ["-stream_loop", "-1", "-i", str(muzik)]
         filtre = ("[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,asplit=2[v][sc];"
-                  "[2:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.16[m];"
-                  "[m][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[md];"
+                  "[2:a]aresample=48000,aformat=channel_layouts=stereo,"
+                  # müziğin kendi vuruşlarını (efekt gibi duyulan patlamaları) bastır, sonra seviyeyi yükselt
+                  "acompressor=threshold=-26dB:ratio=6:attack=5:release=250:makeup=4,volume=0.45[m];"
+                  "[m][sc]sidechaincompress=threshold=0.1:ratio=2.5:attack=40:release=500[md];"
                   f"[md]afade=t=in:d=0.3,afade=t=out:st={max(0.0, sure - 1.5):.2f}:d=1.5[mf];"
                   "[v][mf]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.97[a]")
     else:
