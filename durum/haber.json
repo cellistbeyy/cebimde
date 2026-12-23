@@ -684,7 +684,18 @@
   "461968248b9f5485": "2026-12-23T05:01:42.615114+00:00",
   "7ca6a8f04b8d7552": "2026-12-23T05:01:42.615114+00:00",
   "306c4bd67ccd27dc": "2026-12-23T05:01:42.615114+00:00",
-  "b9722d3d4c24f4bd": "2026-12-23T05:01:42.615114+00:00"
+  "b9722d3d4c24f4bd": "2026-12-23T05:01:42.615114+00:00",
+  "5cb49ae9a054c0ca": "2026-12-23T06:02:05.646550+00:00",
+  "fc50ae3ca9320bc8": "2026-12-23T06:02:05.646550+00:00",
+  "8bc791696e691fea": "2026-12-23T06:02:05.646550+00:00",
+  "d14f6716c09c0cff": "2026-12-23T06:02:05.646550+00:00",
+  "b0e3577fa046ec26": "2026-12-23T06:02:05.646550+00:00",
+  "45bd3d9a92a3ffd5": "2026-12-23T06:02:05.646550+00:00",
+  "ca0896574f3c63ab": "2026-12-23T06:02:05.646550+00:00",
+  "f0d30bda1900e8fa": "2026-12-23T06:02:05.646550+00:00",
+  "70b1bbae978fc39b": "2026-12-23T06:02:05.646550+00:00",
+  "df81f078371e4cfa": "2026-12-23T06:02:05.646550+00:00",
+  "5062f7a0357a5708": "2026-12-23T06:02:05.646550+00:00"
  },
  "paylasilan": [
   {
@@ -789,6 +800,12 @@
    "baslik": "Saat 15.00'te Muratpaşa Varlık Mahallesi'nde yangın",
    "kaynak": "Haberton",
    "orijinal": "Antalya’da apartmanda yangın paniği! En üst katta çıkan yangında 3 kişi dumandan etkilendi"
+  },
+  {
+   "zaman": "2026-12-23T09:02:04.548468+03:00",
+   "baslik": "Finike açıklarında saat 05.15'te 2 büyüklüğünde deprem",
+   "kaynak": "Yeni Alanya",
+   "orijinal": "Akdeniz'de Finike açıklarında saat 05.15'te deprem: Büyüklüğü ve merkez üssü belli oldu"
   }
  ],
  "fotolar": [
@@ -808,6 +825,7 @@
   "pixabay-1845534",
   "pixabay-1026246",
   "pixabay-7859045",
-  "pixabay-8561797"
+  "pixabay-8561797",
+  "pixabay-7310537"
  ]
 }
