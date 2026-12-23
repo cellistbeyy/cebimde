@@ -1,1 +1,109 @@
-{"paylas": false}
+{
+  "paylas": true,
+  "tur": "reel",
+  "gunluk": "reels",
+  "dosya": "cikti/reels-20261224-0034.mp4",
+  "sure": 39.7,
+  "caption": "Antalya'da bugün: Antalyalılar Kış Festivali'nde yapay karla eğlendi; Antalya Çocuk Evleri'ndeki iddialara açıklama; Antalya’da 24 Aralık 2026 elektrik kesintilerinin tam listesi.\n\nAntalya haberleri, 24 Aralık Perşembe:\n1. Antalyalılar Kış Festivali'nde yapay karla eğlendi (Muratpaşa)\n2. Antalya Çocuk Evleri'ndeki iddialara açıklama\n3. Antalya’da 24 Aralık 2026 elektrik kesintilerinin tam listesi\n\nKaynaklar: Sözcü Gazetesi, Ege'de Sonsöz, Antalya Gündem Gazetesi\nTemsili görseller: adege / Pixabay; analogicus / Pixabay; Couleur / Pixabay; blickpixel / Pixabay\nMüzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #muratpasa",
+  "haberler": [
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "YER + OLAY",
+          "metin": "Cumhuriyet Meydanı'nda yapay kar yağdırıldı"
+        },
+        {
+          "formul": "ZAMAN",
+          "metin": "Kış Festivali yeni yılın ilk günlerine kadar sürecek"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Antalyalılar Kış Festivali'nde yapay karla eğlendi"
+        }
+      ],
+      "baslik": "Antalyalılar Kış Festivali'nde yapay karla eğlendi",
+      "seslendirme": "Antalya Cumhuriyet Meydanı'ndaki Kış Festivali'nde akşam saatlerinde yapay kar yağdırıldı. Etkinlikler yeni yılın ilk günlerine kadar sürecek.",
+      "kategori": "Etkinlik",
+      "ilce": "Muratpaşa",
+      "vurgu": {
+        "deger": "Yapay kar",
+        "etiket": "meydandaki kış etkinliği"
+      },
+      "gorsel": [
+        "artificial snow event",
+        "winter festival square",
+        "outdoor festival night crowd"
+      ],
+      "kaynak": "Sözcü Gazetesi",
+      "adres": "https://www.sozcu.com.tr/antalya-da-kis-festivali-nde-yapay-kar-eglencesi-p393130",
+      "orijinal": "Antalya'da Kış Festivali'nde yapay kar eğlencesi"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya Çocuk Evleri'ndeki iddialara açıklama"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Antalya'da koruma altındaki çocuğa psikososyal destek"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya Çocuk Evleri Sitesi'ndeki sesler incelendi"
+        }
+      ],
+      "baslik": "Antalya Çocuk Evleri'ndeki iddialara açıklama",
+      "seslendirme": "Bakanlık, Antalya'da yardım istediği öne sürülen çocuğun annesinin ziyareti sonrası ağladığını bildirdi. Kurumdaki çocuğa psikososyal destek veriliyor.",
+      "kategori": "Gündem",
+      "ilce": "",
+      "vurgu": {
+        "deger": "Psikososyal destek",
+        "etiket": "çocuğa sağlanan yardım"
+      },
+      "gorsel": [
+        "child welfare center building",
+        "social services office exterior",
+        "empty modern room daylight"
+      ],
+      "kaynak": "Ege'de Sonsöz",
+      "adres": "https://www.egedesonsoz.com/bakanliktan-antalyadaki-cocuk-evleri-iddialarina-dair-aciklama",
+      "orijinal": "Bakanlık'tan Antalya'daki çocuk evleri iddialarına dair açıklama"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Aksu ve Alanya'da elektrik kesintisi yapılacak"
+        },
+        {
+          "formul": "ZAMAN",
+          "metin": "24 Aralık sabahı iki ilçede elektrikler kesilecek"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya'nın iki ilçesinde planlı elektrik kesintisi"
+        }
+      ],
+      "baslik": "Antalya’da 24 Aralık 2026 elektrik kesintilerinin tam listesi",
+      "seslendirme": "Aksu ve Alanya'da yirmi dört Aralık'ta planlı elektrik kesintileri uygulanacak. Çalışmalar sabah saatlerinde başlayacak.",
+      "kategori": "Gündem",
+      "ilce": "",
+      "vurgu": {
+        "deger": "24 Aralık",
+        "etiket": "kesinti tarihi"
+      },
+      "gorsel": [
+        "power transmission tower lines",
+        "electrician working on pole",
+        "electricity pylon sunset"
+      ],
+      "kaynak": "Antalya Gündem Gazetesi",
+      "adres": "https://www.antalyagundem.com.tr/antalyada-24-aralik-2026-elektrik-kesintilerinin-tam-listesi",
+      "orijinal": "Antalya’da 24 Aralık 2026 elektrik kesintilerinin tam listesi"
+    }
+  ]
+}
