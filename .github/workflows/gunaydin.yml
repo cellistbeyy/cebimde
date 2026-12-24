@@ -1,0 +1,38 @@
+name: Günaydın Antalya videosu
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gunaydin
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  gunaydin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Sabah videosu hazirla (kutuya birakilir)
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY || secrets.GEMINI }}
+          PEXELS_KEY: ${{ secrets.PEXELS_KEY || secrets.PEXELS }}
+        run: python motor/gunaydin.py
+      - name: Kutuyu depoya kaydet
+        run: |
+          git config user.name "cebimde-bot"
+          git config user.email "cebimde-bot@users.noreply.github.com"
+          git add cikti durum
+          git commit -m "Gunaydin videosu $(date +%F)" || echo "degisiklik yok"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done
