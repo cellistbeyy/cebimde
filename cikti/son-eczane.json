@@ -1,1 +1,329 @@
-{"paylas": false, "neden": "bug\u00fcn zaten payla\u015f\u0131ld\u0131"}
+{
+  "paylas": true,
+  "gunluk": "eczane",
+  "dosya": "cikti/eczane-2026-12-24.jpg",
+  "photo_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/eczane-2026-12-24.jpg",
+  "story_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/eczane-2026-12-24-hikaye.jpg",
+  "caption": "💊 Antalya nöbetçi eczaneler: 24 Aralık Perşembe akşamından 25 Aralık Cuma sabahına kadar. Tüm ilçeler ve telefonlar aşağıda 👇\n🔖 Kaydet, gece lazım olur. 📩 Ailene, arkadaşına gönder.\n\n📍 MURATPAŞA\n• Yıldız Aden Eczanesi · 0(242) 334-01-40\n• Gülin Eczanesi · 0(242) 244-14-15\n• Ali Berk Eczanesi · 0(242) 334-30-85\n• Çaybaşı Eczanesi · 0(242) 322-82-22\n• Doğa Eczanesi · 0(242) 316-85-38\n• Selen Eczanesi · 0(242) 966-08-97\n• Ece Eczanesi · 0(242) 349-11-22\n📍 KEPEZ\n• Gömbe Eczanesi · 0(242) 346-06-66\n• Ebrar Eczanesi · 0(507) 236-07-15\n• Ece Göçmen Eczanesi · 0(551) 972-00-25\n• Özsoy Eczanesi · 0(242) 339-88-00\n• Burak Eczanesi · 0(506) 834-86-37\n📍 KONYAALTI\n• Esen Eczanesi · 0(242) 227-22-72\n• Cansev Eczanesi · 0(242) 228-85-08\n📍 AKSU\n• Altıntaş Eczanesi · 0(539) 690-07-92\n📍 DÖŞEMEALTI\n• Merey Eczanesi · 0(242) 421-44-21\n📍 ALANYA\n• Noyan Eczanesi · 0(242) 513-49-08\n• Berna Akçalıoğlu Eczanesi · 0(242) 513-05-55\n• Hidayet Eczanesi · 0(242) 511-41-51\n• Mira Eczanesi · 0(532) 513-17-33\n• Beyoğlu Eczanesi · 0(555) 047-19-99\n📍 MANAVGAT\n• Okutan Eczanesi · 0(242) 742-56-56\n• Sedef Eczanesi · 0(242) 742-31-69\n📍 KORKUTELİ\n• Yasinci Eczanesi · 0(242) 643-62-70\n📍 ELMALI\n• Güçlü Eczanesi · 0(242) 618-61-43\n📍 KAŞ\n• Ülke Eczanesi · 0(242) 836-14-02\n• Doğa Eczanesi · 0(242) 844-11-38\n• Ova Eczanesi · 0(242) 841-83-89\n📍 DEMRE\n• Beymelek Eczanesi · 0(242) 871-64-34\n📍 FİNİKE\n• Hayat Eczanesi · 0(242) 855-30-68\n• Yazar Eczanesi · 0(242) 852-15-43\n• Emre Eczanesi · 0(530) 368-07-80\n📍 KUMLUCA\n• Gül Eczanesi · 0(242) 887-35-35\n📍 KEMER\n• Şen Eczanesi · 0(242) 824-80-44\n• Olimpos Eczanesi · 0(541) 572-06-86\n📍 SERİK\n• Başak Eczanesi · 0(242) 722-19-89\n• Belek Dilek Eczanesi · 0(242) 715-33-11\n📍 GAZİPAŞA\n• Tuncer Eczanesi · 0(242) 572-11-19\n📍 AKSEKİ\n• Murtiçi Eczanesi · 0(242) 678-13-00\n\nAdres ve konum için: antalyaeo.org.tr\nGitmeden önce telefonla teyit etmeni öneririz.\n\n⏰ Her akşam güncel nöbetçi eczane listesi burada. Takip et, gece lazım olur 📍\n\n#antalya #nobetcieczane #antalyanobetcieczane #eczane #antalyacebimde",
+  "kayitlar": [
+    {
+      "ilce": "Muratpaşa",
+      "eczaneler": [
+        {
+          "ad": "Yıldız Aden Eczanesi",
+          "tel": "0(242) 334-01-40",
+          "adres": "MEDSTAR ANTALYA HASTANESİ KARŞISI. YILDIZ MAH.220 SOK. NO:18/B",
+          "harita": "https://maps.google.com/maps?q=36.89370501545794,30.684644561474332"
+        },
+        {
+          "ad": "Gülin Eczanesi",
+          "tel": "0(242) 244-14-15",
+          "adres": "YÜZÜNCÜYIL CAD. ERA GÖZ HASTANESİ YANI VARLIK MAH. 172. SOK. NO:15/A-B MURATPAŞA",
+          "harita": "https://maps.google.com/maps?q=36.88890144839503,30.685831010341644"
+        },
+        {
+          "ad": "Ali Berk Eczanesi",
+          "tel": "0(242) 334-30-85",
+          "adres": "CUMHURIYET MH.ESKI SANAYI ALTI OPERA YASAM HASTANESI YANI",
+          "harita": "https://maps.google.com/maps?q=36.9016468093,30.6989626186"
+        },
+        {
+          "ad": "Çaybaşı Eczanesi",
+          "tel": "0(242) 322-82-22",
+          "adres": "ÇAYBASI MAH. 1343 SOKAK NO:19/4 (DOĞUGARAJI AVM-KÜLTÜR VE TİCARET MERKEZİ ARKASI1 NOLU ASM YAKINI)",
+          "harita": "https://maps.google.com/maps?q=36.8872154963,30.7139918986"
+        },
+        {
+          "ad": "Doğa Eczanesi",
+          "tel": "0(242) 316-85-38",
+          "adres": "SIRINYALI MAH. SİNANOĞLU CAD. 1515 SK. NO:6A MURATPAŞA ANTALYA",
+          "harita": "https://maps.google.com/maps?q=36.86725104982666,30.735822439729112"
+        },
+        {
+          "ad": "Selen Eczanesi",
+          "tel": "0(242) 966-08-97",
+          "adres": "FENER MAH. BÜLENT ECEVİT BULVARI.ÖZGÜRLÜK BULVARINDA KARATAŞ FIRINI GEÇİNCE NUR PASTANESİ YANI",
+          "harita": "https://maps.google.com/maps?q=36.857658173583225,30.761185689780177"
+        },
+        {
+          "ad": "Ece Eczanesi",
+          "tel": "0(242) 349-11-22",
+          "adres": "GÜZELOBA MAH. 2118 SOK.ZEHRA HANIM APT GÜZELOBA PTT KARŞISINDAKİ ARÇELİKDEN ARA SOKAĞA GİRİNCE 100 MT.SONRA SAĞDA",
+          "harita": "https://maps.google.com/maps?q=36.85656136123156,30.789785887008176"
+        }
+      ]
+    },
+    {
+      "ilce": "Kepez",
+      "eczaneler": [
+        {
+          "ad": "Gömbe Eczanesi",
+          "tel": "0(242) 346-06-66",
+          "adres": "ULUS MAH. RASİH KAPLAN CAD. EVREN BÜFE AŞAĞISI TAHTAKALE KARŞISI - DOKUMA",
+          "harita": "https://maps.google.com/maps?q=36.90904532887552,30.68354483700716"
+        },
+        {
+          "ad": "Ebrar Eczanesi",
+          "tel": "0(507) 236-07-15",
+          "adres": "YENİ MAH. 2431 SOK. PAZAR PAZARI ALT ÇARPRAZI KARATAY ANADOLU LİSESİ ARKASI KEPEZ /ANTALYA",
+          "harita": "https://maps.google.com/maps?q=36.923292,30.706087"
+        },
+        {
+          "ad": "Ece Göçmen Eczanesi",
+          "tel": "0(551) 972-00-25",
+          "adres": "GÖÇERLER MAH.TERRA CONCEPT SİTESİ 5383 SOK.A4/95 (ANTALYA ŞEHİR HASTANESİ KARŞISI) KEPEZ ANTALYA",
+          "harita": "https://maps.google.com/maps?q=36.95412511770161,30.66484272480011"
+        },
+        {
+          "ad": "Özsoy Eczanesi",
+          "tel": "0(242) 339-88-00",
+          "adres": "GÜNEŞ MAH. ŞHT. AST.ÖMER HALİSDEMİR CAD. 42/14 KEPEZ DEVLET HAST.YANI",
+          "harita": "https://maps.google.com/maps?q=36.930915918457934,30.726194819063267"
+        },
+        {
+          "ad": "Burak Eczanesi",
+          "tel": "0(506) 834-86-37",
+          "adres": "YEŞİLYURT MAH. 75.YIL CADDESİ 4322 SOK. YENİ SANAYİ SİTESİ YOLU ÜZERİ AHATLI/KEPEZ",
+          "harita": "https://maps.google.com/maps?q=36.909578619449185,30.647267745647508"
+        }
+      ]
+    },
+    {
+      "ilce": "Konyaaltı",
+      "eczaneler": [
+        {
+          "ad": "Esen Eczanesi",
+          "tel": "0(242) 227-22-72",
+          "adres": "MOLLA YUSUF MH. 1425 SK.UNCALI MEYDAN HAST.YANI",
+          "harita": "https://maps.google.com/maps?q=36.89327759892008,30.621382892131805"
+        },
+        {
+          "ad": "Cansev Eczanesi",
+          "tel": "0(242) 228-85-08",
+          "adres": "ARAPSUYU MAH.BELEDİYE CAD.( İL SAĞLIK MÜD.'DEN DENİZ İSTİKAMETİNE DOĞRU YOL BİTİNCE SAĞA DÖNÜLECEK) KONYAALTI",
+          "harita": "https://maps.google.com/maps?q=36.8739691645208,30.65249115228653"
+        }
+      ]
+    },
+    {
+      "ilce": "Aksu",
+      "eczaneler": [
+        {
+          "ad": "Altıntaş Eczanesi",
+          "tel": "0(539) 690-07-92",
+          "adres": "ALTINTAŞ MAH. KARDEŞ KENTLER CAD. NO:71 AE AKSU ANTALYA (KÖFTECİ YUSUF KARŞISI, MAYDONOZ DÖNER YANI)",
+          "harita": "https://maps.google.com/maps?q=36.89362667656839,30.820714759849494"
+        }
+      ]
+    },
+    {
+      "ilce": "Döşemealtı",
+      "eczaneler": [
+        {
+          "ad": "Merey Eczanesi",
+          "tel": "0(242) 421-44-21",
+          "adres": "TOMALAR CD. HACI KOZAK CD. NO:29 YENIKÖY",
+          "harita": "https://maps.google.com/maps?q=37.0044152631,30.592429824"
+        }
+      ]
+    },
+    {
+      "ilce": "Alanya",
+      "eczaneler": [
+        {
+          "ad": "Noyan Eczanesi",
+          "tel": "0(242) 513-49-08",
+          "adres": "SEKERHANE MAH. SEVKET TOKUS CAD. ÖZEL YASAM HASTANESI YANI",
+          "harita": "https://maps.google.com/maps?q=36.5473711197,32.001871954"
+        },
+        {
+          "ad": "Berna Akçalıoğlu Eczanesi",
+          "tel": "0(242) 513-05-55",
+          "adres": "SARAY MAH.STAD CAD.NO:9/C ALANYAANADOLU CAN HASTANESİ DOĞU ÇAPRAZI TADIM TANTUNİ YANI",
+          "harita": "https://maps.google.com/maps?q=36.55363734795711,31.992042660713196"
+        },
+        {
+          "ad": "Hidayet Eczanesi",
+          "tel": "0(242) 511-41-51",
+          "adres": "OBA MAH.YÜZBAŞIOĞLU SOKAK.NO:17/C-D ALANYA/ANTALYA",
+          "harita": "https://maps.google.com/maps?q=36.54636948105349,31.998713314533234"
+        },
+        {
+          "ad": "Mira Eczanesi",
+          "tel": "0(532) 513-17-33",
+          "adres": "KARGICAK MAH. GAZİPAŞA CAD. NO:11E ALANYA / ANTALYA",
+          "harita": "https://maps.google.com/maps?q=36.466661,32.119119"
+        },
+        {
+          "ad": "Beyoğlu Eczanesi",
+          "tel": "0(555) 047-19-99",
+          "adres": "KONAKLI MAH.ALAADDİN KEYKUBAT BULV. 9C/9I/9H TURK TELEKOM KARŞISI",
+          "harita": "https://maps.google.com/maps?q=36.591379181092485,31.863988637924194"
+        }
+      ]
+    },
+    {
+      "ilce": "Manavgat",
+      "eczaneler": [
+        {
+          "ad": "Okutan Eczanesi",
+          "tel": "0(242) 742-56-56",
+          "adres": "KASAPLAR MAH. ŞEYH ŞAMİL CAD. ÇARŞAMBA PAZARI YANI NO 22/A",
+          "harita": "https://maps.google.com/maps?q=36.78339458565267,31.443728271358395"
+        },
+        {
+          "ad": "Sedef Eczanesi",
+          "tel": "0(242) 742-31-69",
+          "adres": "ŞELALE MAH.M.AKİF CAD. NO:73/Z01 MANAVGAT (ŞELALE EKMEK FIRINI KARŞISI)",
+          "harita": "https://maps.google.com/maps?q=36.782009562810664,31.454688554947644"
+        }
+      ]
+    },
+    {
+      "ilce": "Korkuteli",
+      "eczaneler": [
+        {
+          "ad": "Yasinci Eczanesi",
+          "tel": "0(242) 643-62-70",
+          "adres": "ATATÜRK CAD.YASINCI APT. NO:4 (ZİRAAT BANKASI YANI)",
+          "harita": "https://maps.google.com/maps?q=37.06573143379603,30.197376608848572"
+        }
+      ]
+    },
+    {
+      "ilce": "Elmalı",
+      "eczaneler": [
+        {
+          "ad": "Güçlü Eczanesi",
+          "tel": "0(242) 618-61-43",
+          "adres": "YENİ MAH. ELMALILI MUHAMMED HAMDİ YAZIR BUL. NO:106/C ELMALI",
+          "harita": "https://maps.google.com/maps?q=36.73178070559058,29.93823221297925"
+        }
+      ]
+    },
+    {
+      "ilce": "Kaş",
+      "eczaneler": [
+        {
+          "ad": "Ülke Eczanesi",
+          "tel": "0(242) 836-14-02",
+          "adres": "ATATÜRK BULV. NO:11/A KAS",
+          "harita": "https://maps.google.com/maps?q=36.1998641277,29.6398045162"
+        },
+        {
+          "ad": "Doğa Eczanesi",
+          "tel": "0(242) 844-11-38",
+          "adres": "MENTESE MH. SEHITLER CD. NO:35 KALKAN",
+          "harita": "https://maps.google.com/maps?q=36.2666521677,29.4135029171"
+        },
+        {
+          "ad": "Ova Eczanesi",
+          "tel": "0(242) 841-83-89",
+          "adres": "OVA MAH.KAŞ",
+          "harita": "https://maps.google.com/maps?q=36.306457189630535,29.329155504968874"
+        }
+      ]
+    },
+    {
+      "ilce": "Demre",
+      "eczaneler": [
+        {
+          "ad": "Beymelek Eczanesi",
+          "tel": "0(242) 871-64-34",
+          "adres": "ILKOKUL CD. CANER AP. 18/F",
+          "harita": "https://maps.google.com/maps?q=36.242248761115405,29.987794191374633"
+        }
+      ]
+    },
+    {
+      "ilce": "Finike",
+      "eczaneler": [
+        {
+          "ad": "Hayat Eczanesi",
+          "tel": "0(242) 855-30-68",
+          "adres": "ESKI MAH. PTT CADDESI NO:6",
+          "harita": "https://maps.google.com/maps?q=36.2979286814,30.1444853465"
+        },
+        {
+          "ad": "Yazar Eczanesi",
+          "tel": "0(242) 852-15-43",
+          "adres": "**(GECE SAAT 23.59'A KADAR AÇIK)** İNÖN CAD. DEMİRCİLİK MAH. NO:19 TURUNÇOVA",
+          "harita": "https://maps.google.com/maps?q=36.35115800026078,30.13111573875705"
+        },
+        {
+          "ad": "Emre Eczanesi",
+          "tel": "0(530) 368-07-80",
+          "adres": "**(GECE SAAT 23.59'A KADAR AÇIK)** HASYURT MAH.SAHİL CAD.NO:3/C FİNİKE",
+          "harita": "https://maps.google.com/maps?q=36.33840391978616,30.213528624479277"
+        }
+      ]
+    },
+    {
+      "ilce": "Kumluca",
+      "eczaneler": [
+        {
+          "ad": "Gül Eczanesi",
+          "tel": "0(242) 887-35-35",
+          "adres": "KASAPÇAYIRI MAH. KANUNİ SOK. NO:7/11 KUMLUCA",
+          "harita": "https://maps.google.com/maps?q=36.37714650068728,30.298967284022005"
+        }
+      ]
+    },
+    {
+      "ilce": "Kemer",
+      "eczaneler": [
+        {
+          "ad": "Şen Eczanesi",
+          "tel": "0(242) 824-80-44",
+          "adres": "MERKEZ MAH.ATATÜRK CAD. NO:13/AB KEMER",
+          "harita": "https://maps.google.com/maps?q=36.60039563038189,30.561137795448303"
+        },
+        {
+          "ad": "Olimpos Eczanesi",
+          "tel": "0(541) 572-06-86",
+          "adres": "*(GECE SAAT 02:00'A KADAR AÇIK)* KİRİŞ MAH. SAHİL CAD. NO: 4/A KEMER (SGK ANLAŞMASI YOKTUR.)",
+          "harita": "https://maps.google.com/maps?q=36.57406846854682,30.579838057414513"
+        }
+      ]
+    },
+    {
+      "ilce": "Serik",
+      "eczaneler": [
+        {
+          "ad": "Başak Eczanesi",
+          "tel": "0(242) 722-19-89",
+          "adres": "ATATÜRK CAD.NO:48 SERIK",
+          "harita": "https://maps.google.com/maps?q=36.91727705880262,31.103688050042592"
+        },
+        {
+          "ad": "Belek Dilek Eczanesi",
+          "tel": "0(242) 715-33-11",
+          "adres": "BELEK MAH. VATAN CAD. NO:4/A SERİK ANTALYA (GECE SAAT 02:00'A KADAR AÇIK)",
+          "harita": "https://maps.google.com/maps?q=36.862727,31.058128"
+        }
+      ]
+    },
+    {
+      "ilce": "Gazipaşa",
+      "eczaneler": [
+        {
+          "ad": "Tuncer Eczanesi",
+          "tel": "0(242) 572-11-19",
+          "adres": "RASIH KAPLAN CAD. ÖZÇELIK ISH NO:8/A",
+          "harita": "https://maps.google.com/maps?q=36.2688733413,32.3175479908"
+        }
+      ]
+    },
+    {
+      "ilce": "Akseki",
+      "eczaneler": [
+        {
+          "ad": "Murtiçi Eczanesi",
+          "tel": "0(242) 678-13-00",
+          "adres": "HACI ILYAS MAH. ATATÜRK CAD. BAGKUR EVLERI I-BLOK NO.58/A",
+          "harita": "https://maps.google.com/maps?q=37.042264199329665,31.786279678344727"
+        }
+      ]
+    }
+  ]
+}
