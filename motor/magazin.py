@@ -31,6 +31,7 @@ GUNLUK_SINIR = int(os.environ.get("MAGAZIN_GUNLUK_SINIR", "4"))
 ARALIK_DK = 120
 YAYIN_SAATLERI = (10, 23)
 EN_DUSUK_PUAN = 6
+BUYUK_ACIK_ALANLAR = ["Cumhuriyet Meydanı", "Beach Park", "Konyaaltı Sahili", "Konyaaltı Plajı"]
 ETIKETLER = ["Magazin", "Konser", "Festival", "Stand-up", "Tiyatro", "Yeni Mekân", "Etkinlik", "Sanat", "İlginç"]
 SORGULAR = [
     # Ünlüler
@@ -227,9 +228,15 @@ def main():
         etk_on = icerik.get("etkinlik") if isinstance(icerik.get("etkinlik"), dict) else {}
         etkinlik_mi = bool(re.search(r"konser|stand.?up|gösteri|festival|bilet|sahne|tiyatro|etkinlik",
                                      (icerik.get("baslik", "") + " " + icerik.get("ozet", "")), flags=re.I))
-        if etkinlik_mi and not (etk_on.get("tarih") and etk_on.get("mekan")):
+        # Tarih her etkinlikte zorunlu. Mekân ise ya yazılmış olmalı ya da metinde açık açık
+        # büyük açık hava alanı geçmeli (sahne kurulan meydan/sahil gibi).
+        acik_mekan = any(m.lower() in metin.lower() for m in BUYUK_ACIK_ALANLAR)
+        if etkinlik_mi and not (etk_on.get("tarih") and (etk_on.get("mekan") or acik_mekan)):
             print("Etkinlik bilgisi eksik (tarih/mekân), atlandı:", h["baslik"])
             continue
+        if etkinlik_mi and not etk_on.get("mekan") and acik_mekan:
+            etk_on["mekan"] = next(m for m in BUYUK_ACIK_ALANLAR if m.lower() in metin.lower())
+            icerik["etkinlik"] = etk_on
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
         if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
             icerik["baslik"] = h["baslik"][:80]
