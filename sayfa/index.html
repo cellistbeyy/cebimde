@@ -68,6 +68,13 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
     <label id="i-altwrap" hidden>Tür<select id="i-alt"></select></label>
     <label>Başlık<input id="i-bas" placeholder="örn. Muratpaşa'da 2+1 kiralık daire" maxlength="70"></label>
     <label>Açıklama<textarea id="i-acik" rows="4" placeholder="Kısa ve net yaz"></textarea></label>
+    <div id="i-emlakwrap" hidden class="form" style="padding:0">
+      <label>İlan veren<select id="i-taraf">
+        <option value="sahip">Mülk sahibiyim ya da birinci-ikinci derece yakınıyım</option>
+        <option value="belgeli">Yetki belgeli emlak işletmesiyim</option>
+      </select></label>
+      <label id="i-belgewrap" hidden>Yetki belgesi numarası<input id="i-belge" placeholder="yetki belgesi numarası" maxlength="30"></label>
+    </div>
     <label>Fiyat<input id="i-fiyat" placeholder="örn. 15.000 TL (boş bırakılabilir)" maxlength="30"></label>
     <label>İletişim<input id="i-iletisim" placeholder="telefon ya da Instagram" maxlength="60"></label>
     <button class="ana tam" id="i-uret">Gönderiyi hazırla</button>
@@ -171,7 +178,13 @@ function katDoldur() {
   $("i-kat").innerHTML = Object.entries(KATEGORI).map(([k, v]) => `<option value="${k}">${v.ikon} ${v.ad}</option>`).join("");
   altDoldur();
 }
+function taraf() {
+  const emlak = $("i-kat").value === "emlak";
+  $("i-emlakwrap").hidden = !emlak;
+  $("i-belgewrap").hidden = !(emlak && $("i-taraf").value === "belgeli");
+}
 function altDoldur() {
+  taraf();
   const k = KATEGORI[$("i-kat").value];
   const alt = k && k.alt ? Object.keys(k.alt) : null;
   $("i-altwrap").hidden = !alt;
@@ -252,6 +265,10 @@ async function ilanSlaytleri(v) {
     const fw = Math.min(960, g.measureText(fiyat).width + 90);
     yuvarla(g, 60, fy, fw, 130, 65, "#ffffff");
     g.fillStyle = dis; g.textBaseline = "middle"; g.fillText(fiyat, 105, fy + 66);
+    if (v.kat === "emlak" && v.belge) {
+      g.fillStyle = yazi; g.font = "600 34px Inter, sans-serif"; g.textBaseline = "top";
+      g.fillText("Yetki belgesi: " + v.belge, 60, 1120);
+    }
     if (v.iletisim) {
       g.fillStyle = yazi; g.font = "700 60px Inter, sans-serif"; g.textBaseline = "top";
       const sat = satirlar(g, "📞 " + v.iletisim, 960, "700 60px Inter, sans-serif", 0, 2) || [v.iletisim];
@@ -273,6 +290,7 @@ function ilanAciklamasi(v) {
     "",
     v.fiyat ? `💰 ${v.fiyat}` : "",
     v.iletisim ? `📞 ${v.iletisim}` : "",
+    v.kat === "emlak" && v.belge ? `Yetki belgesi no: ${v.belge}` : "",
     "",
     "📍 Antalya · Antalya Cebimde'den ilan",
     "#antalya #antalyailan #ilan #antalyacebimde #" + etiketSlug[v.kat].replace(/\s/g, "")
@@ -283,9 +301,19 @@ async function ilanHazirla() {
   const v = {
     kat: $("i-kat").value, alt: KATEGORI[$("i-kat").value].alt ? $("i-alt").value : "",
     baslik: $("i-bas").value.trim(), aciklama: $("i-acik").value.trim(),
-    fiyat: $("i-fiyat").value.trim(), iletisim: $("i-iletisim").value.trim()
+    fiyat: $("i-fiyat").value.trim(), iletisim: $("i-iletisim").value.trim(),
+    belge: ""
   };
   if (!v.baslik) { bildir("Başlık yaz"); return; }
+  if (v.kat === "emlak") {
+    if ($("i-taraf").value === "belgeli") {
+      v.belge = $("i-belge").value.trim();
+      if (!v.belge) { bildir("Yetki belgesi numarasını yaz"); return; }
+    } else {
+      v.belge = "";
+    }
+    v.emlakTaraf = $("i-taraf").value;
+  }
   bildir("Hazırlanıyor…");
   try {
     const slaytlar = await ilanSlaytleri(v);
@@ -329,6 +357,7 @@ function ilanModu(acik) {
 }
 katDoldur();
 $("i-kat").addEventListener("change", altDoldur);
+$("i-taraf").addEventListener("change", taraf);
 $("i-uret").addEventListener("click", ilanHazirla);
 
 document.addEventListener("click", async e => {
