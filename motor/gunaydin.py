@@ -31,10 +31,27 @@ def zaten_paylasildi():
         return False
 
 
+def pixabay_videolar():
+    anahtar = os.environ.get("PIXABAY_KEY", "").strip()
+    if not anahtar:
+        return
+    for sorgu in SORGULAR:
+        r = requests.get("https://pixabay.com/api/videos/", timeout=20,
+                         params={"key": anahtar, "q": sorgu, "safesearch": "true", "per_page": 15, "lang": "en"})
+        r.raise_for_status()
+        for v in r.json().get("hits", []):
+            kalite = v.get("videos", {}).get("large") or v.get("videos", {}).get("medium") or {}
+            if not kalite.get("url") or kalite.get("height", 0) < 720:
+                continue
+            yield {"id": f"pixabay-{v['id']}", "url": kalite["url"], "kredi": v.get("user", "Pixabay")}
+
+
 def aday_videolar():
     anahtar = os.environ.get("PEXELS_KEY", "").strip()
     if not anahtar:
-        raise RuntimeError("PEXELS_KEY tanımlı değil")
+        print("PEXELS_KEY yok, Pixabay videoları denenecek")
+        yield from pixabay_videolar()
+        return
     for sorgu in SORGULAR:
         r = requests.get("https://api.pexels.com/videos/search", headers={"Authorization": anahtar},
                          params={"query": sorgu, "per_page": 15, "orientation": "portrait", "size": "large"},
@@ -45,7 +62,7 @@ def aday_videolar():
             if not dosyalar:
                 continue
             en = min(dosyalar, key=lambda f: abs(f["height"] - 1920))
-            yield {"id": v["id"], "url": en["link"], "kredi": v.get("user", {}).get("name", "Pexels")}
+            yield {"id": f"pexels-{v['id']}", "url": en["link"], "kredi": v.get("user", {}).get("name", "Pexels")}
 
 
 def kare_al(video, cikti):
@@ -107,8 +124,9 @@ def main():
         cikti = KOK / "cikti" / f"son-gunaydin-{bugun().replace('-', '')}.mp4"
         cikti.parent.mkdir(parents=True, exist_ok=True)
         hazirla(aday["url"], str(cikti))
+        kaynak = "Pexels" if aday["id"].startswith("pexels") else "Pixabay"
         caption = ("☀️ Günaydın Antalya!\n\nHer sabah Antalya'dan bir kare. Takip et, güne güzel başla.\n\n"
-                   f"Video: {aday['kredi']} / Pexels\n\n#günaydın #antalya #antalyacebimde #gündoğumu")
+                   f"Video: {aday['kredi']} / {kaynak}\n\n#günaydın #antalya #antalyacebimde #gündoğumu")
         manuel_kaydet({"tur": "reel", "dosya": str(cikti.relative_to(KOK)), "caption": caption}, "cikti/son-gunaydin.mp4")
         DURUM.parent.mkdir(parents=True, exist_ok=True)
         DURUM.write_text(json.dumps({"tarih": bugun(), "video": aday["id"]}), encoding="utf-8")
