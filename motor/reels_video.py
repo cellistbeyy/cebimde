@@ -469,8 +469,8 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
         filtre = ("[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,asplit=2[v][sc];"
                   "[2:a]aresample=48000,aformat=channel_layouts=stereo,"
                   # müziğin kendi vuruşlarını (efekt gibi duyulan patlamaları) bastır, sonra seviyeyi yükselt
-                  "acompressor=threshold=-26dB:ratio=6:attack=5:release=250:makeup=4,volume=0.45[m];"
-                  "[m][sc]sidechaincompress=threshold=0.2:ratio=1.5:attack=20:release=600[md];"
+                  "acompressor=threshold=-26dB:ratio=6:attack=5:release=250:makeup=4,volume=0.2[m];"
+                  "[m][sc]sidechaincompress=threshold=0.05:ratio=4:attack=10:release=400[md];"
                   f"[md]afade=t=in:d=0.3,afade=t=out:st={max(0.0, sure - 1.5):.2f}:d=1.5[mf];"
                   "[v][mf]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.97[a]")
     else:

@@ -27,8 +27,8 @@ from haber import CIKTI, DEPO, DURUM, TR, etiket, kaynak_adi, kimlik, metni_al  
 from haber import durum_oku as haber_durum_oku, durum_yaz as haber_durum_yaz  # noqa: E402
 from tasarim import magazin_karti  # noqa: E402
 
-GUNLUK_SINIR = int(os.environ.get("MAGAZIN_GUNLUK_SINIR", "2"))
-ARALIK_DK = 180
+GUNLUK_SINIR = int(os.environ.get("MAGAZIN_GUNLUK_SINIR", "4"))
+ARALIK_DK = 120
 YAYIN_SAATLERI = (10, 23)
 EN_DUSUK_PUAN = 6
 ETIKETLER = ["Magazin", "Konser", "Festival", "Stand-up", "Tiyatro", "Yeni Mekân", "Etkinlik", "Sanat", "İlginç"]
@@ -222,6 +222,13 @@ def main():
         icerik = yaz(h, metin)
         if not icerik.get("uygun"):
             print("Uygun bulunmadı:", h["baslik"])
+            continue
+        # Etkinlik gönderisinde tarih ve mekân metinde açıkça yoksa yayınlama (uydurma riskine karşı)
+        etk_on = icerik.get("etkinlik") if isinstance(icerik.get("etkinlik"), dict) else {}
+        etkinlik_mi = bool(re.search(r"konser|stand.?up|gösteri|festival|bilet|sahne|tiyatro|etkinlik",
+                                     (icerik.get("baslik", "") + " " + icerik.get("ozet", "")), flags=re.I))
+        if etkinlik_mi and not (etk_on.get("tarih") and etk_on.get("mekan")):
+            print("Etkinlik bilgisi eksik (tarih/mekân), atlandı:", h["baslik"])
             continue
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
         if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
