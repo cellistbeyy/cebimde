@@ -28,6 +28,7 @@ jobs:
         env:
           GEMINI_KEY: ${{ secrets.GEMINI_KEY || secrets.GEMINI }}
           PEXELS_KEY: ${{ secrets.PEXELS_KEY || secrets.PEXELS }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY || secrets.PIXABAY }}
         run: python motor/gunaydin.py
       - name: Kutuyu depoya kaydet
         run: |
