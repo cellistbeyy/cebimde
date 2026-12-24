@@ -12,8 +12,7 @@ if 8 <= s < 23:
     calisacak.append("haber.yml")
 if 7 <= s <= 23:             # Türkiye geneli son dakika (çok seçici; kendi sınırları var)
     calisacak.append("turkiye.yml")
-if s in (10, 13, 16, 19, 21) and simdi.minute < 30:
-    calisacak.append("magazin.yml")
+# magazin.yml: geçici olarak DURDURULDU (eski tarihli etkinlik paylaşıldı). Tarih kontrolü eklenince açılacak.
 if s in (10, 11, 12, 13, 14):  # ~10:40 hedef; olmazsa 15:00'e kadar tekrar dener (günde bir kez koruması var)
     calisacak.append("elektrik.yml")
 if s in (17, 18, 19, 20):    # ~17:30 hedef; olmazsa 21:00'e kadar tekrar dener

@@ -174,6 +174,21 @@ def instagram_dogrula(kullanici, metin):
     return k if re.search(desen, metin, flags=re.I) else ""
 
 
+AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"]
+
+
+def etkinlik_gecmis(tarih_metni):
+    """Metinde geçen ilk ay adına bakar. Ay bugünden 6+ ay geride kalmışsa geçmiş sayılır (ör. Aralık'ta 'Ekim')."""
+    if not tarih_metni:
+        return False
+    m = re.search(r"(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)", tarih_metni.lower())
+    if not m:
+        return False
+    ay = AYLAR.index(m.group(1)) + 1
+    bu_ay = datetime.now(timezone.utc).month
+    return (ay - bu_ay) % 12 > 6
+
+
 def main():
     CIKTI.mkdir(exist_ok=True)
     sonuc_yolu = CIKTI / "son-magazin.json"
@@ -231,6 +246,9 @@ def main():
         # Tarih her etkinlikte zorunlu. Mekân ise ya yazılmış olmalı ya da metinde açık açık
         # büyük açık hava alanı geçmeli (sahne kurulan meydan/sahil gibi).
         acik_mekan = any(m.lower() in metin.lower() for m in BUYUK_ACIK_ALANLAR)
+        if etkinlik_mi and etkinlik_gecmis(etk_on.get("tarih", "")):
+            print("Etkinlik tarihi geçmiş, atlandı:", h["baslik"])
+            continue
         if etkinlik_mi and not (etk_on.get("tarih") and (etk_on.get("mekan") or acik_mekan)):
             print("Etkinlik bilgisi eksik (tarih/mekân), atlandı:", h["baslik"])
             continue
