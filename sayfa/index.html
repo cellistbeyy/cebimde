@@ -44,7 +44,8 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
 .form label{display:grid;gap:6px;font:600 14px Inter,sans-serif;color:var(--gri)}
 .form input,.form select,.form textarea{font:400 16px Inter,sans-serif;color:var(--ink);border:1px solid #cfdde4;border-radius:12px;padding:10px 12px;background:#fff;width:100%}
 .form textarea{resize:vertical}
-.ilan-onizle{display:block;width:100%;border-radius:16px;margin:0 0 10px;background:#dde8ee}
+.kaydir{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 14px 0}
+.kaydir img{flex:0 0 78%;scroll-snap-align:center;border-radius:16px;background:#dde8ee}
 .bar button.on-ilan{background:#fff;color:var(--koyu)}
 </style>
 </head>
@@ -68,7 +69,6 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
     <label>Açıklama<textarea id="i-acik" rows="4" placeholder="Kısa ve net yaz"></textarea></label>
     <label>Fiyat<input id="i-fiyat" placeholder="örn. 15.000 TL (boş bırakılabilir)" maxlength="30"></label>
     <label>İletişim<input id="i-iletisim" placeholder="telefon ya da Instagram" maxlength="60"></label>
-    <label>Fotoğraflar (en fazla 3)<input id="i-foto" type="file" accept="image/*" multiple></label>
     <button class="ana tam" id="i-uret">Gönderiyi hazırla</button>
   </div>
   <div id="i-sonuc"></div>
@@ -155,24 +155,23 @@ async function indir(url, ad) {
 }
 
 const KATEGORI = {
-  emlak:{ad:"Emlak", ikon:"🏠", renk:"#1565c0", alt:{"Kiralık":"🔑", "Satılık":"🏷️"}},
-  vasita:{ad:"Vasıta", ikon:"🚗", renk:"#6a1b9a", alt:{"Otomobil":"🚗", "Bisiklet":"🚲", "Motosiklet":"🏍️"}},
-  ikinci:{ad:"2. El Eşya", ikon:"♻️", renk:"#8d6e63"},
-  teknoloji:{ad:"Teknoloji", ikon:"💻", renk:"#00838f"},
-  is:{ad:"İş İlanı", ikon:"💼", renk:"#37474f"},
-  ozel:{ad:"Özel Ders", ikon:"📚", renk:"#2e7d32"},
-  sahip:{ad:"Sahiplendirme", ikon:"🐾", renk:"#ad1457"},
-  acil:{ad:"ACİL", ikon:"🚨", renk:"#d32f2f"},
-  sifir:{ad:"Sıfır", ikon:"✨", renk:"#f9a825", yazi:"#1b1b1b"},
+  emlak:{ad:"Emlak", ikon:"🏠", g:["#2563eb","#06b6d4"], alt:{"Kiralık":"🔑", "Satılık":"🏷️"}},
+  vasita:{ad:"Vasıta", ikon:"🚗", g:["#7c3aed","#ec4899"], alt:{"Otomobil":"🚗", "Bisiklet":"🚲", "Motosiklet":"🏍️"}},
+  ikinci:{ad:"2. El Eşya", ikon:"♻️", g:["#f97316","#facc15"], koyu:true},
+  teknoloji:{ad:"Teknoloji", ikon:"💻", g:["#0ea5e9","#22d3ee"]},
+  is:{ad:"İş İlanı", ikon:"💼", g:["#4f46e5","#db2777"]},
+  ozel:{ad:"Özel Ders", ikon:"📚", g:["#16a34a","#a3e635"], koyu:true},
+  sahip:{ad:"Sahiplendirme", ikon:"🐾", g:["#ec4899","#f472b6"]},
+  acil:{ad:"ACİL", ikon:"🚨", g:["#dc2626","#f97316"]},
+  sifir:{ad:"Sıfır", ikon:"✨", g:["#f59e0b","#fde047"], koyu:true},
 };
 const etiketSlug = {emlak:"emlak", vasita:"vasıta", ikinci:"ikinciel", teknoloji:"teknoloji", is:"iş", ozel:"özelders", sahip:"sahiplendirme", acil:"acil", sifir:"sıfır"};
-const yuzeyKat = () => $("i-kat").value;
 function katDoldur() {
   $("i-kat").innerHTML = Object.entries(KATEGORI).map(([k, v]) => `<option value="${k}">${v.ikon} ${v.ad}</option>`).join("");
   altDoldur();
 }
 function altDoldur() {
-  const k = KATEGORI[yuzeyKat()];
+  const k = KATEGORI[$("i-kat").value];
   const alt = k && k.alt ? Object.keys(k.alt) : null;
   $("i-altwrap").hidden = !alt;
   if (alt) $("i-alt").innerHTML = alt.map(a => `<option>${a}</option>`).join("");
@@ -181,80 +180,127 @@ function altIkon(kat, alt) {
   const k = KATEGORI[kat];
   return (k.alt && alt && k.alt[alt]) || k.ikon;
 }
-function ilanBaslik(kat, alt, bas) {
-  const k = KATEGORI[kat];
-  const kiris = alt ? ` · ${alt.toLocaleUpperCase("tr-TR")}` : "";
-  return `${k.ikon} ${k.ad.toLocaleUpperCase("tr-TR")}${kiris}`;
-}
-function sarmala(g, metin, x, y, genislik, satirYuk, enFazla) {
-  const kelimeler = metin.split(/\s+/).filter(Boolean);
-  let satir = "", n = 0;
-  for (const k of kelimeler) {
+function satirlar(g, metin, maxGen, font, satirYuk, enFazla) {
+  // Metni verilen genişliğe göre böler; sığmıyorsa en fazla enFazla satır verir
+  g.font = font;
+  const kel = metin.split(/\s+/).filter(Boolean), out = [];
+  let satir = "";
+  for (const k of kel) {
     const aday = satir ? satir + " " + k : k;
-    if (g.measureText(aday).width <= genislik) { satir = aday; continue; }
-    g.fillText(satir, x, y + n * satirYuk); n++;
-    if (n >= enFazla) return n;
+    if (g.measureText(aday).width <= maxGen) { satir = aday; continue; }
+    if (satir) out.push(satir);
     satir = k;
   }
-  if (satir && n < enFazla) { g.fillText(satir, x, y + n * satirYuk); n++; }
-  return n;
+  if (satir) out.push(satir);
+  return out.length > enFazla ? null : out;
 }
-function fotoYukle(dosya) {
-  return new Promise((res, rej) => {
-    const url = URL.createObjectURL(dosya);
-    const img = new Image();
-    img.onload = () => res(img); img.onerror = rej; img.src = url;
-  });
-}
-function kapla(g, img, x, y, w, h) {
-  const oran = Math.max(w / img.width, h / img.height);
-  const dw = img.width * oran, dh = img.height * oran;
-  g.save(); g.beginPath(); g.roundRect(x, y, w, h, 24); g.clip();
-  g.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
-  g.restore();
-}
-async function ilanGorseli(v, fotolar) {
-  await document.fonts.load("700 56px Poppins"); await document.fonts.load("400 36px Inter");
-  const k = KATEGORI[v.kat];
-  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
-  const g = c.getContext("2d");
-  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 1080, 1350);
-  // Başlık şeridi: kategori rengi
-  g.fillStyle = k.renk; g.fillRect(0, 0, 1080, 130);
-  g.fillStyle = k.yazi || "#ffffff"; g.font = "700 52px Poppins, sans-serif"; g.textBaseline = "middle";
-  g.fillText(ilanBaslik(v.kat, v.alt, ""), 60, 66);
-  g.font = "600 30px Inter, sans-serif"; g.textAlign = "right";
-  g.fillText("ANTALYA CEBİMDE", 1020, 66); g.textAlign = "left";
-  // Fotoğraf alanı
-  if (fotolar.length) {
-    kapla(g, fotolar[0], 60, 160, 960, 620);
-    if (fotolar.length > 1) {
-      const gen = (960 - 2 * 16) / 3;
-      fotolar.slice(0, 3).forEach((img, i) => kapla(g, img, 60 + i * (gen + 16), 800, gen, 110));
-    }
-  } else {
-    g.fillStyle = k.renk + "22"; g.beginPath(); g.roundRect(60, 160, 960, 620, 24); g.fill();
-    g.font = "220px serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(altIkon(v.kat, v.alt), 540, 470); g.textAlign = "left";
+function baslikSatirlari(g, metin, genislik) {
+  // En büyük puntoyu bul ki başlık en fazla 4 satıra sığsın
+  for (let p = 150; p >= 64; p -= 6) {
+    const r = satirlar(g, metin, genislik, `700 ${p}px Poppins, sans-serif`, 0, 4);
+    if (r) return {satirlar: r, punto: p};
   }
-  // Başlık
-  g.fillStyle = "#0e2848"; g.font = "700 54px Poppins, sans-serif"; g.textBaseline = "top";
-  sarmala(g, v.baslik || k.ad, 60, 940, 960, 66, 2);
-  // Fiyat kutusu
-  g.fillStyle = k.renk; g.beginPath(); g.roundRect(60, 1090, 960, 92, 22); g.fill();
-  g.fillStyle = k.yazi || "#ffffff"; g.font = "700 50px Poppins, sans-serif"; g.textBaseline = "middle";
-  g.textAlign = "center"; g.fillText(v.fiyat || "Fiyat sorunuz", 540, 1136); g.textAlign = "left";
-  // İletişim
-  g.fillStyle = "#0e2848"; g.font = "600 40px Inter, sans-serif"; g.textBaseline = "top";
-  if (v.iletisim) sarmala(g, "📞 " + v.iletisim, 60, 1210, 960, 50, 1);
-  // Alt imza
-  g.fillStyle = "#5d7183"; g.font = "400 30px Inter, sans-serif";
-  g.fillText("@antalyacebimde · Takip et", 60, 1290);
-  return c;
+  return {satirlar: [metin.slice(0, 40)], punto: 64};
+}
+function yuvarla(g, x, y, w, h, r, renk) {
+  g.fillStyle = renk; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill();
+}
+function dekor(g, k) {
+  // Canlı arka plan: köşelerde yumuşak daireler
+  g.globalAlpha = 0.18; g.fillStyle = "#ffffff";
+  g.beginPath(); g.arc(1000, 120, 260, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(80, 1260, 220, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 1;
+}
+function kategoriHap(g, metin, x, y, renk, yaziRenk) {
+  g.font = "700 40px Poppins, sans-serif";
+  const w = g.measureText(metin).width + 56;
+  yuvarla(g, x, y, w, 84, 42, "#ffffff");
+  g.fillStyle = renk; g.textBaseline = "middle"; g.fillText(metin, x + 28, y + 43);
+  return w;
+}
+function kanvas() {
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  return [c, c.getContext("2d")];
+}
+function zemin(g, k) {
+  const gr = g.createLinearGradient(0, 0, 1080, 1350);
+  gr.addColorStop(0, k.g[0]); gr.addColorStop(1, k.g[1]);
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
+  dekor(g, k);
+}
+function metinRengi(k) { return k.koyu ? "#1b1b1b" : "#ffffff"; }
+async function ilanSlaytleri(v) {
+  await document.fonts.load("700 120px Poppins"); await document.fonts.load("600 40px Inter");
+  const k = KATEGORI[v.kat];
+  const yazi = metinRengi(k), dis = k.koyu ? "#1b1b1b" : k.g[0];
+  const slaytlar = [];
+
+  // 1. slayt: kapak
+  {
+    const [c, g] = kanvas(); zemin(g, k);
+    g.fillStyle = yazi; g.textBaseline = "middle";
+    kategoriHap(g, `${altIkon(v.kat, v.alt)} ${k.ad.toLocaleUpperCase("tr-TR")}${v.alt ? " · " + v.alt.toLocaleUpperCase("tr-TR") : ""}`, 60, 70, dis, yazi);
+    g.font = "700 200px serif"; g.textAlign = "right"; g.fillText(altIkon(v.kat, v.alt), 1010, 330); g.textAlign = "left";
+    const b = baslikSatirlari(g, v.baslik || k.ad, 960);
+    g.fillStyle = yazi; g.textBaseline = "top";
+    b.satirlar.forEach((satir, i) => { g.font = `700 ${b.punto}px Poppins, sans-serif`; g.fillText(satir, 60, 560 + i * (b.punto * 1.08)); });
+    const fy = 1090;
+    g.font = "700 72px Poppins, sans-serif";
+    const fiyat = v.fiyat || "FİYAT SORUNUZ";
+    const fw = Math.min(960, g.measureText(fiyat).width + 90);
+    yuvarla(g, 60, fy, fw, 130, 65, "#ffffff");
+    g.fillStyle = dis; g.textBaseline = "middle"; g.fillText(fiyat, 105, fy + 66);
+    g.fillStyle = yazi; g.font = "700 34px Inter, sans-serif"; g.textBaseline = "top";
+    g.fillText("@antalyacebimde · Kaydır  →", 60, 1270);
+    slaytlar.push(c);
+  }
+
+  // 2. slayt: açıklama (varsa)
+  if (v.aciklama) {
+    const [c, g] = kanvas(); zemin(g, k);
+    g.fillStyle = yazi; g.textBaseline = "middle";
+    kategoriHap(g, "DETAYLAR", 60, 70, dis, yazi);
+    let punto = 84, satir = null;
+    for (; punto >= 40; punto -= 4) {
+      satir = satirlar(g, v.aciklama, 960, `600 ${punto}px Inter, sans-serif`, 0, 12);
+      if (satir) break;
+    }
+    if (!satir) satir = satirlar(g, v.aciklama.slice(0, 400), 960, `600 40px Inter, sans-serif`, 0, 99) || [];
+    g.fillStyle = yazi; g.textBaseline = "top"; g.font = `600 ${punto}px Inter, sans-serif`;
+    const bas = 330;
+    satir.forEach((s2, i) => g.fillText(s2, 60, bas + i * punto * 1.4));
+    g.fillStyle = yazi; g.font = "700 34px Inter, sans-serif"; g.textBaseline = "top";
+    g.fillText("@antalyacebimde · Kaydır  →", 60, 1270);
+    slaytlar.push(c);
+  }
+
+  // 3. slayt: iletişim ve fiyat
+  {
+    const [c, g] = kanvas(); zemin(g, k);
+    g.fillStyle = yazi; g.textBaseline = "middle";
+    kategoriHap(g, "İLETİŞİM", 60, 70, dis, yazi);
+    g.font = "700 130px Poppins, sans-serif"; g.textBaseline = "top";
+    g.fillText("Hemen", 60, 380); g.fillText("ulaş!", 60, 510);
+    const fiyat = v.fiyat || "Fiyat sorunuz";
+    g.font = "700 90px Poppins, sans-serif";
+    const fw = Math.min(960, g.measureText(fiyat).width + 90);
+    yuvarla(g, 60, 760, fw, 150, 75, "#ffffff");
+    g.fillStyle = dis; g.textBaseline = "middle"; g.fillText(fiyat, 105, 835);
+    if (v.iletisim) {
+      g.fillStyle = yazi; g.font = "700 64px Inter, sans-serif";
+      const sat = satirlar(g, "📞 " + v.iletisim, 960, "700 64px Inter, sans-serif", 0, 3) || [v.iletisim];
+      sat.forEach((s2, i) => g.fillText(s2, 60, 990 + i * 84));
+    }
+    g.fillStyle = yazi; g.font = "700 34px Inter, sans-serif"; g.textBaseline = "top";
+    g.fillText("@antalyacebimde · Antalya Cebimde", 60, 1270);
+    slaytlar.push(c);
+  }
+  return slaytlar;
 }
 function ilanAciklamasi(v) {
   const k = KATEGORI[v.kat];
-  const satirlar = [
+  const satirlarA = [
     `${k.ikon} ${k.ad}${v.alt ? " · " + v.alt : ""}${v.kat === "acil" ? " · ACİL" : ""}`,
     v.baslik,
     "",
@@ -266,7 +312,7 @@ function ilanAciklamasi(v) {
     "📍 Antalya · Antalya Cebimde'den ilan",
     "#antalya #antalyailan #ilan #antalyacebimde #" + etiketSlug[v.kat].replace(/\s/g, "")
   ];
-  return satirlar.filter((x, i, a) => !(x === "" && (i === 0 || a[i - 1] === ""))).join("\n").trim();
+  return satirlarA.filter((x, i, a) => !(x === "" && (i === 0 || a[i - 1] === ""))).join("\n").trim();
 }
 async function ilanHazirla() {
   const v = {
@@ -275,38 +321,40 @@ async function ilanHazirla() {
     fiyat: $("i-fiyat").value.trim(), iletisim: $("i-iletisim").value.trim()
   };
   if (!v.baslik) { bildir("Başlık yaz"); return; }
-  const dosyalar = [...$("i-foto").files].slice(0, 3);
   bildir("Hazırlanıyor…");
   try {
-    const fotolar = await Promise.all(dosyalar.map(fotoYukle));
-    const c = await ilanGorseli(v, fotolar);
-    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
-    const ad = `ilan-${Date.now()}.jpg`;
-    const dosya = new File([blob], ad, {type: "image/jpeg"});
+    const slaytlar = await ilanSlaytleri(v);
+    const dosyalar = [];
+    const urller = [];
+    for (let i = 0; i < slaytlar.length; i++) {
+      const blob = await new Promise(r => slaytlar[i].toBlob(r, "image/jpeg", 0.93));
+      const ad = `ilan-${Date.now()}-${i + 1}.jpg`;
+      dosyalar.push(new File([blob], ad, {type: "image/jpeg"}));
+      urller.push({url: URL.createObjectURL(blob), ad});
+    }
     const aciklama = ilanAciklamasi(v);
-    const url = URL.createObjectURL(blob);
-    $("i-sonuc").innerHTML = `<div class="kart"><div class="ust"><span class="etiket">İlan hazır</span></div>
-      <div style="padding:12px 14px 0"><img class="ilan-onizle" src="${url}" alt="İlan önizleme"></div>
+    $("i-sonuc").innerHTML = `<div class="kart"><div class="ust"><span class="etiket">İlan hazır · ${urller.length} slayt</span></div>
+      <div class="kaydir">${urller.map((u, i) => `<img src="${u.url}" alt="Slayt ${i + 1}">`).join("")}</div>
       <div class="metin">${esc(aciklama)}</div>
       <div class="dugmeler">
-        <button class="ana tam" id="i-paylas">Instagram'da aç (görsel + açıklama)</button>
+        <button class="ana tam" id="i-paylas">Instagram'da aç (tüm slaytlar + açıklama)</button>
         <button class="ikincil" id="i-kopyala">Açıklamayı kopyala</button>
-        <button class="ikincil" id="i-indir">Görseli indir</button>
+        <button class="ikincil" id="i-indir">Slaytları indir</button>
       </div></div>`;
     $("i-paylas").onclick = async () => {
       await navigator.clipboard.writeText(aciklama).catch(() => {});
       try {
-        if (navigator.canShare && navigator.canShare({files: [dosya]})) {
-          await navigator.share({files: [dosya]});
+        if (navigator.canShare && navigator.canShare({files: dosyalar})) {
+          await navigator.share({files: dosyalar});
           bildir("Instagram'ı seç, açıklamayı yapıştır");
-        } else { indir(url, ad); }
-      } catch (err) { if (err && err.name !== "AbortError") indir(url, ad); }
+        } else { urller.forEach(u => indir(u.url, u.ad)); }
+      } catch (err) { if (err && err.name !== "AbortError") urller.forEach(u => indir(u.url, u.ad)); }
     };
     $("i-kopyala").onclick = () => kopyala({caption: aciklama});
-    $("i-indir").onclick = () => indir(url, ad);
+    $("i-indir").onclick = () => urller.forEach(u => indir(u.url, u.ad));
     $("i-sonuc").scrollIntoView({behavior: "smooth"});
   } catch (e) {
-    bildir("Görsel hazırlanamadı, fotoğrafları kontrol et");
+    bildir("Görsel hazırlanamadı, bilgileri kontrol et");
   }
 }
 function ilanModu(acik) {
