@@ -145,9 +145,12 @@ Fotoğrafı dikkatle incele. Şunlardan BİRİ varsa uygun DEĞİL:
 - Belirgin yazı, logo, marka, filigran ya da başka bir ülkeye ait belirgin işaret (yabancı plaka, yabancı polis yazısı)
 - Haberde geçmeyen bir hasarı ya da felaketi ima eden sahne (ör. hasar bildirilmeyen bir deprem haberinde enkaz, yıkıntı, yıkılmış bina; can kaybı olmayan olayda tabut, cenaze)
 - Haberin konusuyla açıkça ilgisiz
+- Gökyüzü, yıldız, gece gökyüzü, uzay, bulut, güneş ya da soyut ışık/bokeh görseli: haberin konusu bunlarla ilgili değilse KESİNLİKLE uygun değil
+- Kaza haberinde araç, yol ve kaza ile ilgili bir sahne (ya da en azından trafik/yol) yoksa uygun değil; yangın haberinde yangın, suç haberinde polis/olay yeri (ağırbaşlı) yoksa uygun değil
+- Fotoğraf, haberin asıl konusunu (olay türünü ve yeri) gösteremiyorsa uygun değil; emin değilsen uygun değil de
 Saygılı, sade ve haberin ciddiyetine uygun gerçek bir fotoğrafsa uygundur.
 
 JSON: {{"uygun": true/false, "neden": "kısa açıklama"}}"""
-        cevap = json_uret(istem, sicaklik=0.0, resim=yol, hafif=True)
+        cevap = json_uret(istem, sicaklik=0.0, resim=yol)  # hafif model yanlış fotoğrafı geçiriyordu; tam model kullanılır
         return bool(cevap.get("uygun")), cevap.get("neden", "")
     return kontrol
