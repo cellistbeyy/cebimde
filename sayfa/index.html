@@ -185,6 +185,7 @@ function taraf() {
 }
 function altDoldur() {
   taraf();
+  $("i-fiyat").closest("label").hidden = $("i-kat").value === "sahip";
   const k = KATEGORI[$("i-kat").value];
   const alt = k && k.alt ? Object.keys(k.alt) : null;
   $("i-altwrap").hidden = !alt;
@@ -260,11 +261,13 @@ async function ilanSlaytleri(v) {
     g.fillStyle = yazi; g.textBaseline = "top";
     b.satirlar.forEach((satir, i) => { g.font = `700 ${b.punto}px Poppins, sans-serif`; g.fillText(satir, 60, 560 + i * (b.punto * 1.08)); });
     const fy = 1010;
-    g.font = "700 72px Poppins, sans-serif";
-    const fiyat = v.fiyat || "FİYAT SORUNUZ";
-    const fw = Math.min(960, g.measureText(fiyat).width + 90);
-    yuvarla(g, 60, fy, fw, 130, 65, "#ffffff");
-    g.fillStyle = dis; g.textBaseline = "middle"; g.fillText(fiyat, 105, fy + 66);
+    if (v.kat !== "sahip") {   // sahiplendirmede fiyat/satılık-kiralık bilgisi yok
+      g.font = "700 72px Poppins, sans-serif";
+      const fiyat = v.fiyat || "FİYAT SORUNUZ";
+      const fw = Math.min(960, g.measureText(fiyat).width + 90);
+      yuvarla(g, 60, fy, fw, 130, 65, "#ffffff");
+      g.fillStyle = dis; g.textBaseline = "middle"; g.fillText(fiyat, 105, fy + 66);
+    }
     if (v.kat === "emlak" && v.belge) {
       g.fillStyle = yazi; g.font = "600 34px Inter, sans-serif"; g.textBaseline = "top";
       g.fillText("Yetki belgesi: " + v.belge, 60, 1120);
@@ -288,7 +291,7 @@ function ilanAciklamasi(v) {
     "",
     v.aciklama,
     "",
-    v.fiyat ? `💰 ${v.fiyat}` : "",
+    v.fiyat && v.kat !== "sahip" ? `💰 ${v.fiyat}` : "",
     v.iletisim ? `📞 ${v.iletisim}` : "",
     v.kat === "emlak" && v.belge ? `Yetki belgesi no: ${v.belge}` : "",
     "",
@@ -301,7 +304,7 @@ async function ilanHazirla() {
   const v = {
     kat: $("i-kat").value, alt: KATEGORI[$("i-kat").value].alt ? $("i-alt").value : "",
     baslik: $("i-bas").value.trim(), aciklama: $("i-acik").value.trim(),
-    fiyat: $("i-fiyat").value.trim(), iletisim: $("i-iletisim").value.trim(),
+    fiyat: $("i-kat").value === "sahip" ? "" : $("i-fiyat").value.trim(), iletisim: $("i-iletisim").value.trim(),
     belge: ""
   };
   if (!v.baslik) { bildir("Başlık yaz"); return; }
