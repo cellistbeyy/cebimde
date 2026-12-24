@@ -44,6 +44,7 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
 .form label{display:grid;gap:6px;font:600 14px Inter,sans-serif;color:var(--gri)}
 .form input,.form select,.form textarea{font:400 16px Inter,sans-serif;color:var(--ink);border:1px solid #cfdde4;border-radius:12px;padding:10px 12px;background:#fff;width:100%}
 .form textarea{resize:vertical}
+.ilan-onizle{display:block;width:100%;border-radius:16px;background:#dde8ee}
 .kaydir{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 14px 0}
 .kaydir img{flex:0 0 78%;scroll-snap-align:center;border-radius:16px;background:#dde8ee}
 .bar button.on-ilan{background:#fff;color:var(--koyu)}
@@ -245,55 +246,19 @@ async function ilanSlaytleri(v) {
     const b = baslikSatirlari(g, v.baslik || k.ad, 960);
     g.fillStyle = yazi; g.textBaseline = "top";
     b.satirlar.forEach((satir, i) => { g.font = `700 ${b.punto}px Poppins, sans-serif`; g.fillText(satir, 60, 560 + i * (b.punto * 1.08)); });
-    const fy = 1090;
+    const fy = 1010;
     g.font = "700 72px Poppins, sans-serif";
     const fiyat = v.fiyat || "FİYAT SORUNUZ";
     const fw = Math.min(960, g.measureText(fiyat).width + 90);
     yuvarla(g, 60, fy, fw, 130, 65, "#ffffff");
     g.fillStyle = dis; g.textBaseline = "middle"; g.fillText(fiyat, 105, fy + 66);
-    g.fillStyle = yazi; g.font = "700 34px Inter, sans-serif"; g.textBaseline = "top";
-    g.fillText("@antalyacebimde · Kaydır  →", 60, 1270);
-    slaytlar.push(c);
-  }
-
-  // 2. slayt: açıklama (varsa)
-  if (v.aciklama) {
-    const [c, g] = kanvas(); zemin(g, k);
-    g.fillStyle = yazi; g.textBaseline = "middle";
-    kategoriHap(g, "DETAYLAR", 60, 70, dis, yazi);
-    let punto = 84, satir = null;
-    for (; punto >= 40; punto -= 4) {
-      satir = satirlar(g, v.aciklama, 960, `600 ${punto}px Inter, sans-serif`, 0, 12);
-      if (satir) break;
-    }
-    if (!satir) satir = satirlar(g, v.aciklama.slice(0, 400), 960, `600 40px Inter, sans-serif`, 0, 99) || [];
-    g.fillStyle = yazi; g.textBaseline = "top"; g.font = `600 ${punto}px Inter, sans-serif`;
-    const bas = 330;
-    satir.forEach((s2, i) => g.fillText(s2, 60, bas + i * punto * 1.4));
-    g.fillStyle = yazi; g.font = "700 34px Inter, sans-serif"; g.textBaseline = "top";
-    g.fillText("@antalyacebimde · Kaydır  →", 60, 1270);
-    slaytlar.push(c);
-  }
-
-  // 3. slayt: iletişim ve fiyat
-  {
-    const [c, g] = kanvas(); zemin(g, k);
-    g.fillStyle = yazi; g.textBaseline = "middle";
-    kategoriHap(g, "İLETİŞİM", 60, 70, dis, yazi);
-    g.font = "700 130px Poppins, sans-serif"; g.textBaseline = "top";
-    g.fillText("Hemen", 60, 380); g.fillText("ulaş!", 60, 510);
-    const fiyat = v.fiyat || "Fiyat sorunuz";
-    g.font = "700 90px Poppins, sans-serif";
-    const fw = Math.min(960, g.measureText(fiyat).width + 90);
-    yuvarla(g, 60, 760, fw, 150, 75, "#ffffff");
-    g.fillStyle = dis; g.textBaseline = "middle"; g.fillText(fiyat, 105, 835);
     if (v.iletisim) {
-      g.fillStyle = yazi; g.font = "700 64px Inter, sans-serif";
-      const sat = satirlar(g, "📞 " + v.iletisim, 960, "700 64px Inter, sans-serif", 0, 3) || [v.iletisim];
-      sat.forEach((s2, i) => g.fillText(s2, 60, 990 + i * 84));
+      g.fillStyle = yazi; g.font = "700 60px Inter, sans-serif"; g.textBaseline = "top";
+      const sat = satirlar(g, "📞 " + v.iletisim, 960, "700 60px Inter, sans-serif", 0, 2) || [v.iletisim];
+      sat.forEach((s2, i) => g.fillText(s2, 60, 1170 + i * 80));
     }
     g.fillStyle = yazi; g.font = "700 34px Inter, sans-serif"; g.textBaseline = "top";
-    g.fillText("@antalyacebimde · Antalya Cebimde", 60, 1270);
+    g.fillText("@antalyacebimde · Antalya Cebimde", 60, 1290);
     slaytlar.push(c);
   }
   return slaytlar;
@@ -333,13 +298,13 @@ async function ilanHazirla() {
       urller.push({url: URL.createObjectURL(blob), ad});
     }
     const aciklama = ilanAciklamasi(v);
-    $("i-sonuc").innerHTML = `<div class="kart"><div class="ust"><span class="etiket">İlan hazır · ${urller.length} slayt</span></div>
-      <div class="kaydir">${urller.map((u, i) => `<img src="${u.url}" alt="Slayt ${i + 1}">`).join("")}</div>
+    $("i-sonuc").innerHTML = `<div class="kart"><div class="ust"><span class="etiket">İlan hazır</span></div>
+      <div style="padding:12px 14px 0"><img class="ilan-onizle" src="${urller[0].url}" alt="İlan görseli"></div>
       <div class="metin">${esc(aciklama)}</div>
       <div class="dugmeler">
-        <button class="ana tam" id="i-paylas">Instagram'da aç (slaytlar + açıklama, ürün fotoğraflarını orada ekle)</button>
+        <button class="ana tam" id="i-paylas">Instagram'da aç (görsel + açıklama)</button>
         <button class="ikincil" id="i-kopyala">Açıklamayı kopyala</button>
-        <button class="ikincil" id="i-indir">Slaytları indir</button>
+        <button class="ikincil" id="i-indir">Görseli indir</button>
       </div></div>`;
     $("i-paylas").onclick = async () => {
       await navigator.clipboard.writeText(aciklama).catch(() => {});
