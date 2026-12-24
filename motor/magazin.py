@@ -27,10 +27,10 @@ from haber import CIKTI, DEPO, DURUM, TR, etiket, kaynak_adi, kimlik, metni_al  
 from haber import durum_oku as haber_durum_oku, durum_yaz as haber_durum_yaz  # noqa: E402
 from tasarim import magazin_karti  # noqa: E402
 
-GUNLUK_SINIR = int(os.environ.get("MAGAZIN_GUNLUK_SINIR", "4"))
-ARALIK_DK = 120
+GUNLUK_SINIR = int(os.environ.get("MAGAZIN_GUNLUK_SINIR", "1"))
+ARALIK_DK = 360
 YAYIN_SAATLERI = (10, 23)
-EN_DUSUK_PUAN = 6
+EN_DUSUK_PUAN = 8
 BUYUK_ACIK_ALANLAR = ["Cumhuriyet Meydanı", "Beach Park", "Konyaaltı Sahili", "Konyaaltı Plajı"]
 ETIKETLER = ["Magazin", "Konser", "Festival", "Stand-up", "Tiyatro", "Yeni Mekân", "Etkinlik", "Sanat", "İlginç"]
 SORGULAR = [
@@ -97,28 +97,24 @@ def topla(gorulen):
 def sec(haberler, onceki):
     liste = "\n".join(f"{i}. {h['baslik']} ({h['kaynak']})" for i, h in enumerate(haberler))
     once = "\n".join(f"- {p['baslik']}" for p in onceki[-15:]) or "(yok)"
-    istem = f"""Sen "Antalya Cebimde" Instagram sayfasının MAGAZİN & YAŞAM editörüsün. Amaç: Antalya'da yaşayanların merak edip arkadaşına göndereceği, keyifli ve hafif içerikler.
+    istem = f"""Sen "Antalya Cebimde" Instagram sayfasının MAGAZİN editörüsün. Çok seçici ol: sayfa yoğun paylaşım sevmez, takipçi kaybettirmemek önceliktir. Sadece GERÇEKTEN ÖNEMLİ magazin haberlerini seç. Emin değilsen ELE.
 
-ÖNCELİKLİ: Antalya'da yaşayanların gidebileceği YAKLAŞAN etkinlikler. Bunlar haber olmasa da, bir duyuru ya da bilet haberi olsa da seçilebilir:
-- Stand-up gösterileri ve komedi etkinlikleri (ör. "Doğu Demirkol stand up gösterisi 9 Ocak'ta Antalya'da")
-- Konserler ve festivaller, tiyatro ve sahne gösterileri
-- Antalya'da düzenlenen özel organizasyonlar, yeni açılan eğlence mekânları ve etkinlik alanları
-- Ünlülerin Antalya ziyaretleri ve ünlülerin Antalya'dan yaptığı sosyal medya paylaşımları (haberi çıkmışsa)
-Tarihi geçmiş etkinlik duyurusunu seçme. Tanınmış sanatçının Antalya etkinliği yüksek puan alır.
+SEÇ (yalnızca bunlar):
+- Antalya'da verilecek büyük bir konser ya da festival (tanınmış sanatçı, tarihi ve yeri belli)
+- Antalya'daki ya da Antalya'ya gelen tanınmış ünlülerle ilgili, Antalya'yı konu alan gelişmeler (ör. ünlünün Antalya'da bir etkinliği, Antalya'da görüntülenmesi)
 
-Ayrıca seçilebilecekler: Antalya'ya gelen ya da Antalya'da görüntülenen tanınmış kişiler (sanatçı, sporcu, oyuncu), Antalya'daki konserler, festivaller, film festivali, sergiler, yeni açılan mekânlar, rekorlar, doğada görülen nadir/sevimli olaylar (yunus, caretta, kar yağışı), rekorlar, şaşırtıcı ve İÇİNDE ŞİKÂYET OLMAYAN olumlu yerel hikâyeler.
+ELE (bunlar magazin olarak seçilmez):
+- Yeni açılan restoran, kafe, mekân duyuruları ve yılbaşı programları gibi işletme tanıtımları
+- Küçük etkinlikler, sergiler, tiyatro ve gösteri duyuruları (tanınmış sanatçı değilse)
+- Rekorlar, doğa olayları, sevimli hikâyeler, genel yerel haberler
+- Suç, kaza, ölüm, yaralanma, yangın, hastalık, siyaset, dava haberleri
+- Ünlülerin özel hayatı hakkında dedikodu, ilişki iddiası, vücut/kilo yorumu
+- Çocukları ya da tanınmamış sıradan kişileri konu alan haberler
+- Şikâyet, hizmet aksaklığı, belediye/kurum duyuruları, ekonomi, trafik
+- Antalya ile ilgisi zayıf haberler, reklam/tanıtım yazıları
+- Tarihi geçmiş etkinlikler ve daha önce paylaşılanlarla aynı olay
 
-KESİNLİKLE ELE:
-- Suç, kaza, ölüm, yaralanma, yangın, hastalık, siyaset, dava/mahkeme haberleri.
-- Ünlülerin özel hayatı hakkında dedikodu, ilişki/ayrılık iddiaları, vücut/kilo yorumları, bikini galerileri.
-- Çocukları ya da tanınmamış sıradan kişileri konu alan haberler.
-- Antalya ile ilgisi zayıf (Antalya sadece geçen) haberler, reklam/tanıtım yazıları.
-- Şikâyet, sorun, hizmet aksaklığı haberleri: fare/haşere, çöp, kirlilik, ilaçlama, su/elektrik/yol sorunu, esnaf ya da vatandaş tepkisi, belediyeden talep. Bunlar magazin değil, haber konusudur; ele.
-- Belediye/kurum duyuruları, ekonomi, fiyat, trafik haberleri.
-- Daha önce paylaşılanlarla aynı olay.
-Emin değilsen ELE. Hiç uygun haber yoksa boş liste döndür; zorla magazin üretme.
-
-Puan (1-10): merak uyandırması, paylaşılabilirliği, Antalya'ya özgülüğü, tazeliği.
+Puan (1-10): yalnızca 8 ve üstü gönderilebilir. Büyük bir ünlü ya da büyük konser için 9-10 ver. Emin değilsen 7 ve altı ver.
 
 Daha önce paylaşılanlar:
 {once}
