@@ -2,108 +2,108 @@
   "paylas": true,
   "tur": "reel",
   "gunluk": "reels",
-  "dosya": "cikti/reels-20261224-0034.mp4",
-  "sure": 39.7,
-  "caption": "Antalya'da bugün: Antalyalılar Kış Festivali'nde yapay karla eğlendi; Antalya Çocuk Evleri'ndeki iddialara açıklama; Antalya’da 24 Aralık 2026 elektrik kesintilerinin tam listesi.\n\nAntalya haberleri, 24 Aralık Perşembe:\n1. Antalyalılar Kış Festivali'nde yapay karla eğlendi (Muratpaşa)\n2. Antalya Çocuk Evleri'ndeki iddialara açıklama\n3. Antalya’da 24 Aralık 2026 elektrik kesintilerinin tam listesi\n\nKaynaklar: Sözcü Gazetesi, Ege'de Sonsöz, Antalya Gündem Gazetesi\nTemsili görseller: adege / Pixabay; analogicus / Pixabay; Couleur / Pixabay; blickpixel / Pixabay\nMüzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #muratpasa",
+  "dosya": "cikti/reels-20261224-1902.mp4",
+  "sure": 38.9,
+  "caption": "Antalya'da bugün: Rusya'nın aradığı 3 şüpheli Antalya'da yakalandı; Kaş-Anamur hattında 6 ila 8 şiddetinde fırtına; 1 vatandaştan gelen talep yanıt buldu.\n\nAntalya haberleri, 24 Aralık Perşembe:\n1. Rusya'nın aradığı 3 şüpheli Antalya'da yakalandı\n2. Kaş-Anamur hattında 6 ila 8 şiddetinde fırtına (Kaş)\n3. 1 vatandaştan gelen talep yanıt buldu (Kepez)\n\nKaynaklar: Cumhuriyet, Habertürk, Uzmanpara\nTemsili görseller: Pexels / Pixabay; ELG21 / Pixabay; joaolimafotografias / Pixabay; AyşegülAytören / Pixabay\nMüzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #kas #kepez",
   "haberler": [
     {
       "uygun": true,
       "basliklar": [
         {
-          "formul": "YER + OLAY",
-          "metin": "Cumhuriyet Meydanı'nda yapay kar yağdırıldı"
+          "formul": "RAKAM",
+          "metin": "Rusya'nın aradığı 3 şüpheli Antalya'da yakalandı"
         },
         {
-          "formul": "ZAMAN",
-          "metin": "Kış Festivali yeni yılın ilk günlerine kadar sürecek"
+          "formul": "YER + OLAY",
+          "metin": "Antalya'da uluslararası seviyede aranan 3 kişi yakalandı"
         },
         {
           "formul": "DOĞRUDAN ETKİ",
-          "metin": "Antalyalılar Kış Festivali'nde yapay karla eğlendi"
+          "metin": "Yakalanan 3 kişi Geri Gönderme Merkezine gönderilecek"
         }
       ],
-      "baslik": "Antalyalılar Kış Festivali'nde yapay karla eğlendi",
-      "seslendirme": "Antalya Cumhuriyet Meydanı'ndaki Kış Festivali'nde akşam saatlerinde yapay kar yağdırıldı. Etkinlikler yeni yılın ilk günlerine kadar sürecek.",
-      "kategori": "Etkinlik",
-      "ilce": "Muratpaşa",
+      "baslik": "Rusya'nın aradığı 3 şüpheli Antalya'da yakalandı",
+      "seslendirme": "Rusya tarafından uluslararası aranan üç şüpheli Antalya'da yakalandı. Şüpheliler işlemlerinin ardından Geri Gönderme Merkezi'ne teslim edilecek.",
+      "kategori": "Asayiş",
+      "ilce": "",
       "vurgu": {
-        "deger": "Yapay kar",
-        "etiket": "meydandaki kış etkinliği"
+        "deger": "3 şüpheli",
+        "etiket": "yakalanan uluslararası aranan"
       },
       "gorsel": [
-        "artificial snow event",
-        "winter festival square",
-        "outdoor festival night crowd"
+        "police car lights blur",
+        "handcuffs macro concept",
+        "police flashing lights night"
       ],
-      "kaynak": "Sözcü Gazetesi",
-      "adres": "https://www.sozcu.com.tr/antalya-da-kis-festivali-nde-yapay-kar-eglencesi-p393130",
-      "orijinal": "Antalya'da Kış Festivali'nde yapay kar eğlencesi"
+      "kaynak": "Cumhuriyet",
+      "adres": "https://www.cumhuriyet.com.tr/turkiye/rusya-nin-acil-kirmizi-bultenle-aradigi-3-kisi-antalya-da-yakalandi-2567841",
+      "orijinal": "Rusya'nın acil kırmızı bültenle aradığı 3 kişi Antalya'da yakalandı"
     },
     {
       "uygun": true,
       "basliklar": [
         {
-          "formul": "YER + OLAY",
-          "metin": "Antalya Çocuk Evleri'ndeki iddialara açıklama"
-        },
-        {
-          "formul": "DOĞRUDAN ETKİ",
-          "metin": "Antalya'da koruma altındaki çocuğa psikososyal destek"
+          "formul": "ZAMAN",
+          "metin": "Gece saatlerinde başlayacak: Antalya'da kuvvetli yağış"
         },
         {
           "formul": "YER + OLAY",
-          "metin": "Antalya Çocuk Evleri Sitesi'ndeki sesler incelendi"
+          "metin": "Kaş ile Anamur arasında fırtına uyarısı yapıldı"
+        },
+        {
+          "formul": "RAKAM",
+          "metin": "Kaş-Anamur hattında 6 ila 8 şiddetinde fırtına"
         }
       ],
-      "baslik": "Antalya Çocuk Evleri'ndeki iddialara açıklama",
-      "seslendirme": "Bakanlık, Antalya'da yardım istediği öne sürülen çocuğun annesinin ziyareti sonrası ağladığını bildirdi. Kurumdaki çocuğa psikososyal destek veriliyor.",
-      "kategori": "Gündem",
-      "ilce": "",
+      "baslik": "Kaş-Anamur hattında 6 ila 8 şiddetinde fırtına",
+      "seslendirme": "Antalya'da gece başlayacak kuvvetli sağanak için uyarı yapıldı. Kaş-Anamur hattında altı ila sekiz kuvvetinde fırtına bekleniyor.",
+      "kategori": "Hava",
+      "ilce": "Kaş",
       "vurgu": {
-        "deger": "Psikososyal destek",
-        "etiket": "çocuğa sağlanan yardım"
+        "deger": "6-8 kuvvetinde",
+        "etiket": "fırtına şiddeti"
       },
       "gorsel": [
-        "child welfare center building",
-        "social services office exterior",
-        "empty modern room daylight"
+        "heavy rain storm weather",
+        "stormy sea waves storm",
+        "lightning dark clouds background"
       ],
-      "kaynak": "Ege'de Sonsöz",
-      "adres": "https://www.egedesonsoz.com/bakanliktan-antalyadaki-cocuk-evleri-iddialarina-dair-aciklama",
-      "orijinal": "Bakanlık'tan Antalya'daki çocuk evleri iddialarına dair açıklama"
+      "kaynak": "Habertürk",
+      "adres": "https://yerel-haberler.haberturk.com/antalya-haberleri/antalya-icin-kuvvetli-yagis-ve-firtina-uyarisi-119561514",
+      "orijinal": "Antalya için kuvvetli yağış ve fırtına uyarısı"
     },
     {
       "uygun": true,
       "basliklar": [
         {
           "formul": "DOĞRUDAN ETKİ",
-          "metin": "Aksu ve Alanya'da elektrik kesintisi yapılacak"
-        },
-        {
-          "formul": "ZAMAN",
-          "metin": "24 Aralık sabahı iki ilçede elektrikler kesilecek"
+          "metin": "Antalya'da vatandaşın tabelası asıldı"
         },
         {
           "formul": "YER + OLAY",
-          "metin": "Antalya'nın iki ilçesinde planlı elektrik kesintisi"
+          "metin": "Antalya kavşaklarına yeni tabela"
+        },
+        {
+          "formul": "RAKAM",
+          "metin": "1 vatandaştan gelen talep yanıt buldu"
         }
       ],
-      "baslik": "Antalya’da 24 Aralık 2026 elektrik kesintilerinin tam listesi",
-      "seslendirme": "Aksu ve Alanya'da yirmi dört Aralık'ta planlı elektrik kesintileri uygulanacak. Çalışmalar sabah saatlerinde başlayacak.",
+      "baslik": "1 vatandaştan gelen talep yanıt buldu",
+      "seslendirme": "Antalya'da bir vatandaşın talebi üzerine yeni kavşaklara mezarlık yönlendirme tabelaları asıldı. Bakanlık ve müdürlük hızlıca düzenleme yaptı.",
       "kategori": "Gündem",
-      "ilce": "",
+      "ilce": "Kepez",
       "vurgu": {
-        "deger": "24 Aralık",
-        "etiket": "kesinti tarihi"
+        "deger": "Uncalı Kent Mezarlığı",
+        "etiket": "eklenen yeni tabela"
       },
       "gorsel": [
-        "power transmission tower lines",
-        "electrician working on pole",
-        "electricity pylon sunset"
+        "antalya road intersection",
+        "highway direction sign",
+        "road traffic signs"
       ],
-      "kaynak": "Antalya Gündem Gazetesi",
-      "adres": "https://www.antalyagundem.com.tr/antalyada-24-aralik-2026-elektrik-kesintilerinin-tam-listesi",
-      "orijinal": "Antalya’da 24 Aralık 2026 elektrik kesintilerinin tam listesi"
+      "kaynak": "Uzmanpara",
+      "adres": "https://uzmanpara.milliyet.com.tr/uzmanpara/bakanlik-antalyada-vatandasin-talebi-uzerine-tabelalari-degistirdi-7729841",
+      "orijinal": "Bakanlık, Antalya'da vatandaşın talebi üzerine tabelaları değiştirdi"
     }
   ]
 }
