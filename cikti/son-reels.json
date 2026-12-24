@@ -1,1 +1,109 @@
-{"paylas": false}
+{
+  "paylas": true,
+  "tur": "reel",
+  "gunluk": "reels",
+  "dosya": "cikti/reels-20261225-0031.mp4",
+  "sure": 39.8,
+  "caption": "Antalya'da bugün: Konyaaltı'nda 69 milyon liralık yol çalışması; Yüzde 1,5 KDV oranı toplantıda görüşüldü; Antalya'da aranan 3 kişi yakalandı.\n\nAntalya haberleri, 25 Aralık Cuma:\n1. Konyaaltı'nda 69 milyon liralık yol çalışması (Konyaaltı)\n2. Yüzde 1,5 KDV oranı toplantıda görüşüldü (Muratpaşa)\n3. Antalya'da aranan 3 kişi yakalandı (Muratpaşa)\n\nKaynaklar: Antalya Gündem Gazetesi, Akdeniz Gerçek, Haber Antalya\nTemsili görseller: schauhi / Pixabay; PIRO4D / Pixabay; RonaldPlett / Pixabay\nMüzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #konyaalti #muratpasa",
+  "haberler": [
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "Konyaaltı'nda 69 milyon liralık yol çalışması"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Konyaaltı'nda 9 mahallenin yolları yenileniyor"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Konyaaltı Devlet Hastanesi çevresinde asfaltlama"
+        }
+      ],
+      "baslik": "Konyaaltı'nda 69 milyon liralık yol çalışması",
+      "seslendirme": "Konyaaltı'da dokuz mahallede altmış dokuz milyon liralık yol çalışması başladı. Çalışmayla on beş kilometrelik yol yenileniyor.",
+      "kategori": "Ulaşım",
+      "ilce": "Konyaaltı",
+      "vurgu": {
+        "deger": "69 milyon TL",
+        "etiket": "toplam yol yatırımı"
+      },
+      "gorsel": [
+        "asphalt paving road construction",
+        "road roller asphalt machine",
+        "fresh asphalt street view"
+      ],
+      "kaynak": "Antalya Gündem Gazetesi",
+      "adres": "https://www.antalyagundem.com.tr/antalya-buyuksehirden-konyaaltina-69-milyon-tllik-yol-yatirimi",
+      "orijinal": "Antalya Büyükşehir’den Konyaaltı’na 69 milyon TL'lik yol yatırımı"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Taksiciler için vergi sistemi masaya yatırıldı"
+        },
+        {
+          "formul": "RAKAM",
+          "metin": "Yüzde 1,5 KDV oranı toplantıda görüşüldü"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya'da taksi vergisi istişaresi yapıldı"
+        }
+      ],
+      "baslik": "Yüzde 1,5 KDV oranı toplantıda görüşüldü",
+      "seslendirme": "Antalya'da taksi mali cihazı ve vergi uygulamaları masaya yatırıldı. Toplantıda hasılat esaslı vergilendirme ile yüzde bir buçuk KDV oranı görüşüldü.",
+      "kategori": "Ekonomi",
+      "ilce": "Muratpaşa",
+      "vurgu": {
+        "deger": "yüzde 1,5",
+        "etiket": "KDV oranı"
+      },
+      "gorsel": [
+        "Antalya taxi station",
+        "modern taxi meter",
+        "yellow taxi interior"
+      ],
+      "kaynak": "Akdeniz Gerçek",
+      "adres": "https://www.akdenizgercek.com.tr/antalya/antalyada-taksi-vergisi-istisaresi-hasilat-esasli-sistem-masaya-yatirildi/392170",
+      "orijinal": "Antalya’da taksi vergisi istişaresi! Hasılat esaslı sistem masaya yatırıldı"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "Antalya'da aranan 3 kişi yakalandı"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Rusya'nın aradığı 3 şüpheli Antalya'da yakalandı"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya'da uluslararası aranan 3 yabancı yakalandı"
+        }
+      ],
+      "baslik": "Antalya'da aranan 3 kişi yakalandı",
+      "seslendirme": "Rusya'nın kırmızı bültenle aradığı üç şüpheli Antalya'da yakalandı. Ekiplerin ortak operasyonuyla gözaltına alınan şüphelilerin adli işlemleri sürüyor.",
+      "kategori": "Asayiş",
+      "ilce": "Muratpaşa",
+      "vurgu": {
+        "deger": "3 kişi",
+        "etiket": "yakalanan şüpheli sayısı"
+      },
+      "gorsel": [
+        "antalya police station exterior",
+        "police lights blur night",
+        "security building street"
+      ],
+      "kaynak": "Haber Antalya",
+      "adres": "https://www.haberantalya.com/uluslararasi-aranan-3-kisi-antalyada-yakalandi/535539",
+      "orijinal": "Uluslararası aranan 3 kişi Antalya’da yakalandı"
+    }
+  ]
+}
