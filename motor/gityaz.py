@@ -8,6 +8,7 @@ Kullanım:
   python motor/gityaz.py push                  # yalnızca pull --rebase + push + doğrulama
   python motor/gityaz.py ekle "mesaj" yol...   # belirtilen yolları ekle, commit et, gönder
 """
+import random
 import subprocess
 import sys
 import time
@@ -33,7 +34,7 @@ def _dal(kok):
     return _git(kok, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
 
 
-def push_et(yollar=(), mesaj="cebimde-bot: güncelleme", deneme=6, kok=None):
+def push_et(yollar=(), mesaj="cebimde-bot: güncelleme", deneme=12, kok=None):
     """Verilen yolları commit'leyip uzak dala gönderir. Gönderim doğrulanmadan başarı sayılmaz.
     kok: depo dizini (verilmezse modüldeki KOK; çağrı anında okunur, testlerde yamanabilir)."""
     kok = kok or KOK
@@ -61,7 +62,8 @@ def push_et(yollar=(), mesaj="cebimde-bot: güncelleme", deneme=6, kok=None):
             if _git(kok, "merge-base", "--is-ancestor", "HEAD", f"origin/{dal}").returncode == 0:
                 return True
         print(f"Push denemesi {i}/{deneme} başarısız (ağ veya yarış), yeniden denenecek.", file=sys.stderr)
-        time.sleep(5 * i)
+        # Eşzamanlı yazıcılar aynı anda yeniden denemesin diye rastgele gecikme (jitter)
+        time.sleep(random.uniform(1, 3) * min(i, 6))
     raise RuntimeError(f"Git push {deneme} denemede doğrulanamadı (dal: {dal}).")
 
 

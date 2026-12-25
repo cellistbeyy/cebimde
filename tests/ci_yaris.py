@@ -11,6 +11,8 @@ import gecmis  # noqa: E402
 gecmis.DURUM = kok / "durum"
 gecmis.KAYIT_KLASOR = kok / "durum" / "kayitlar"
 sonuc = gecmis.rezerve(bicim, baslik, "CITEST", link="", ek_basliklar=[baslik], basliklar=[baslik], kok=kok)
+if sonuc:
+    gecmis.kalp_durdur(sonuc["id"], kok=kok)   # test bitti: kendi lease ref'ini bırakma
 cikti = kok / "sonuc"
 cikti.mkdir(exist_ok=True)
 kayit = {"cift": cift, "uye": uye, "beklenen": beklenen, "bicim": bicim, "baslik": baslik,
