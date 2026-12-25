@@ -17,6 +17,7 @@ from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, ILCELER, KATEGORILER, TR, etiket, metni_al  # noqa: E402
 import haber  # noqa: E402
 import reels_video  # noqa: E402
+import gecmis  # noqa: E402
 import gunluk  # noqa: E402
 import kanca  # noqa: E402
 from ses import SesYok, seslendir  # noqa: E402
@@ -100,6 +101,15 @@ def main():
         print("Bugün zaten paylaşıldı, atlanıyor.")
         return
     haberler = topla()
+    # Ortak geçmiş: haber/Türkiye botlarında son 72 saatte yayınlanmış olaylar Reels'e alınmaz
+    acik = []
+    for h in haberler:
+        kayit = gecmis.tekrar_bul(h["baslik"])
+        if kayit:
+            gecmis.yazdir_engel(kayit, h["baslik"])
+        else:
+            acik.append(h)
+    haberler = acik
     print(f"{len(haberler)} başlık")
     if len(haberler) < 3:
         print("Yeterli haber yok.")
@@ -126,6 +136,9 @@ def main():
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:70]
         if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
             icerik["baslik"] = h["baslik"][:70]
+        if gecmis.tekrar_bul(icerik["baslik"], h["baslik"]):
+            print("Yayın geçmişinde var, atlandı:", icerik["baslik"])
+            continue
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
         fotolar = []
         for _ in range(3):   # her haberde 3 görsel (3 haberde 9 görsel)
@@ -199,6 +212,8 @@ def main():
         "caption": "\n".join(satirlar),
         "haberler": [{k: v for k, v in s.items() if k not in ("foto", "fotolar")} for s in secilen],
     }, ensure_ascii=False, indent=2), encoding="utf-8")
+    for s in secilen:
+        gecmis.kaydet("reel", s["baslik"], s["kaynak"], [s["orijinal"]])
     print("Reels hazır:", dosya)
 
 

@@ -25,6 +25,7 @@ import hikaye  # noqa: E402
 from tasarim import haber_karti_v2  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
+import gecmis  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
 CIKTI, DURUM = KOK / "cikti", KOK / "durum"
@@ -247,6 +248,16 @@ def main():
         secim = {"secimler": [{"no": 0, "puan": 10, "son_dakika": False}], "elenenler": []}
     else:
         haberler = haberleri_topla(durum["gorulen"])
+        # Haber, Türkiye ve Reels botları aynı ortak geçmişe bakar: yakın zamanda yayınlanmış olayı atla
+        yeni_liste = []
+        for h in haberler:
+            kayit = gecmis.tekrar_bul(h["baslik"])
+            if kayit:
+                gecmis.yazdir_engel(kayit, h["baslik"])
+                durum["gorulen"][h["id"]] = datetime.now(timezone.utc).isoformat()
+            else:
+                yeni_liste.append(h)
+        haberler = yeni_liste
         print(f"{len(haberler)} yeni haber başlığı")
         if not haberler:
             return
@@ -289,6 +300,11 @@ def main():
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
         if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
             icerik["baslik"] = h["baslik"][:80]
+        # Yayın öncesi son kontrol: üretim sırasında başka bir bot aynı olayı yayınlamış olabilir
+        kayit = gecmis.tekrar_bul(icerik["baslik"], h["baslik"])
+        if kayit:
+            gecmis.yazdir_engel(kayit, icerik["baslik"])
+            continue
         print("Başlık:", icerik["baslik"], "| puan", kanca.puan(icerik["baslik"]))
         dosya = f"haber-{simdi.strftime('%Y%m%d-%H%M')}.jpg"
         kategori = icerik.get("kategori") or "Gündem"
@@ -325,6 +341,7 @@ def main():
         }, ensure_ascii=False, indent=2), encoding="utf-8")
         durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": icerik["baslik"], "kaynak": h["kaynak"],
                                     "orijinal": h["baslik"]})
+        gecmis.kaydet("haber", icerik["baslik"], h["kaynak"], [h["baslik"]])
         print("Gönderi hazır:", icerik["baslik"])
         break
     if not onizleme:

@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hikaye  # noqa: E402
 from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, DURUM, TR, kaynak_adi, kimlik, metni_al  # noqa: E402
+import gecmis  # noqa: E402
 from tasarim import son_dakika_karti  # noqa: E402
 
 GUNLUK_SINIR = int(os.environ.get("TURKIYE_GUNLUK_SINIR", "2"))
@@ -157,6 +158,19 @@ def main():
     print(len(haberler), "başlık")
     if not haberler:
         return
+    # Ortak geçmiş: haber/Reels'te son 72 saatte yayınlanmış olayları bu tura alma
+    acik = []
+    for h in haberler:
+        kayit = gecmis.tekrar_bul(h["baslik"])
+        if kayit:
+            gecmis.yazdir_engel(kayit, h["baslik"])
+        else:
+            acik.append(h)
+    haberler = acik
+    if not haberler:
+        if not onizleme:
+            durum_yaz(durum)
+        return
     # Gemini kotasını korumak için: yeni başlıklarda önemli olay işareti yoksa hiç sorma
     yeni = [h for h in haberler if not h["goruldu"]]
     if not onizleme and not any(re.search(ANAHTAR, h["baslik"].lower()) for h in yeni):
@@ -197,6 +211,12 @@ def main():
             durum_yaz(durum)
         return
     baslik = icerik["baslik"][:95]
+    kayit = gecmis.tekrar_bul(baslik, h["baslik"])   # yayın öncesi son kontrol
+    if kayit:
+        gecmis.yazdir_engel(kayit, baslik)
+        if not onizleme:
+            durum_yaz(durum)
+        return
     saat = h["zaman"].astimezone(TR).strftime("%H:%M")
     dosya = f"turkiye-{simdi:%Y%m%d-%H%M}.jpg"
     son_dakika_karti(baslik, h["kaynak"], CIKTI / dosya, saat=saat)
@@ -215,6 +235,7 @@ def main():
     if not onizleme:
         durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": baslik})
         durum_yaz(durum)
+        gecmis.kaydet("turkiye", baslik, ", ".join(kaynaklar[:3]), [h["baslik"]])
 
 
 if __name__ == "__main__":

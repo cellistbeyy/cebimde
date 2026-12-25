@@ -22,9 +22,8 @@ def mod():
         return "make"
 
 
-def manuel_kaydet(veri, dosya):
+def manuel_kaydet(veri, dosya, ek_yollar=()):
     """Gönderiyi cikti/manuel/ klasörüne yazar; paylaşım kutusu sayfası buradan okur."""
-    import subprocess
     from datetime import datetime
     from zoneinfo import ZoneInfo
     depo = os.environ.get("GITHUB_REPOSITORY", "cellistbeyy/cebimde")
@@ -41,16 +40,11 @@ def manuel_kaydet(veri, dosya):
     klasor.mkdir(parents=True, exist_ok=True)
     yol = klasor / f"{simdi:%Y%m%d-%H%M%S}-{tur}.json"
     yol.write_text(json.dumps(kayit, ensure_ascii=False, indent=1), encoding="utf-8")
-    for komut in (["git", "add", str(yol)], ["git", "commit", "-m", f"Paylasim kutusu: {tur}"]):
-        subprocess.run(komut, cwd=KOK, capture_output=True)
-    for i in range(6):
-        if subprocess.run(["git", "pull", "--rebase", "-q"], cwd=KOK, capture_output=True).returncode == 0 and \
-                subprocess.run(["git", "push", "-q"], cwd=KOK, capture_output=True).returncode == 0:
-            break
-        subprocess.run(["git", "rebase", "--abort"], cwd=KOK, capture_output=True)
-        time.sleep(5 * (i + 1))
-    else:
-        sys.exit("Paylaşım kutusuna yazılamadı (git push).")
+    from gityaz import push_et
+    try:
+        push_et([str(yol), *ek_yollar], f"Paylasim kutusu: {tur}")
+    except RuntimeError as e:
+        sys.exit(f"Paylaşım kutusuna yazılamadı: {e}")
     print("Paylaşım kutusuna eklendi:", yol.name)
 
 
