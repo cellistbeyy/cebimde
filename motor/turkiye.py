@@ -228,7 +228,7 @@ def main():
     cikis.write_text(json.dumps({
         "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
-        "story_url": hikaye.olustur(CIKTI / dosya, "haber", baslik=baslik, rozet="SON DAKİKA", kategori="Türkiye"),
+        "story_url": hikaye.olustur(CIKTI / dosya, "haber"),
         "orijinal_baslik": h["baslik"],
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Gönderi hazır:", baslik, "| kaynaklar:", kaynaklar)

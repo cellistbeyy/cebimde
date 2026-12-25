@@ -75,7 +75,7 @@ def main():
         "paylas": True, "gunluk": "elektrik",
         "dosya": f"cikti/{dosya}",
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
-        "story_url": hikaye.olustur(CIKTI / dosya, "genel", baslik="Antalya'da elektrik kesintileri", rozet="ELEKTRİK KESİNTİSİ"),
+        "story_url": hikaye.olustur(CIKTI / dosya, "genel"),
         "caption": metin_olustur(tarih_yazi, kayitlar),
     })
     (CIKTI / "son-elektrik.json").write_text(json.dumps(ozet, ensure_ascii=False, indent=2), encoding="utf-8")
