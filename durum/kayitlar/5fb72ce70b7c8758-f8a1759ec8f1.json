@@ -8,7 +8,8 @@
  "orijinal": "Alanya'da trafik kazası: 2 yaralı",
  "kaynak": "CITEST",
  "link": "",
- "durum": "reserved",
+ "durum": "failed",
  "instagram_id": null,
- "not": ""
+ "not": "çakışma: önce rezerve edilen canlı kayıt var (f5424a4d73fa2f85-1904b8fa7949)",
+ "guncelleme": "2026-12-25T22:51:21+00:00"
 }
