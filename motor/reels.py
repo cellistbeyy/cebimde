@@ -194,8 +194,6 @@ def main():
         print("Gemini sesi şu an alınamadı, video bekletiliyor:", e)
         return
     dosya = f"reels-{simdi.strftime('%Y%m%d-%H%M')}.mp4"
-    for s_ in secilen:   # video üretimi uzun sürebilir: rezervasyonlar canlı kalsın
-        gecmis.kalp_at(s_["rezerv_id"])
     sure = reels_video.uret(tarih, secilen, [[f["yol"] for f in s["fotolar"]] for s in secilen],
                             ses, metinler, CIKTI / dosya, ekran_kancasi=ekran_kancasi)
 
@@ -212,6 +210,7 @@ def main():
     etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde"] + [etiket(s["ilce"]) for s in secilen if s.get("ilce")]
     satirlar.append(" ".join(kanca.etiket_sinirla(etiketler)))
     idler = [s["rezerv_id"] for s in secilen]
+    gecmis.kalp_kontrol()   # kalp atışı kesildiyse yayın durdurulur
     sonuc_yolu.write_text(json.dumps({
         "paylas": True, "tur": "reel", "gunluk": "reels", "gecmis_idler": idler, "dosya": f"cikti/{dosya}", "sure": round(sure, 1),
         "caption": "\n".join(satirlar),

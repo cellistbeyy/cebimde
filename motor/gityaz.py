@@ -90,3 +90,22 @@ def sira_haritasi(kok=None, dal=None):
         if ad.endswith(".json") and ad not in harita:
             harita[ad] = len(harita)
     return harita
+
+
+def push_ref(kaynak, hedef, kok=None, deneme=3):
+    """Bir commit'i uzak depoda belirli bir ref'e (ör. refs/cebimde/kalp/<id>) fast-forward gönderir.
+    Başarısızlıkta RuntimeError: çağıran taraf yayını durdurmalıdır."""
+    kok = kok or KOK
+    son = ""
+    for i in range(deneme):
+        r = _git(kok, "push", "-q", "origin", f"{kaynak}:{hedef}")
+        if r.returncode == 0:
+            return
+        son = r.stderr.strip()[-200:]
+        time.sleep(2 * (i + 1))
+    raise RuntimeError(f"ref push başarısız ({hedef}): {son}")
+
+
+def fetch_kalp_refleri(kok=None):
+    kok = kok or KOK
+    return _git(kok, "fetch", "-q", "origin", "+refs/cebimde/kalp/*:refs/cebimde/kalp/*").returncode == 0

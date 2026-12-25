@@ -14,6 +14,7 @@ Tasarım:
 """
 import hashlib
 import json
+import threading
 import uuid
 import re
 import sys
@@ -131,10 +132,91 @@ def tekrar_bul(*basliklar, link=None, saat=PENCERE_SAAT, haric_id=None):
     return None
 
 
+KALP_ARALIK_SN = 300          # kalp atışı aralığı (lease 25 dk olduğu için bol pay)
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"   # git'in boş ağacı
+_sahip = set()                # bu süreçte kalbi atılan rezervasyonlar (yalnızca sahip yenileyebilir)
+_kalp_sha = {}                # deneme -> son kalp commit'i
+_kalp_hata = []               # kalp thread'lerinde oluşan hatalar
+_kalp_thr = {}                # deneme -> (Event, Thread)
+
+
+def _kalp_son_zamani(deneme, kok=None):
+    """Uzak depodaki son kalp atışının zamanı (ref'in commit tarihi). Yoksa None."""
+    import gityaz
+    kok = kok or KOK
+    if not gityaz.fetch_kalp_refleri(kok):
+        return None
+    r = gityaz._git(kok, "log", "-1", "--format=%ct", f"refs/cebimde/kalp/{deneme}")
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    return datetime.fromtimestamp(int(r.stdout.strip()), tz=timezone.utc)
+
+
 def _taze_rezerve(k):
-    """Kiralama (lease): son kalp atışı (yoksa oluşturma zamanı) RESERVE_DAKIKA içindeyse canlı sayılır."""
-    z = _zaman(k.get("son_kalp") or k.get("zaman") or "")
-    return z is not None and z >= _simdi() - timedelta(minutes=RESERVE_DAKIKA)
+    """Kiralama (lease): son kalp atışı (yoksa oluşturma zamanı) RESERVE_DAKIKA içindeyse canlı."""
+    olusturma = _zaman(k.get("zaman") or "")
+    kalp = _kalp_son_zamani(k["id"]) if k.get("id") else None
+    son = max([t for t in (olusturma, kalp) if t] or [None], key=lambda t: t or datetime.min.replace(tzinfo=timezone.utc))
+    return son is not None and son >= _simdi() - timedelta(minutes=RESERVE_DAKIKA)
+
+
+def _kalp_yaz(deneme, kok):
+    """Tek kalp atışı: boş ağaçlı commit, önceki kalbe bağlı; yalnızca kendi ref'ine fast-forward."""
+    import gityaz
+    if deneme not in _sahip:
+        raise PermissionError("bu süreç bu rezervasyonun sahibi değil")
+    args = ["-c", "user.name=cebimde-bot", "-c", "user.email=bot@cebimde.local", "commit-tree", EMPTY_TREE]
+    if _kalp_sha.get(deneme):
+        args += ["-p", _kalp_sha[deneme]]
+    args += ["-m", f"kalp {deneme} {_simdi().isoformat(timespec='seconds')}"]
+    r = gityaz._git(kok, *args)
+    if r.returncode != 0:
+        raise RuntimeError("kalp commit'i oluşturulamadı")
+    sha = r.stdout.strip()
+    gityaz.push_ref(sha, f"refs/cebimde/kalp/{deneme}", kok=kok)
+    _kalp_sha[deneme] = sha
+
+
+def kalp_baslat(deneme, kok=None):
+    """İlk kalbi hemen atar (hata fırlatır), sonra arka planda düzenli atar."""
+    kok = kok or KOK
+    _sahip.add(deneme)
+    try:
+        _kalp_yaz(deneme, kok)
+    except Exception:
+        _sahip.discard(deneme)
+        raise
+    dur = threading.Event()
+
+    def dongu():
+        while not dur.wait(KALP_ARALIK_SN):
+            try:
+                _kalp_yaz(deneme, kok)
+            except Exception as e:
+                _kalp_hata.append(f"{deneme}: {type(e).__name__}")
+                return
+
+    t = threading.Thread(target=dongu, daemon=True)
+    _kalp_thr[deneme] = (dur, t)
+    t.start()
+
+
+def kalp_kontrol():
+    """Yayın öncesi checkpoint: kalp atışı hatası varsa yayın durdurulur (güvenli taraf)."""
+    if _kalp_hata:
+        sys.exit("Kalp atışı başarısız (" + "; ".join(_kalp_hata) + "); rezervasyon garanti değil, yayın durduruldu.")
+
+
+def kalp_durdur(deneme, kok=None):
+    """Kalp atışını durdurur, ref'i siler (best-effort). Normal tamamlanmada çağrılır."""
+    import gityaz
+    kok = kok or KOK
+    dur, t = _kalp_thr.pop(deneme, (None, None))
+    if dur:
+        dur.set()
+    _sahip.discard(deneme)
+    _kalp_sha.pop(deneme, None)
+    gityaz._git(kok, "push", "-q", "origin", f":refs/cebimde/kalp/{deneme}")
 
 
 def _engel_mi(k):
@@ -185,21 +267,13 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
             durum_guncelle(deneme, "failed", not_=f"çakışma: önce rezerve edilen canlı kayıt var ({k.get('id') or 'eski'})")
             gityaz.push_et([yol], f"cebimde-bot: çakışma {deneme}", kok=kok)
             return None
+    try:
+        kalp_baslat(deneme, kok=kok)
+    except Exception as e:
+        durum_guncelle(deneme, "failed", not_=f"kalp atışı başlatılamadı: {type(e).__name__}")
+        print("Kalp atışı başlatılamadı, yayın yapılmayacak:", e)
+        return None
     return kayit
-
-
-def kalp_at(deneme_id, kok=None):
-    """Uzun işlem sürerken rezervasyonu canlı tutar. Yalnızca 'reserved' kaydın son_kalp alanını günceller."""
-    import gityaz
-    kok = kok or KOK
-    yol = KAYIT_KLASOR / f"{deneme_id}.json"
-    kayit = _oku(yol)
-    if not kayit or kayit.get("durum") != "reserved":
-        return False
-    kayit["son_kalp"] = _simdi().isoformat(timespec="seconds")
-    _yaz(yol, kayit)
-    gityaz.push_et([yol], f"cebimde-bot: kalp {deneme_id}", kok=kok)
-    return True
 
 
 def yazdir_engel(kayit, baslik):

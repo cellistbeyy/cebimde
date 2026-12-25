@@ -29,6 +29,9 @@ class Yanit:
 
 class MakeTest(unittest.TestCase):
     def setUp(self):
+        _kd = mock.patch.object(gecmis, "kalp_durdur")
+        _kd.start()
+        self.addCleanup(_kd.stop)
         self.durum = Path(tempfile.mkdtemp()) / "durum"
         self.durum.mkdir()
         self.p = [mock.patch.object(gecmis, "DURUM", self.durum),

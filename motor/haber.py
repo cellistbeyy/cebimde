@@ -338,6 +338,7 @@ def main():
                    + detay_metni +
                    f"Kaynak: {h['kaynak']}\n" + (f"{foto['kredi']} (temsili)\n" if foto else "") +
                    f"\nAntalya'da olanları ilk sen öğren, takip et 📍\n\n" + " ".join(etiketler))
+        gecmis.kalp_kontrol()   # kalp atışı kesildiyse yayın durdurulur
         sonuc_yolu.write_text(json.dumps({
             "paylas": True, "gecmis_id": kayit["id"], "dosya": f"cikti/{dosya}", "caption": caption,
             "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",

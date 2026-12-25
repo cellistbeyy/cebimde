@@ -88,6 +88,7 @@ def _make_gonder(url, basliklar, govde, kimlikler):
     for k in kimlikler:
         gecmis.durum_guncelle(k, "pending", not_="Make kabul etti; Instagram doğrulaması bekleniyor",
                               instagram_id=medya)
+        gecmis.kalp_durdur(k)   # rezervasyon artık pending: kalp atışı ve ref gereksiz
         if medya:
             import instagram_dogrula
             sonuc, aciklama = instagram_dogrula.kaydi_dogrula(k)

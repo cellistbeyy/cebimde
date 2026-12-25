@@ -238,6 +238,7 @@ def main():
     etiketler = ["#sondakika", "#turkiye", et, "#antalya", "#antalyacebimde"]
     caption = (f"🔴 SON DAKİKA · {baslik}\n\n{icerik.get('ozet', '')}\n\n"
                f"Kaynak: {', '.join(kaynaklar[:3])}\n" + (f"{foto['kredi']} (temsili)\n" if foto else "") + "\nGelişmeleri takip ediyoruz. Haberdar olmak için takip et 📍\n\n" + " ".join(etiketler))
+    gecmis.kalp_kontrol()   # kalp atışı kesildiyse yayın durdurulur
     cikis.write_text(json.dumps({
         "paylas": True, "gecmis_id": kayit["id"], "dosya": f"cikti/{dosya}", "caption": caption,
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
