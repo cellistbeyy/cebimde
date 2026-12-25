@@ -22,9 +22,8 @@ def mod():
         return "make"
 
 
-def manuel_kaydet(veri, dosya):
+def manuel_kaydet(veri, dosya, ek_yollar=()):
     """Gönderiyi cikti/manuel/ klasörüne yazar; paylaşım kutusu sayfası buradan okur."""
-    import subprocess
     from datetime import datetime
     from zoneinfo import ZoneInfo
     depo = os.environ.get("GITHUB_REPOSITORY", "cellistbeyy/cebimde")
@@ -41,17 +40,67 @@ def manuel_kaydet(veri, dosya):
     klasor.mkdir(parents=True, exist_ok=True)
     yol = klasor / f"{simdi:%Y%m%d-%H%M%S}-{tur}.json"
     yol.write_text(json.dumps(kayit, ensure_ascii=False, indent=1), encoding="utf-8")
-    for komut in (["git", "add", str(yol)], ["git", "commit", "-m", f"Paylasim kutusu: {tur}"]):
-        subprocess.run(komut, cwd=KOK, capture_output=True)
-    for i in range(6):
-        if subprocess.run(["git", "pull", "--rebase", "-q"], cwd=KOK, capture_output=True).returncode == 0 and \
-                subprocess.run(["git", "push", "-q"], cwd=KOK, capture_output=True).returncode == 0:
-            break
-        subprocess.run(["git", "rebase", "--abort"], cwd=KOK, capture_output=True)
-        time.sleep(5 * (i + 1))
-    else:
-        sys.exit("Paylaşım kutusuna yazılamadı (git push).")
+    from gityaz import push_et
+    try:
+        push_et([str(yol), *ek_yollar], f"Paylasim kutusu: {tur}")
+    except RuntimeError as e:
+        sys.exit(f"Paylaşım kutusuna yazılamadı: {e}")
     print("Paylaşım kutusuna eklendi:", yol.name)
+
+
+def _medya_kimligi(r):
+    try:
+        veri = r.json()
+    except ValueError:
+        return None
+    if isinstance(veri, dict):
+        for anahtar in ("instagram_id", "media_id", "id"):
+            if veri.get(anahtar):
+                return str(veri[anahtar])
+    return None
+
+
+def _make_gonder(url, basliklar, govde, kimlikler):
+    """Make'e tek seferlik gönderim. Belirsiz sonuçta YENİDEN GÖNDERMEZ (çift paylaşım önlemi).
+
+    Durumlar: 2xx -> pending (Make kabul etti, Instagram'da doğrulanmadı; medya kimliği varsa
+    doğrulamaya çalışılır). HTTP hatası -> failed. Zaman aşımı/bağlantı hatası -> pending (belirsiz)."""
+    import gecmis
+    for k in kimlikler:   # Make sonuçlanana kadar kalp atışı sürsün (haber adımından devralınır)
+        try:
+            gecmis.kalp_devral(k)
+        except Exception as e:
+            sys.exit(f"Kalp zinciri devralınamadı ({type(e).__name__}); yayın yapılmadı.")
+    try:
+        r = requests.post(url, headers=basliklar, timeout=180,
+                          data=json.dumps(govde, ensure_ascii=False).encode("utf-8"))
+    except requests.RequestException as e:
+        for k in kimlikler:
+            gecmis.durum_guncelle(k, "pending", not_=f"belirsiz yanıt ({type(e).__name__}); yeniden gönderilmedi")
+            gecmis.kalp_durdur(k)
+        sys.exit("Make yanıtı belirsiz; çift paylaşım olmasın diye yeniden gönderilmedi.")
+    print("Make yanıtı:", r.status_code, r.text[:200])
+    if 400 <= r.status_code < 500:
+        # Kesin red: istek işlenmedi, güvenle failed.
+        for k in kimlikler:
+            gecmis.durum_guncelle(k, "failed", not_=f"Make HTTP {r.status_code} (kesin red)")
+            gecmis.kalp_durdur(k)
+        r.raise_for_status()
+    if r.status_code >= 500:
+        # Sunucu hatası: Make işlemi yapmış olabilir. Yeniden gönderilmez, pending kalır.
+        for k in kimlikler:
+            gecmis.durum_guncelle(k, "pending", not_=f"Make HTTP {r.status_code}; sonuç belirsiz, yeniden gönderilmedi")
+            gecmis.kalp_durdur(k)
+        sys.exit(f"Make sunucu hatası ({r.status_code}); çift paylaşım olmasın diye yeniden gönderilmedi.")
+    medya = _medya_kimligi(r)
+    for k in kimlikler:
+        gecmis.durum_guncelle(k, "pending", not_="Make kabul etti; Instagram doğrulaması bekleniyor",
+                              instagram_id=medya)
+        gecmis.kalp_durdur(k)   # rezervasyon artık pending: kalp atışı ve ref gereksiz
+        if medya:
+            import instagram_dogrula
+            sonuc, aciklama = instagram_dogrula.kaydi_dogrula(k)
+            print("Instagram doğrulama:", sonuc, aciklama)
 
 
 def main(dosya="cikti/son-elektrik.json"):
@@ -89,10 +138,8 @@ def main(dosya="cikti/son-elektrik.json"):
         basliklar = {"Content-Type": "application/json"}
         if anahtar:
             basliklar["x-make-apikey"] = anahtar
-        r = requests.post(url, headers=basliklar, timeout=60, data=json.dumps(
-            {"video_url": veri["video_url"], "caption": veri["caption"]}, ensure_ascii=False).encode("utf-8"))
-        print("Make yanıtı:", r.status_code, r.text[:200])
-        r.raise_for_status()
+        _make_gonder(url, basliklar, {"video_url": veri["video_url"], "caption": veri["caption"]},
+                     veri.get("gecmis_idler") or [])
         if veri.get("gunluk"):
             import gunluk
             gunluk.isaretle(veri["gunluk"])
@@ -113,11 +160,9 @@ def main(dosya="cikti/son-elektrik.json"):
     basliklar = {"Content-Type": "application/json"}
     if anahtar:
         basliklar["x-make-apikey"] = anahtar
-    r = requests.post(url, headers=basliklar, timeout=60,
-                      data=json.dumps({"photo_url": veri["photo_url"], "caption": veri["caption"],
-                                 "story_url": veri.get("story_url") or veri["photo_url"]}, ensure_ascii=False).encode("utf-8"))
-    print("Make yanıtı:", r.status_code, r.text[:200])
-    r.raise_for_status()
+    _make_gonder(url, basliklar, {"photo_url": veri["photo_url"], "caption": veri["caption"],
+                                  "story_url": veri.get("story_url") or veri["photo_url"]},
+                 [veri["gecmis_id"]] if veri.get("gecmis_id") else [])
     if veri.get("gunluk"):
         import gunluk
         gunluk.isaretle(veri["gunluk"])

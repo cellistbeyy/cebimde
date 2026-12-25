@@ -17,6 +17,7 @@ from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, ILCELER, KATEGORILER, TR, etiket, metni_al  # noqa: E402
 import haber  # noqa: E402
 import reels_video  # noqa: E402
+import gecmis  # noqa: E402
 import gunluk  # noqa: E402
 import kanca  # noqa: E402
 from ses import SesYok, seslendir  # noqa: E402
@@ -100,6 +101,15 @@ def main():
         print("Bugün zaten paylaşıldı, atlanıyor.")
         return
     haberler = topla()
+    # Ortak geçmiş: haber/Türkiye botlarında son 72 saatte yayınlanmış olaylar Reels'e alınmaz
+    acik = []
+    for h in haberler:
+        kayit = gecmis.tekrar_bul(h["baslik"], link=h.get("link"))
+        if kayit:
+            gecmis.yazdir_engel(kayit, h["baslik"])
+        else:
+            acik.append(h)
+    haberler = acik
     print(f"{len(haberler)} başlık")
     if len(haberler) < 3:
         print("Yeterli haber yok.")
@@ -126,6 +136,11 @@ def main():
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:70]
         if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
             icerik["baslik"] = h["baslik"][:70]
+        rez = gecmis.rezerve("reel", icerik["baslik"], h["kaynak"], link=h.get("link", ""),
+                             ek_basliklar=[h["baslik"]], basliklar=[icerik["baslik"], h["baslik"]])
+        if not rez:
+            print("Rezervasyon alınamadı, atlandı:", icerik["baslik"])
+            continue
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
         fotolar = []
         for _ in range(3):   # her haberde 3 görsel (3 haberde 9 görsel)
@@ -136,7 +151,7 @@ def main():
             fotolar.append(foto)
         foto = fotolar[0] if fotolar else None
         secilen.append({**icerik, "kaynak": h["kaynak"], "adres": adres, "foto": foto, "fotolar": fotolar,
-                        "orijinal": h["baslik"]})
+                        "orijinal": h["baslik"], "rezerv_id": rez["id"]})
         print("Seçildi:", icerik["baslik"])
     if len(secilen) < 3:
         print("3 uygun haber çıkmadı, video üretilmedi.")
@@ -194,8 +209,10 @@ def main():
     satirlar += ["", "Her akşam Antalya'nın günü 30 saniyede burada. Takip et 📍", ""]
     etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde"] + [etiket(s["ilce"]) for s in secilen if s.get("ilce")]
     satirlar.append(" ".join(kanca.etiket_sinirla(etiketler)))
+    idler = [s["rezerv_id"] for s in secilen]
+    gecmis.kalp_kontrol()   # kalp atışı kesildiyse yayın durdurulur
     sonuc_yolu.write_text(json.dumps({
-        "paylas": True, "tur": "reel", "gunluk": "reels", "dosya": f"cikti/{dosya}", "sure": round(sure, 1),
+        "paylas": True, "tur": "reel", "gunluk": "reels", "gecmis_idler": idler, "dosya": f"cikti/{dosya}", "sure": round(sure, 1),
         "caption": "\n".join(satirlar),
         "haberler": [{k: v for k, v in s.items() if k not in ("foto", "fotolar")} for s in secilen],
     }, ensure_ascii=False, indent=2), encoding="utf-8")

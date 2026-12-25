@@ -127,7 +127,8 @@ def main():
         kaynak = "Pexels" if aday["id"].startswith("pexels") else "Pixabay"
         caption = ("☀️ Günaydın Antalya!\n\nHer sabah Antalya'dan bir kare. Takip et, güne güzel başla.\n\n"
                    f"Video: {aday['kredi']} / {kaynak}\n\n#günaydın #antalya #antalyacebimde #gündoğumu")
-        manuel_kaydet({"tur": "reel", "dosya": str(cikti.relative_to(KOK)), "caption": caption}, "cikti/son-gunaydin.mp4")
+        manuel_kaydet({"tur": "reel", "dosya": str(cikti.relative_to(KOK)), "caption": caption}, "cikti/son-gunaydin.mp4",
+                 ek_yollar=[str(cikti)])  # video de depoya girmeli; yoksa kutudaki link kırık olur
         DURUM.parent.mkdir(parents=True, exist_ok=True)
         DURUM.write_text(json.dumps({"tarih": bugun(), "video": aday["id"]}), encoding="utf-8")
         print("Günaydın videosu kutuya bırakıldı:", aday["id"])

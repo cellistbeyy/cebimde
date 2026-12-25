@@ -25,6 +25,7 @@ import hikaye  # noqa: E402
 from tasarim import haber_karti_v2  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
+import gecmis  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
 CIKTI, DURUM = KOK / "cikti", KOK / "durum"
@@ -247,6 +248,16 @@ def main():
         secim = {"secimler": [{"no": 0, "puan": 10, "son_dakika": False}], "elenenler": []}
     else:
         haberler = haberleri_topla(durum["gorulen"])
+        # Haber, Türkiye ve Reels botları aynı ortak geçmişe bakar: yakın zamanda yayınlanmış olayı atla
+        yeni_liste = []
+        for h in haberler:
+            kayit = gecmis.tekrar_bul(h["baslik"], link=h.get("link"))
+            if kayit:
+                gecmis.yazdir_engel(kayit, h["baslik"])
+                durum["gorulen"][h["id"]] = datetime.now(timezone.utc).isoformat()
+            else:
+                yeni_liste.append(h)
+        haberler = yeni_liste
         print(f"{len(haberler)} yeni haber başlığı")
         if not haberler:
             return
@@ -289,6 +300,12 @@ def main():
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
         if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
             icerik["baslik"] = h["baslik"][:80]
+        # Yayın öncesi son kontrol: üretim sırasında başka bir bot aynı olayı yayınlamış olabilir
+        kayit = gecmis.rezerve("haber", icerik["baslik"], h["kaynak"], link=h.get("link", ""),
+                               ek_basliklar=[h["baslik"]], basliklar=[icerik["baslik"], h["baslik"]])
+        if not kayit:   # başka bir bot aynı olayı önce rezerve etti ya da rezervasyon gönderilemedi
+            print("Rezervasyon alınamadı, atlandı:", icerik["baslik"])
+            continue
         print("Başlık:", icerik["baslik"], "| puan", kanca.puan(icerik["baslik"]))
         dosya = f"haber-{simdi.strftime('%Y%m%d-%H%M')}.jpg"
         kategori = icerik.get("kategori") or "Gündem"
@@ -296,6 +313,10 @@ def main():
         sorgular.append("Antalya")
         ton = (icerik.get("ton") or "notr").split()[0].lower()
         foto = foto_bul(sorgular, durum.get("fotolar", []), kontrol=gorsel_kontrolcusu(icerik["baslik"], ton), en_fazla_kontrol=4)
+        if not foto:   # fotoğrafsız gönderi paylaşılmaz
+            print("Uygun fotoğraf bulunamadı, fotoğrafsız paylaşılmadı:", icerik["baslik"])
+            gecmis.durum_guncelle(kayit["id"], "failed", not_="fotoğraf bulunamadı")
+            continue
         spot = (icerik.get("spot") or kategori).strip()
         haber_karti_v2(spot, icerik["baslik"], h["kaynak"], CIKTI / dosya,
                        foto=foto["yol"] if foto else None, temsili=bool(foto), son_dakika=son_dakika,
@@ -317,8 +338,9 @@ def main():
                    + detay_metni +
                    f"Kaynak: {h['kaynak']}\n" + (f"{foto['kredi']} (temsili)\n" if foto else "") +
                    f"\nAntalya'da olanları ilk sen öğren, takip et 📍\n\n" + " ".join(etiketler))
+        gecmis.kalp_kontrol()   # kalp atışı kesildiyse yayın durdurulur
         sonuc_yolu.write_text(json.dumps({
-            "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
+            "paylas": True, "gecmis_id": kayit["id"], "dosya": f"cikti/{dosya}", "caption": caption,
             "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
         "story_url": hikaye.olustur(CIKTI / dosya, "haber"),
             "kaynak_adres": adres, "orijinal_baslik": h["baslik"],
