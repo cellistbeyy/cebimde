@@ -300,8 +300,10 @@ class Haber:
         return k
 
     def _arka(self, t):
-        VURUS = self.sure / 3   # her haberde 3 görsel eşit sürede değişir
-        vurus = min(2, int(t // VURUS))
+        # her ~3 sn'de bir görsel değişir (haber süresi 9 sn'den uzunsa görsel sayısı artar)
+        n = max(3, round(self.sure / 3))
+        VURUS = self.sure / n
+        vurus = min(n - 1, int(t // VURUS))
         img = self.gorseller[vurus % len(self.gorseller)]
         yerel = (t - vurus * VURUS) / VURUS
         bw, bh = img.size
