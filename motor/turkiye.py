@@ -20,6 +20,7 @@ import hikaye  # noqa: E402
 from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, DURUM, TR, kaynak_adi, kimlik, metni_al  # noqa: E402
 import gecmis  # noqa: E402
+import olay  # noqa: E402
 from tasarim import haber_karti_v2  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 
@@ -162,7 +163,7 @@ def main():
     # Ortak geçmiş: haber/Reels'te son 72 saatte yayınlanmış olayları bu tura alma
     acik = []
     for h in haberler:
-        kayit = gecmis.tekrar_bul(h["baslik"])
+        kayit = gecmis.tekrar_bul(h["baslik"], link=h.get("link"))
         if kayit:
             gecmis.yazdir_engel(kayit, h["baslik"])
         else:
@@ -212,14 +213,14 @@ def main():
             durum_yaz(durum)
         return
     baslik = icerik["baslik"][:95]
-    kayit = gecmis.tekrar_bul(baslik, h["baslik"])   # yayın öncesi son kontrol
+    kayit = gecmis.tekrar_bul(baslik, h["baslik"], link=h.get("link"))   # yayın öncesi son kontrol
     if kayit:
         gecmis.yazdir_engel(kayit, baslik)
         if not onizleme:
             durum_yaz(durum)
         return
     dosya = f"turkiye-{simdi:%Y%m%d-%H%M}.jpg"
-    foto = foto_bul(["Turkey news", "Antalya"], durum.get("fotolar", []),
+    foto = foto_bul(olay.sorgu(baslik), durum.get("fotolar", []),
                     kontrol=gorsel_kontrolcusu(baslik, "ciddi"), en_fazla_kontrol=4)
     if not foto:   # fotoğrafsız gönderi paylaşılmaz
         print("Uygun fotoğraf bulunamadı, fotoğrafsız paylaşılmadı:", baslik)
@@ -235,8 +236,9 @@ def main():
     etiketler = ["#sondakika", "#turkiye", et, "#antalya", "#antalyacebimde"]
     caption = (f"🔴 SON DAKİKA · {baslik}\n\n{icerik.get('ozet', '')}\n\n"
                f"Kaynak: {', '.join(kaynaklar[:3])}\n" + (f"{foto['kredi']} (temsili)\n" if foto else "") + "\nGelişmeleri takip ediyoruz. Haberdar olmak için takip et 📍\n\n" + " ".join(etiketler))
+    kayit = gecmis.kaydet("turkiye", baslik, ", ".join(kaynaklar[:3]), link=h.get("link", ""), ek_basliklar=[h["baslik"]])
     cikis.write_text(json.dumps({
-        "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
+        "paylas": True, "gecmis_id": kayit["id"], "dosya": f"cikti/{dosya}", "caption": caption,
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
         "story_url": hikaye.olustur(CIKTI / dosya, "haber"),
         "orijinal_baslik": h["baslik"],
@@ -245,7 +247,6 @@ def main():
     if not onizleme:
         durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": baslik})
         durum_yaz(durum)
-        gecmis.kaydet("turkiye", baslik, ", ".join(kaynaklar[:3]), [h["baslik"]])
 
 
 if __name__ == "__main__":

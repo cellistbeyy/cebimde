@@ -104,7 +104,7 @@ def main():
     # Ortak geçmiş: haber/Türkiye botlarında son 72 saatte yayınlanmış olaylar Reels'e alınmaz
     acik = []
     for h in haberler:
-        kayit = gecmis.tekrar_bul(h["baslik"])
+        kayit = gecmis.tekrar_bul(h["baslik"], link=h.get("link"))
         if kayit:
             gecmis.yazdir_engel(kayit, h["baslik"])
         else:
@@ -136,7 +136,7 @@ def main():
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:70]
         if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
             icerik["baslik"] = h["baslik"][:70]
-        if gecmis.tekrar_bul(icerik["baslik"], h["baslik"]):
+        if gecmis.tekrar_bul(icerik["baslik"], h["baslik"], link=h.get("link")):
             print("Yayın geçmişinde var, atlandı:", icerik["baslik"])
             continue
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
@@ -207,13 +207,13 @@ def main():
     satirlar += ["", "Her akşam Antalya'nın günü 30 saniyede burada. Takip et 📍", ""]
     etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde"] + [etiket(s["ilce"]) for s in secilen if s.get("ilce")]
     satirlar.append(" ".join(kanca.etiket_sinirla(etiketler)))
+    idler = [gecmis.kaydet("reel", s["baslik"], s["kaynak"], link=s.get("adres", ""), ek_basliklar=[s["orijinal"]])["id"]
+             for s in secilen]
     sonuc_yolu.write_text(json.dumps({
-        "paylas": True, "tur": "reel", "gunluk": "reels", "dosya": f"cikti/{dosya}", "sure": round(sure, 1),
+        "paylas": True, "tur": "reel", "gunluk": "reels", "gecmis_idler": idler, "dosya": f"cikti/{dosya}", "sure": round(sure, 1),
         "caption": "\n".join(satirlar),
         "haberler": [{k: v for k, v in s.items() if k not in ("foto", "fotolar")} for s in secilen],
     }, ensure_ascii=False, indent=2), encoding="utf-8")
-    for s in secilen:
-        gecmis.kaydet("reel", s["baslik"], s["kaynak"], [s["orijinal"]])
     print("Reels hazır:", dosya)
 
 

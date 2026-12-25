@@ -48,6 +48,46 @@ def manuel_kaydet(veri, dosya, ek_yollar=()):
     print("Paylaşım kutusuna eklendi:", yol.name)
 
 
+def _medya_kimligi(r):
+    try:
+        veri = r.json()
+    except ValueError:
+        return None
+    if isinstance(veri, dict):
+        for anahtar in ("instagram_id", "media_id", "id"):
+            if veri.get(anahtar):
+                return str(veri[anahtar])
+    return None
+
+
+def _make_gonder(url, basliklar, govde, kimlikler):
+    """Make'e tek seferlik gönderim. Belirsiz sonuçta YENİDEN GÖNDERMEZ (çift paylaşım önlemi).
+
+    Durumlar: 2xx -> pending (Make kabul etti, Instagram'da doğrulanmadı; medya kimliği varsa
+    doğrulamaya çalışılır). HTTP hatası -> failed. Zaman aşımı/bağlantı hatası -> pending (belirsiz)."""
+    import gecmis
+    try:
+        r = requests.post(url, headers=basliklar, timeout=60,
+                          data=json.dumps(govde, ensure_ascii=False).encode("utf-8"))
+    except requests.RequestException as e:
+        for k in kimlikler:
+            gecmis.durum_guncelle(k, "pending", not_=f"belirsiz yanıt ({type(e).__name__}); yeniden gönderilmedi")
+        sys.exit("Make yanıtı belirsiz; çift paylaşım olmasın diye yeniden gönderilmedi.")
+    print("Make yanıtı:", r.status_code, r.text[:200])
+    if r.status_code >= 400:
+        for k in kimlikler:
+            gecmis.durum_guncelle(k, "failed", not_=f"Make HTTP {r.status_code}")
+        r.raise_for_status()
+    medya = _medya_kimligi(r)
+    for k in kimlikler:
+        gecmis.durum_guncelle(k, "pending", not_="Make kabul etti; Instagram doğrulaması bekleniyor",
+                              instagram_id=medya)
+        if medya:
+            import instagram_dogrula
+            sonuc, aciklama = instagram_dogrula.kaydi_dogrula(k)
+            print("Instagram doğrulama:", sonuc, aciklama)
+
+
 def main(dosya="cikti/son-elektrik.json"):
     veri = json.loads((KOK / dosya).read_text(encoding="utf-8"))
     if not veri.get("paylas"):
@@ -83,10 +123,8 @@ def main(dosya="cikti/son-elektrik.json"):
         basliklar = {"Content-Type": "application/json"}
         if anahtar:
             basliklar["x-make-apikey"] = anahtar
-        r = requests.post(url, headers=basliklar, timeout=60, data=json.dumps(
-            {"video_url": veri["video_url"], "caption": veri["caption"]}, ensure_ascii=False).encode("utf-8"))
-        print("Make yanıtı:", r.status_code, r.text[:200])
-        r.raise_for_status()
+        _make_gonder(url, basliklar, {"video_url": veri["video_url"], "caption": veri["caption"]},
+                     veri.get("gecmis_idler") or [])
         if veri.get("gunluk"):
             import gunluk
             gunluk.isaretle(veri["gunluk"])
@@ -107,11 +145,9 @@ def main(dosya="cikti/son-elektrik.json"):
     basliklar = {"Content-Type": "application/json"}
     if anahtar:
         basliklar["x-make-apikey"] = anahtar
-    r = requests.post(url, headers=basliklar, timeout=60,
-                      data=json.dumps({"photo_url": veri["photo_url"], "caption": veri["caption"],
-                                 "story_url": veri.get("story_url") or veri["photo_url"]}, ensure_ascii=False).encode("utf-8"))
-    print("Make yanıtı:", r.status_code, r.text[:200])
-    r.raise_for_status()
+    _make_gonder(url, basliklar, {"photo_url": veri["photo_url"], "caption": veri["caption"],
+                                  "story_url": veri.get("story_url") or veri["photo_url"]},
+                 [veri["gecmis_id"]] if veri.get("gecmis_id") else [])
     if veri.get("gunluk"):
         import gunluk
         gunluk.isaretle(veri["gunluk"])

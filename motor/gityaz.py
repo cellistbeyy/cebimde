@@ -16,39 +16,51 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parent.parent
 
 
-def _git(*args):
-    r = subprocess.run(["git", *args], cwd=KOK, capture_output=True, text=True)
+def _git(kok, *args):
+    r = subprocess.run(["git", *args], cwd=kok, capture_output=True, text=True)
     if r.returncode != 0 and r.stderr.strip():
         print(f"[git {args[0]}] {r.stderr.strip()[:400]}", file=sys.stderr)
     return r
 
 
-def _dal():
-    return _git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+def cakisma_mi(stderr):
+    """Rebase/merge içerik çakışması mı? (Ağ hatası veya push yarışı değildir.)"""
+    s = (stderr or "").lower()
+    return any(k in s for k in ("conflict", "could not apply", "needs merge", "unmerged"))
 
 
-def push_et(yollar=(), mesaj="cebimde-bot: güncelleme", deneme=6):
-    """Verilen yolları commit'leyip uzak dala gönderir. Gönderim doğrulanmadan başarı sayılmaz."""
+def _dal(kok):
+    return _git(kok, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+
+
+def push_et(yollar=(), mesaj="cebimde-bot: güncelleme", deneme=6, kok=None):
+    """Verilen yolları commit'leyip uzak dala gönderir. Gönderim doğrulanmadan başarı sayılmaz.
+    kok: depo dizini (verilmezse modüldeki KOK; çağrı anında okunur, testlerde yamanabilir)."""
+    kok = kok or KOK
     if yollar:
-        _git("add", "--", *yollar)
+        _git(kok, "add", "--", *yollar)
     # Kimlik yoksa commit "Author identity unknown" ile düşer; bot kimliğini varsayılan yap
-    if _git("config", "user.name").returncode != 0:
-        _git("config", "user.name", "cebimde-bot")
-    if _git("config", "user.email").returncode != 0:
-        _git("config", "user.email", "cebimde-bot@users.noreply.github.com")
-    if _git("diff", "--cached", "--quiet").returncode != 0:
-        if _git("commit", "-m", mesaj).returncode != 0:
+    if _git(kok, "config", "user.name").returncode != 0:
+        _git(kok, "config", "user.name", "cebimde-bot")
+    if _git(kok, "config", "user.email").returncode != 0:
+        _git(kok, "config", "user.email", "cebimde-bot@users.noreply.github.com")
+    if _git(kok, "diff", "--cached", "--quiet").returncode != 0:
+        if _git(kok, "commit", "-m", mesaj).returncode != 0:
             raise RuntimeError("commit başarısız")
-    dal = _dal()
+    dal = _dal(kok)
     for i in range(1, deneme + 1):
-        pulled = _git("pull", "--rebase", "--autostash", "-q", "origin", dal).returncode == 0
-        if pulled and _git("push", "-q", "origin", f"HEAD:{dal}").returncode == 0:
-            _git("fetch", "-q", "origin", dal)
+        pull = _git(kok, "pull", "--rebase", "--autostash", "-q", "origin", dal)
+        if pull.returncode != 0:
+            _git(kok, "rebase", "--abort")
+            if cakisma_mi(pull.stderr):
+                # İçerik çakışması: otomatik çözüm yok, yeniden denemek de işe yaramaz
+                raise RuntimeError("Rebase çakışması; otomatik çözülmedi, elle incelenmeli.")
+        elif _git(kok, "push", "-q", "origin", f"HEAD:{dal}").returncode == 0:
+            _git(kok, "fetch", "-q", "origin", dal)
             # Commit'imiz uzak dalın içinde mi? Değilse push sayılmaz.
-            if _git("merge-base", "--is-ancestor", "HEAD", f"origin/{dal}").returncode == 0:
+            if _git(kok, "merge-base", "--is-ancestor", "HEAD", f"origin/{dal}").returncode == 0:
                 return True
-        _git("rebase", "--abort")
-        print(f"Push denemesi {i}/{deneme} başarısız, yeniden denenecek.", file=sys.stderr)
+        print(f"Push denemesi {i}/{deneme} başarısız (ağ veya yarış), yeniden denenecek.", file=sys.stderr)
         time.sleep(5 * i)
     raise RuntimeError(f"Git push {deneme} denemede doğrulanamadı (dal: {dal}).")
 

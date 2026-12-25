@@ -1,34 +1,33 @@
 """Ortak yayın geçmişi: haber, Türkiye son dakika ve Reels aynı olayı ikinci kez yayınlamasın diye.
 
-Haber ve Türkiye botları ayrı durum dosyaları tutuyordu; Reels hiçbirine bakmıyordu.
-Bu modül tek bir kayıt defteri (durum/yayin_gecmisi.json) ile bunları birbirine bağlar.
-Ayrıca eski durum dosyalarındaki (durum/haber.json, durum/turkiye.json) kayıtları da
-kontrole dahil eder, böylece mevcut geçmiş kaybolmaz.
-
-Eşleşme: başlık normalize edilip anlamlı kelimelerin ilk 5 harfine indirgenir
-(Türkçe çekim eklerine karşı kaba bir kök). İki başlık en az 3 ortak kök ve
-yüksek Jaccard / örtüşme oranı ile aynı olay sayılır.
+Tasarım:
+  - Her gönderi için AYRI bir kayıt dosyası: durum/kayitlar/<id>.json. Paylaşılan tek bir JSON
+    dosyası yok; iki bot aynı anda yazsa bile farklı dosyalar oluşur, birbirinin kaydını ezmez
+    ve git rebase çakışması çıkmaz.
+  - Durumlar:
+      pending   : üretildi / Make'e gönderildi, Instagram'da doğrulanmadı. Tekrar engeller.
+      published : Instagram medya kimliği ile doğrulandı. Tekrar engeller.
+      failed    : gönderim kesin olarak reddedildi. Tekrar engellemez (yeniden denenebilir).
+    Belirsiz sonuçlar (zaman aşımı gibi) "pending" kalır; böylece çift paylaşım önlenir.
+  - Eşleştirme: olay.ayni_olay (tür, ilçe, sayı, tarih, kaynak bağlantısı, kök örtüşmesi).
+  - Pencere: varsayılan 72 saat. Eski haber.json / turkiye.json kayıtları da okunur.
 """
 import hashlib
 import json
 import re
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import olay  # noqa: E402
+
 KOK = Path(__file__).resolve().parent.parent
 DURUM = KOK / "durum"
-YOL = DURUM / "yayin_gecmisi.json"
+KAYIT_KLASOR = DURUM / "kayitlar"
 PENCERE_SAAT = 72
-MAX_KAYIT = 2000
-JACCARD_ESIK = 0.45
-ORTUSME_ESIK = 0.75
-MIN_ORTAK = 3
-
-DURAK = {
-    "antalya", "ile", "için", "icin", "bir", "bu", "daha", "gibi", "sonra", "kadar", "ancak",
-    "olarak", "ise", "her", "çok", "cok", "ama", "ve", "veya", "ya", "ne", "şu", "su", "olan",
-    "olduğu", "oldu", "yeni", "son", "dakika", "haber", "türkiye", "turkiye",
-}
+DURUMLAR = ("pending", "published", "failed")
+ENGELLEYEN = ("pending", "published", "legacy")
 
 
 def _simdi():
@@ -43,83 +42,93 @@ def _zaman(metin):
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
-def kumele(baslik):
-    """Başlığı karşılaştırma kümesine çevirir (kök kelimeler)."""
-    s = (baslik or "").replace("İ", "i").replace("I", "ı").lower()
-    s = re.sub(r"[’'`]", "", s)
-    kokler = set()
-    for t in re.findall(r"[a-zçğıöşü0-9]+", s):
-        if len(t) < 3 or t in DURAK or t.isdigit():
-            continue
-        kokler.add(t[:5])
-    return kokler
+def kimlik_uret(bicim, baslik):
+    temiz = re.sub(r"\s+", " ", olay.normalize(baslik)).strip()
+    return hashlib.sha1(f"{bicim}|{temiz}".encode("utf-8")).hexdigest()[:16]
 
 
-def benzer_mi(a, b):
-    ortak = a & b
-    if len(ortak) < MIN_ORTAK:
-        return False
-    jaccard = len(ortak) / len(a | b)
-    ortusme = len(ortak) / min(len(a), len(b))
-    return jaccard >= JACCARD_ESIK or ortusme >= ORTUSME_ESIK
-
-
-def _oku_json(yol):
-    if not yol.exists():
-        return None
+def _oku(yol):
     try:
         return json.loads(yol.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
 
 
+def _yaz(yol, veri):
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    tmp = yol.with_suffix(".tmp")
+    tmp.write_text(json.dumps(veri, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(yol)
+
+
+def kaydet(bicim, baslik, kaynak="", link="", ek_basliklar=(), durum="pending"):
+    """Gönderiyi kaydeder. Aynı kimlik zaten varsa (failed dışında) mevcut kaydı döndürür: idempotent."""
+    kimlik = kimlik_uret(bicim, baslik)
+    yol = KAYIT_KLASOR / f"{kimlik}.json"
+    mevcut = _oku(yol)
+    if mevcut and mevcut.get("durum") != "failed":
+        return mevcut
+    kayit = {"id": kimlik, "format": bicim, "zaman": _simdi().isoformat(timespec="seconds"),
+             "baslik": baslik, "orijinal": " | ".join(ek_basliklar)[:300], "kaynak": kaynak,
+             "link": link or "", "durum": durum, "instagram_id": None, "not": ""}
+    _yaz(yol, kayit)
+    return kayit
+
+
+def durum_guncelle(kimlik, durum, not_="", instagram_id=None):
+    if durum not in DURUMLAR:
+        raise ValueError(f"Geçersiz durum: {durum}")
+    yol = KAYIT_KLASOR / f"{kimlik}.json"
+    kayit = _oku(yol)
+    if kayit is None:
+        raise FileNotFoundError(f"Kayıt yok: {kimlik}")
+    kayit["durum"] = durum
+    kayit["not"] = not_[:300]
+    kayit["guncelleme"] = _simdi().isoformat(timespec="seconds")
+    if instagram_id:
+        kayit["instagram_id"] = instagram_id
+    _yaz(yol, kayit)
+    return kayit
+
+
 def _kayitlar():
-    """Ledger kayıtları + eski durum dosyalarındaki paylaşılan haberler (geriye dönük uyum)."""
     kayitlar = []
-    veri = _oku_json(YOL)
-    if isinstance(veri, dict):
-        kayitlar += veri.get("kayitlar", [])
+    if KAYIT_KLASOR.exists():
+        for yol in KAYIT_KLASOR.glob("*.json"):
+            k = _oku(yol)
+            if k:
+                kayitlar.append(k)
     for ad, bicim in (("haber.json", "haber"), ("turkiye.json", "turkiye")):
-        eski = _oku_json(DURUM / ad) or {}
+        eski = _oku(DURUM / ad) or {}
         for p in eski.get("paylasilan", []):
-            kayitlar.append({"format": bicim, "zaman": p.get("zaman"), "baslik": p.get("baslik", ""),
-                             "orijinal": p.get("orijinal", ""), "kaynak": p.get("kaynak", "")})
+            kayitlar.append({"id": None, "format": bicim, "zaman": p.get("zaman"), "baslik": p.get("baslik", ""),
+                             "orijinal": p.get("orijinal", ""), "kaynak": p.get("kaynak", ""), "link": "",
+                             "durum": "legacy"})
     return kayitlar
 
 
-def tekrar_bul(*basliklar, saat=PENCERE_SAAT):
-    """Verilen başlıklardan biri son `saat` içinde yayınlanmış bir olaya benziyorsa o kaydı döndürür."""
+def tekrar_bul(*basliklar, link=None, saat=PENCERE_SAAT, haric_id=None):
+    """Verilen başlıklardan biri son `saat` içinde engelleyici bir kayda benziyorsa o kaydı döndürür."""
     sinir = _simdi() - timedelta(hours=saat)
-    adaylar = [kumele(b) for b in basliklar if b]
-    adaylar = [k for k in adaylar if k]
+    adaylar = [b for b in basliklar if b and olay.kokler(b)]
     if not adaylar:
         return None
     for kayit in _kayitlar():
+        if kayit.get("id") and kayit.get("id") == haric_id:
+            continue
+        if kayit.get("durum") not in ENGELLEYEN:
+            continue
         zaman = _zaman(kayit.get("zaman") or "")
         if zaman is None or zaman < sinir:
             continue
-        eski = [kumele(kayit.get("baslik", "")), kumele(kayit.get("orijinal", ""))]
+        eski = [b for b in (kayit.get("baslik"), kayit.get("orijinal")) if b]
         for yeni in adaylar:
             for e in eski:
-                if e and benzer_mi(yeni, e):
+                if olay.ayni_olay(yeni, e, link, kayit.get("link")):
                     return kayit
     return None
 
 
-def kaydet(bicim, baslik, kaynak="", ek_basliklar=()):
-    """Başarıyla üretilen bir gönderiyi ledger'a yazar. Kimlik: biçim + başlık (idempotent)."""
-    kimlik = hashlib.sha1(f"{bicim}|{baslik}".encode("utf-8")).hexdigest()[:16]
-    kayit = {"id": kimlik, "format": bicim, "zaman": _simdi().isoformat(timespec="seconds"),
-             "baslik": baslik, "orijinal": " | ".join(ek_basliklar)[:300], "kaynak": kaynak}
-    veri = _oku_json(YOL) or {}
-    kayitlar = [k for k in veri.get("kayitlar", []) if k.get("id") != kimlik]
-    kayitlar.append(kayit)
-    kayitlar = kayitlar[-MAX_KAYIT:]
-    DURUM.mkdir(exist_ok=True)
-    YOL.write_text(json.dumps({"kayitlar": kayitlar}, ensure_ascii=False, indent=1), encoding="utf-8")
-    return kayit
-
-
 def yazdir_engel(kayit, baslik):
-    print(f"Tekrar engellendi: '{baslik}' ~ {kayit.get('format')} {kayit.get('zaman', '')[:16]} "
-          f"'{kayit.get('baslik', '')[:60]}'")
+    print(f"Tekrar engellendi: '{baslik}' ~ {kayit.get('format')} [{kayit.get('durum')}] "
+          f"{(kayit.get('zaman') or '')[:16]} '{(kayit.get('baslik') or '')[:60]}'")
