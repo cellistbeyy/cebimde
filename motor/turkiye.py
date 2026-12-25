@@ -213,9 +213,10 @@ def main():
             durum_yaz(durum)
         return
     baslik = icerik["baslik"][:95]
-    kayit = gecmis.tekrar_bul(baslik, h["baslik"], link=h.get("link"))   # yayın öncesi son kontrol
-    if kayit:
-        gecmis.yazdir_engel(kayit, baslik)
+    kayit = gecmis.rezerve("turkiye", baslik, h.get("kaynak", ""),
+                           link=h.get("link", ""), ek_basliklar=[h["baslik"]], basliklar=[baslik, h["baslik"]])
+    if not kayit:   # başka bot aynı olayı önce rezerve etti ya da rezervasyon gönderilemedi
+        print("Rezervasyon alınamadı, atlandı:", baslik)
         if not onizleme:
             durum_yaz(durum)
         return
@@ -224,6 +225,7 @@ def main():
                     kontrol=gorsel_kontrolcusu(baslik, "ciddi"), en_fazla_kontrol=4)
     if not foto:   # fotoğrafsız gönderi paylaşılmaz
         print("Uygun fotoğraf bulunamadı, fotoğrafsız paylaşılmadı:", baslik)
+        gecmis.durum_guncelle(kayit["id"], "failed", not_="fotoğraf bulunamadı")
         if not onizleme:
             durum_yaz(durum)
         return
@@ -236,7 +238,6 @@ def main():
     etiketler = ["#sondakika", "#turkiye", et, "#antalya", "#antalyacebimde"]
     caption = (f"🔴 SON DAKİKA · {baslik}\n\n{icerik.get('ozet', '')}\n\n"
                f"Kaynak: {', '.join(kaynaklar[:3])}\n" + (f"{foto['kredi']} (temsili)\n" if foto else "") + "\nGelişmeleri takip ediyoruz. Haberdar olmak için takip et 📍\n\n" + " ".join(etiketler))
-    kayit = gecmis.kaydet("turkiye", baslik, ", ".join(kaynaklar[:3]), link=h.get("link", ""), ek_basliklar=[h["baslik"]])
     cikis.write_text(json.dumps({
         "paylas": True, "gecmis_id": kayit["id"], "dosya": f"cikti/{dosya}", "caption": caption,
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",

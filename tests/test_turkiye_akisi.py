@@ -1,5 +1,5 @@
 """Türkiye akışı (sahte veriyle): fotoğrafsız gönderi çıkmaz; fotoğraf aranırken olay sorgusu kullanılır;
-yayın geçmişinde tekrar varsa üretilmez; başarılı üretimde kayıt 'pending' olarak yazılır."""
+yayın geçmişinde tekrar varsa üretilmez; başarılı üretimde kayıt önce 'reserved' yazılır (pending, Make'e gönderimde atanır)."""
 import json
 import sys
 import tempfile
@@ -13,6 +13,13 @@ import gecmis  # noqa: E402
 import turkiye  # noqa: E402
 
 SAAT = datetime(2026, 12, 25, 12, 0, tzinfo=timezone.utc)
+
+
+def _yerel_rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, kok=None):
+    """Test için: uzak depoya push etmeden aynı tekrar kontrolünü yapıp yerel rezervasyon yazar."""
+    if gecmis.tekrar_bul(*(basliklar or [baslik]), link=link):
+        return None
+    return gecmis.kaydet(bicim, baslik, kaynak, link=link, ek_basliklar=ek_basliklar, durum="reserved")
 
 
 class Sabit(datetime):
@@ -39,6 +46,7 @@ class TurkiyeAkisiTest(unittest.TestCase):
         self.p = [
             mock.patch.object(gecmis, "DURUM", self.durum),
             mock.patch.object(gecmis, "KAYIT_KLASOR", self.durum / "kayitlar"),
+            mock.patch.object(gecmis, "rezerve", new=_yerel_rezerve),
             mock.patch.object(turkiye, "DURUM", self.durum),
             mock.patch.object(turkiye, "CIKTI", self.cikti),
             mock.patch.object(turkiye, "datetime", Sabit),
@@ -68,7 +76,9 @@ class TurkiyeAkisiTest(unittest.TestCase):
             turkiye.main()
         self.assertFalse(self.sonuc()["paylas"])
         self.assertEqual(self.mocks["haber_karti_v2"].call_count, 0)
-        self.assertEqual(list((self.durum / "kayitlar").glob("*.json")) if (self.durum / "kayitlar").exists() else [], [])
+        # fotoğrafsız: kayıt en fazla failed olur, hiçbir engelleyici (reserved/pending/published) kalmaz
+        for yol in (self.durum / "kayitlar").glob("*.json") if (self.durum / "kayitlar").exists() else []:
+            self.assertEqual(json.loads(yol.read_text(encoding="utf-8"))["durum"], "failed")
 
     def test_foto_aramasi_olay_sorgusu_kullanir(self):
         with mock.patch.object(turkiye, "foto_bul", return_value={"id": "f1", "yol": str(self.tmp / "f.jpg"), "kredi": "Görsel: X"}) as fb:
@@ -85,7 +95,7 @@ class TurkiyeAkisiTest(unittest.TestCase):
         s = self.sonuc()
         self.assertIn("gecmis_id", s)
         kayit = json.loads((self.durum / "kayitlar" / f"{s['gecmis_id']}.json").read_text(encoding="utf-8"))
-        self.assertEqual(kayit["durum"], "pending")
+        self.assertEqual(kayit["durum"], "reserved")
         self.assertEqual(kayit["format"], "turkiye")
 
     def test_gecmiste_varsa_uretilmez(self):

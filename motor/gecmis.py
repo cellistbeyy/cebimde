@@ -14,6 +14,7 @@ Tasarım:
 """
 import hashlib
 import json
+import uuid
 import re
 import sys
 from datetime import datetime, timedelta, timezone
@@ -26,7 +27,8 @@ KOK = Path(__file__).resolve().parent.parent
 DURUM = KOK / "durum"
 KAYIT_KLASOR = DURUM / "kayitlar"
 PENCERE_SAAT = 72
-DURUMLAR = ("pending", "published", "failed")
+DURUMLAR = ("reserved", "pending", "published", "failed")
+RESERVE_DAKIKA = 25   # rezerve edilip gönderilmeyen kayıt bu süre sonra etkisizleşir
 ENGELLEYEN = ("pending", "published", "legacy")
 
 
@@ -116,7 +118,7 @@ def tekrar_bul(*basliklar, link=None, saat=PENCERE_SAAT, haric_id=None):
     for kayit in _kayitlar():
         if kayit.get("id") and kayit.get("id") == haric_id:
             continue
-        if kayit.get("durum") not in ENGELLEYEN:
+        if not _engel_mi(kayit):
             continue
         zaman = _zaman(kayit.get("zaman") or "")
         if zaman is None or zaman < sinir:
@@ -127,6 +129,58 @@ def tekrar_bul(*basliklar, link=None, saat=PENCERE_SAAT, haric_id=None):
                 if olay.ayni_olay(yeni, e, link, kayit.get("link")):
                     return kayit
     return None
+
+
+def _taze_rezerve(k):
+    z = _zaman(k.get("zaman") or "")
+    return z is not None and z >= _simdi() - timedelta(minutes=RESERVE_DAKIKA)
+
+
+def _engel_mi(k):
+    d = k.get("durum")
+    return d in ENGELLEYEN or (d == "reserved" and _taze_rezerve(k))
+
+
+def _ayni_olay_mi(basliklar, k, link):
+    eski = [b for b in (k.get("baslik"), k.get("orijinal")) if b]
+    return any(olay.ayni_olay(y, e, link, k.get("link")) for y in basliklar if y and olay.kokler(y) for e in eski)
+
+
+def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, kok=None):
+    """Yayın öncesi rezervasyon. Kaydı uzak depoya gönderir. Aynı olayı uzak geçmişte daha önce
+    rezerve eden bir kayıt varsa bu kayıt failed olur ve None döner (yayın yapılmaz).
+    Kazanan: çakışan kayıtlar arasında uzak depoda ilk eklenen. Tüm botlar aynı sonucu görür."""
+    import gityaz
+    kok = kok or KOK
+    kimlik = kimlik_uret(bicim, baslik)
+    yol = KAYIT_KLASOR / f"{kimlik}.json"
+    mevcut = _oku(yol)
+    if mevcut and mevcut.get("durum") != "failed":
+        return None
+    kayit = {"id": kimlik, "format": bicim, "zaman": _simdi().isoformat(timespec="seconds"), "baslik": baslik,
+             "orijinal": " | ".join(ek_basliklar)[:300], "kaynak": kaynak, "link": link or "",
+             "durum": "reserved", "instagram_id": None, "not": "", "rezerv_no": uuid.uuid4().hex}
+    _yaz(yol, kayit)
+    try:
+        gityaz.push_et([yol], f"cebimde-bot: rezerve {kimlik}", kok=kok)
+    except RuntimeError as e:
+        print("Rezervasyon gönderilemedi, yayın yapılmayacak:", e)
+        return None
+    sira = gityaz.sira_haritasi(kok=kok)
+    benim = sira.get(yol.name)
+    if benim is None:
+        print("Rezervasyon uzak depoda doğrulanamadı, yayın yapılmayacak")
+        return None
+    basliklar = basliklar or [baslik]
+    for k in _kayitlar():
+        if k.get("id") == kimlik or not _engel_mi(k) or not _ayni_olay_mi(basliklar, k, link):
+            continue
+        onceki = k.get("id") is None or sira.get(f"{k['id']}.json", benim + 1) < benim
+        if onceki:
+            durum_guncelle(kimlik, "failed", not_=f"çakışma: önce rezerve edilen kayıt var ({k.get('id') or 'eski'})")
+            gityaz.push_et([yol], f"cebimde-bot: çakışma {kimlik}", kok=kok)
+            return None
+    return kayit
 
 
 def yazdir_engel(kayit, baslik):

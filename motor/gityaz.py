@@ -74,3 +74,19 @@ if __name__ == "__main__":
         print("Git: gönderim doğrulandı.")
     except RuntimeError as e:
         sys.exit(f"Git yazma hatası: {e}")
+
+
+def sira_haritasi(kok=None, dal=None):
+    """Uzak depoda durum/kayitlar dosyalarının ilk eklendiği commit sırası: {dosya_adi: sira}.
+    Tüm botlar aynı uzak geçmişi okuduğu için aynı sıralamayı görür."""
+    kok = kok or KOK
+    dal = dal or _dal(kok)
+    _git(kok, "fetch", "-q", "origin", dal)
+    cikti = _git(kok, "log", "FETCH_HEAD", "--diff-filter=A", "--name-only", "--reverse",
+                 "--format=", "--", "durum/kayitlar").stdout
+    harita = {}
+    for satir in cikti.splitlines():
+        ad = Path(satir.strip()).name
+        if ad.endswith(".json") and ad not in harita:
+            harita[ad] = len(harita)
+    return harita

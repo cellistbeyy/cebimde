@@ -136,8 +136,10 @@ def main():
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:70]
         if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
             icerik["baslik"] = h["baslik"][:70]
-        if gecmis.tekrar_bul(icerik["baslik"], h["baslik"], link=h.get("link")):
-            print("Yayın geçmişinde var, atlandı:", icerik["baslik"])
+        rez = gecmis.rezerve("reel", icerik["baslik"], h["kaynak"], link=h.get("link", ""),
+                             ek_basliklar=[h["baslik"]], basliklar=[icerik["baslik"], h["baslik"]])
+        if not rez:
+            print("Rezervasyon alınamadı, atlandı:", icerik["baslik"])
             continue
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
         fotolar = []
@@ -149,7 +151,7 @@ def main():
             fotolar.append(foto)
         foto = fotolar[0] if fotolar else None
         secilen.append({**icerik, "kaynak": h["kaynak"], "adres": adres, "foto": foto, "fotolar": fotolar,
-                        "orijinal": h["baslik"]})
+                        "orijinal": h["baslik"], "rezerv_id": rez["id"]})
         print("Seçildi:", icerik["baslik"])
     if len(secilen) < 3:
         print("3 uygun haber çıkmadı, video üretilmedi.")
@@ -207,8 +209,7 @@ def main():
     satirlar += ["", "Her akşam Antalya'nın günü 30 saniyede burada. Takip et 📍", ""]
     etiketler = ["#antalya", "#antalyahaber", "#antalyacebimde"] + [etiket(s["ilce"]) for s in secilen if s.get("ilce")]
     satirlar.append(" ".join(kanca.etiket_sinirla(etiketler)))
-    idler = [gecmis.kaydet("reel", s["baslik"], s["kaynak"], link=s.get("adres", ""), ek_basliklar=[s["orijinal"]])["id"]
-             for s in secilen]
+    idler = [s["rezerv_id"] for s in secilen]
     sonuc_yolu.write_text(json.dumps({
         "paylas": True, "tur": "reel", "gunluk": "reels", "gecmis_idler": idler, "dosya": f"cikti/{dosya}", "sure": round(sure, 1),
         "caption": "\n".join(satirlar),

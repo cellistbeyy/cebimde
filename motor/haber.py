@@ -301,9 +301,10 @@ def main():
         if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
             icerik["baslik"] = h["baslik"][:80]
         # Yayın öncesi son kontrol: üretim sırasında başka bir bot aynı olayı yayınlamış olabilir
-        kayit = gecmis.tekrar_bul(icerik["baslik"], h["baslik"], link=h.get("link"))
-        if kayit:
-            gecmis.yazdir_engel(kayit, icerik["baslik"])
+        kayit = gecmis.rezerve("haber", icerik["baslik"], h["kaynak"], link=h.get("link", ""),
+                               ek_basliklar=[h["baslik"]], basliklar=[icerik["baslik"], h["baslik"]])
+        if not kayit:   # başka bir bot aynı olayı önce rezerve etti ya da rezervasyon gönderilemedi
+            print("Rezervasyon alınamadı, atlandı:", icerik["baslik"])
             continue
         print("Başlık:", icerik["baslik"], "| puan", kanca.puan(icerik["baslik"]))
         dosya = f"haber-{simdi.strftime('%Y%m%d-%H%M')}.jpg"
@@ -314,6 +315,7 @@ def main():
         foto = foto_bul(sorgular, durum.get("fotolar", []), kontrol=gorsel_kontrolcusu(icerik["baslik"], ton), en_fazla_kontrol=4)
         if not foto:   # fotoğrafsız gönderi paylaşılmaz
             print("Uygun fotoğraf bulunamadı, fotoğrafsız paylaşılmadı:", icerik["baslik"])
+            gecmis.durum_guncelle(kayit["id"], "failed", not_="fotoğraf bulunamadı")
             continue
         spot = (icerik.get("spot") or kategori).strip()
         haber_karti_v2(spot, icerik["baslik"], h["kaynak"], CIKTI / dosya,
@@ -336,7 +338,6 @@ def main():
                    + detay_metni +
                    f"Kaynak: {h['kaynak']}\n" + (f"{foto['kredi']} (temsili)\n" if foto else "") +
                    f"\nAntalya'da olanları ilk sen öğren, takip et 📍\n\n" + " ".join(etiketler))
-        kayit = gecmis.kaydet("haber", icerik["baslik"], h["kaynak"], link=h.get("link", ""), ek_basliklar=[h["baslik"]])
         sonuc_yolu.write_text(json.dumps({
             "paylas": True, "gecmis_id": kayit["id"], "dosya": f"cikti/{dosya}", "caption": caption,
             "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
