@@ -37,6 +37,8 @@ class RezerveTest(unittest.TestCase):
         sonuc = []
         for p in ps:
             cikti, hata = p.communicate()
+            if hata.strip():
+                print("[süreç stderr]", hata.strip()[-400:], file=sys.stderr)
             satirlar = cikti.strip().splitlines()
             self.assertTrue(satirlar, f"süreç çıktı vermedi: {hata[-400:]}")
             sonuc.append(next(x for x in satirlar if x in ("OK", "NONE")))

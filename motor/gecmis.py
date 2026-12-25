@@ -306,6 +306,7 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
     try:
         gityaz.push_et([yol], f"cebimde-bot: rezerve {olay_kimligi}", kok=kok)
     except RuntimeError as e:
+        print(f"rezerve NONE (push): {e}", file=sys.stderr)
         yol.unlink(missing_ok=True)
         print("Rezervasyon gönderilemedi, yayın yapılmayacak:", e)
         return None
@@ -330,6 +331,7 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
         else:
             onceki = sira.get(f"{k['id']}.json", benim + 1) < benim
         if onceki:
+            print(f"rezerve NONE (çakışma): {k.get('id') or 'eski'}", file=sys.stderr)
             durum_guncelle(deneme, "failed", not_=f"çakışma: önce rezerve edilen canlı kayıt var ({k.get('id') or 'eski'})")
             gityaz.push_et([yol], f"cebimde-bot: çakışma {deneme}", kok=kok)
             return None
@@ -338,6 +340,7 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
     try:
         kalp_baslat(deneme, kok=kok)
     except Exception as e:
+        print(f"rezerve NONE (kalp): {type(e).__name__}: {e}", file=sys.stderr)
         durum_guncelle(deneme, "failed", not_=f"kalp atışı başlatılamadı: {type(e).__name__}")
         print("Kalp atışı başlatılamadı, yayın yapılmayacak:", e)
         return None

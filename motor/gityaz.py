@@ -94,7 +94,7 @@ def sira_haritasi(kok=None, dal=None):
     return harita
 
 
-def push_ref(kaynak, hedef, kok=None, deneme=3):
+def push_ref(kaynak, hedef, kok=None, deneme=6):
     """Bir commit'i uzak depoda belirli bir ref'e (ör. refs/cebimde/kalp/<id>) fast-forward gönderir.
     Başarısızlıkta RuntimeError: çağıran taraf yayını durdurmalıdır."""
     kok = kok or KOK
@@ -104,7 +104,7 @@ def push_ref(kaynak, hedef, kok=None, deneme=3):
         if r.returncode == 0:
             return
         son = r.stderr.strip()[-200:]
-        time.sleep(2 * (i + 1))
+        time.sleep(random.uniform(1, 3) * (i + 1))   # eşzamanlı yazıcılar için jitter
     raise RuntimeError(f"ref push başarısız ({hedef}): {son}")
 
 
