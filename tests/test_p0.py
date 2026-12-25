@@ -142,6 +142,14 @@ class GityazTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             gityaz.push_et([str(self.kok / "f.txt")], "test: f", deneme=2)
 
+    def test_git_kimligi_yoksa_bile_commit_atilir(self):
+        """Runner'da kimlik tanımlı değilse commit düşmemeli (gerçek workflow hatası)."""
+        self._git(self.kok, "config", "--unset", "user.name")
+        self._git(self.kok, "config", "--unset", "user.email")
+        (self.kok / "g.txt").write_text("g\n")
+        self.assertTrue(gityaz.push_et([str(self.kok / "g.txt")], "test: g"))
+        self.assertIn("test: g", self._git(self.remote, "log", "--oneline", "main"))
+
     def test_degisiklik_yoksa_hata_yok(self):
         self.assertTrue(gityaz.push_et([], "bos"))
 

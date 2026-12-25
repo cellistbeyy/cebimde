@@ -31,6 +31,11 @@ def push_et(yollar=(), mesaj="cebimde-bot: güncelleme", deneme=6):
     """Verilen yolları commit'leyip uzak dala gönderir. Gönderim doğrulanmadan başarı sayılmaz."""
     if yollar:
         _git("add", "--", *yollar)
+    # Kimlik yoksa commit "Author identity unknown" ile düşer; bot kimliğini varsayılan yap
+    if _git("config", "user.name").returncode != 0:
+        _git("config", "user.name", "cebimde-bot")
+    if _git("config", "user.email").returncode != 0:
+        _git("config", "user.email", "cebimde-bot@users.noreply.github.com")
     if _git("diff", "--cached", "--quiet").returncode != 0:
         if _git("commit", "-m", mesaj).returncode != 0:
             raise RuntimeError("commit başarısız")
