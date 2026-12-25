@@ -8,7 +8,8 @@
  "orijinal": "Serik'te sel uyarısı verildi",
  "kaynak": "CITEST",
  "link": "",
- "durum": "reserved",
+ "durum": "failed",
  "instagram_id": null,
- "not": ""
+ "not": "çakışma: önce rezerve edilen canlı kayıt var (c063a2fe0d585e6e-c9d4b3afd0d1)",
+ "guncelleme": "2026-12-25T22:55:48+00:00"
 }
