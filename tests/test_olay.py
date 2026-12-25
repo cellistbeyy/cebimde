@@ -81,3 +81,24 @@ class OlayTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OlayIkinciSenaryolar(unittest.TestCase):
+    def test_farkli_tarih_ayni_ilce_farkli_olay(self):
+        self.assertEqual(olay.guven("Kemer'de orman yangını 5 Ocak", "Kemer'de orman yangını 6 Ocak"), "farkli")
+
+    def test_farkli_ilce_ayni_metin_farkli_olay(self):
+        self.assertEqual(olay.guven("Manavgat'ta yangın: 3 hektar alan etkilendi",
+                                    "Serik'te yangın: 3 hektar alan etkilendi"), "farkli")
+
+    def test_ayni_olay_farkli_baslik_ayni_link_ayni(self):
+        self.assertEqual(olay.guven("Kemer'de orman yangını 5 hektar", "Kemer orman yangınında 5 hektar alan yandı",
+                                    "https://kaynak.com/haber/77", "https://kaynak.com/haber/77/"), "ayni")
+
+    def test_ayni_olay_farkli_kaynak_ilce_tarih_ayni(self):
+        self.assertEqual(olay.guven("Kemer'de orman yangını: 5 hektar alan etkilendi",
+                                    "Kemer'de orman yangını 5 hektar alanı etkiledi"), "ayni")
+
+    def test_ilcesiz_farkli_kelime_engellenmez(self):
+        self.assertEqual(olay.guven("Antalya'da deprem: 4,1 büyüklüğünde sarsıntı",
+                                    "Antalya'da deprem sarsıntı 4,1 büyüklüğünde ikinci kaynak"), "inceleme")

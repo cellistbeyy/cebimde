@@ -39,7 +39,7 @@ class RezerveTest(unittest.TestCase):
             cikti, hata = p.communicate()
             satirlar = cikti.strip().splitlines()
             self.assertTrue(satirlar, f"süreç çıktı vermedi: {hata[-400:]}")
-            sonuc.append(satirlar[-1])
+            sonuc.append(next(x for x in satirlar if x in ("OK", "NONE")))
         return sonuc
 
     def test_ayni_baslik_ayni_anda_tek_kazanan(self):

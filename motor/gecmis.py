@@ -86,6 +86,8 @@ def durum_guncelle(kimlik, durum, not_="", instagram_id=None):
     if kayit is None:
         raise FileNotFoundError(f"Kayıt yok: {kimlik}")
     kayit["durum"] = durum
+    if durum == "failed":   # kesin başarısızlıkta kalp atışı durur, ref silinir (lease beklemeye gerek yok)
+        kalp_durdur(kimlik)
     kayit["not"] = not_[:300]
     kayit["guncelleme"] = _simdi().isoformat(timespec="seconds")
     if instagram_id:
@@ -222,8 +224,10 @@ def kalp_kontrol():
 
 
 def kalp_durdur(deneme, kok=None):
-    """Kalp atışını durdurur, ref'i siler (best-effort). Normal tamamlanmada çağrılır."""
+    """Kalp atışını durdurur ve YALNIZCA bu süreçte sahip olunan ref'i siler (best-effort)."""
     import gityaz
+    if deneme not in _sahip:
+        return
     kok = kok or KOK
     dur, t = _kalp_thr.pop(deneme, (None, None))
     if dur:
@@ -231,6 +235,33 @@ def kalp_durdur(deneme, kok=None):
     _sahip.discard(deneme)
     _kalp_sha.pop(deneme, None)
     gityaz._git(kok, "push", "-q", "origin", f":refs/cebimde/kalp/{deneme}")
+
+
+BAYAT_REF_DAKIKA = 60   # kalp 5 dakikada bir atılır; 60 dk'dan eski ref sahibi ölmüş demektir
+
+
+def kalp_temizle(kok=None):
+    """Sahibi ölmüş (son kalp 60 dk'dan eski) kalp ref'lerini siler. Canlı ref'lere dokunmaz."""
+    import gityaz
+    kok = kok or KOK
+    r = gityaz._git(kok, "ls-remote", "origin", "refs/cebimde/kalp/*")
+    if r.returncode != 0:
+        return []
+    silinen = []
+    sinir = _simdi() - timedelta(minutes=BAYAT_REF_DAKIKA)
+    for satir in r.stdout.splitlines():
+        parcalar = satir.split()
+        if len(parcalar) != 2:
+            continue
+        sha, ref = parcalar
+        zaman_r = gityaz._git(kok, "log", "-1", "--format=%ct", sha)
+        if zaman_r.returncode != 0 or not zaman_r.stdout.strip():
+            continue
+        son = datetime.fromtimestamp(int(zaman_r.stdout.strip()), tz=timezone.utc)
+        if son < sinir and ref.startswith("refs/cebimde/kalp/"):
+            gityaz._git(kok, "push", "-q", "origin", f":{ref}")
+            silinen.append(ref)
+    return silinen
 
 
 def _engel_mi(k):
@@ -260,6 +291,10 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
     Eski failed denemeler sıralamayı etkilemez (durum filtresi + ayrı dosya)."""
     import gityaz
     kok = kok or KOK
+    try:
+        kalp_temizle(kok)   # ölmüş sahiplerin bıraktığı ref'ler birikmesin
+    except Exception:
+        pass
     olay_kimligi = kimlik_uret(bicim, baslik)
     deneme = f"{olay_kimligi}-{uuid.uuid4().hex[:12]}"
     yol = KAYIT_KLASOR / f"{deneme}.json"

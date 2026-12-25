@@ -163,3 +163,40 @@ class KalpDevral(unittest.TestCase):
              mock.patch.object(gityaz, "_git", return_value=sahte):
             with self.assertRaises(RuntimeError):
                 gecmis.kalp_devral("yok-deneme")
+
+
+class RefYasam(unittest.TestCase):
+    def test_sahip_olunmayan_ref_silinmez(self):
+        with mock.patch.object(gityaz, "_git") as g:
+            gecmis.kalp_durdur("baskasinin-denemesi")
+            g.assert_not_called()
+
+    def test_failed_durum_sahip_olunan_kalbi_durdurur(self):
+        with mock.patch.object(gecmis, "kalp_durdur") as d:
+            gecmis._sahip.add("x-1")
+            try:
+                with mock.patch.object(gecmis, "KAYIT_KLASOR", Path(tempfile.mkdtemp())):
+                    gecmis._yaz(gecmis.KAYIT_KLASOR / "x-1.json", {"id": "x-1", "durum": "reserved"})
+                    gecmis.durum_guncelle("x-1", "failed", "test")
+            finally:
+                gecmis._sahip.discard("x-1")
+            d.assert_called_once_with("x-1")
+
+    def test_kalp_temizle_yalnizca_bayat_refleri_siler(self):
+        from datetime import datetime, timedelta, timezone
+        eski = int((datetime.now(timezone.utc) - timedelta(minutes=120)).timestamp())
+        taze = int((datetime.now(timezone.utc) - timedelta(minutes=5)).timestamp())
+        ls = mock.Mock(returncode=0, stdout="sha-eski\trefs/cebimde/kalp/a\nsha-taze\trefs/cebimde/kalp/b\n")
+
+        def fake(kok, *args):
+            if args[0] == "ls-remote":
+                return ls
+            if args[0] == "log":
+                return mock.Mock(returncode=0, stdout=str(eski if args[-1] == "sha-eski" else taze))
+            return mock.Mock(returncode=0, stdout="")
+        with mock.patch.object(gityaz, "_git", side_effect=fake) as g:
+            silinen = gecmis.kalp_temizle()
+        self.assertEqual(silinen, ["refs/cebimde/kalp/a"])
+        sil = [c.args for c in g.call_args_list if c.args[1:2] == ("push",)]
+        self.assertEqual(len(sil), 1)
+        self.assertIn(":refs/cebimde/kalp/a", sil[0])
