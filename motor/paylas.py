@@ -67,7 +67,7 @@ def _make_gonder(url, basliklar, govde, kimlikler):
     doğrulamaya çalışılır). HTTP hatası -> failed. Zaman aşımı/bağlantı hatası -> pending (belirsiz)."""
     import gecmis
     try:
-        r = requests.post(url, headers=basliklar, timeout=60,
+        r = requests.post(url, headers=basliklar, timeout=180,
                           data=json.dumps(govde, ensure_ascii=False).encode("utf-8"))
     except requests.RequestException as e:
         for k in kimlikler:
