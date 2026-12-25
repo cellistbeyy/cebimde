@@ -260,6 +260,9 @@ def main():
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()]
         sorgular.append("Antalya city night")
         foto = foto_bul(sorgular, durum.get("fotolar", []), kontrol=gorsel_kontrolcusu(icerik["baslik"], "notr"))
+        if not foto:   # fotoğrafsız gönderi paylaşılmaz
+            print("Uygun fotoğraf bulunamadı, fotoğrafsız paylaşılmadı:", icerik["baslik"])
+            continue
         dosya = f"magazin-{simdi.strftime('%Y%m%d-%H%M')}.jpg"
         magazin_karti(et, icerik["baslik"], icerik["ozet"], h["kaynak"], CIKTI / dosya,
                       unlu=unlu, foto=foto["yol"] if foto else None)

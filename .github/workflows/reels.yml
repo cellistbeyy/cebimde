@@ -49,7 +49,7 @@ jobs:
           git config user.email "cebimde-bot@users.noreply.github.com"
           git add cikti
           git commit -m "Reels $(date +%F-%H%M)" || echo "degisiklik yok"
-          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done
+          python motor/gityaz.py push  # başarısızsa adım hata verir
           echo "COMMIT_SHA=$(git rev-parse HEAD)" >> $GITHUB_ENV
       - name: Make uzerinden Reels olarak gonder
         env:

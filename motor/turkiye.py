@@ -19,7 +19,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hikaye  # noqa: E402
 from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, DURUM, TR, kaynak_adi, kimlik, metni_al  # noqa: E402
-from tasarim import son_dakika_karti  # noqa: E402
+import gecmis  # noqa: E402
+import olay  # noqa: E402
+from tasarim import haber_karti_v2  # noqa: E402
+from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 
 GUNLUK_SINIR = int(os.environ.get("TURKIYE_GUNLUK_SINIR", "2"))
 ARALIK_DK = 180
@@ -157,6 +160,19 @@ def main():
     print(len(haberler), "başlık")
     if not haberler:
         return
+    # Ortak geçmiş: haber/Reels'te son 72 saatte yayınlanmış olayları bu tura alma
+    acik = []
+    for h in haberler:
+        kayit = gecmis.tekrar_bul(h["baslik"], link=h.get("link"))
+        if kayit:
+            gecmis.yazdir_engel(kayit, h["baslik"])
+        else:
+            acik.append(h)
+    haberler = acik
+    if not haberler:
+        if not onizleme:
+            durum_yaz(durum)
+        return
     # Gemini kotasını korumak için: yeni başlıklarda önemli olay işareti yoksa hiç sorma
     yeni = [h for h in haberler if not h["goruldu"]]
     if not onizleme and not any(re.search(ANAHTAR, h["baslik"].lower()) for h in yeni):
@@ -197,16 +213,34 @@ def main():
             durum_yaz(durum)
         return
     baslik = icerik["baslik"][:95]
-    saat = h["zaman"].astimezone(TR).strftime("%H:%M")
+    kayit = gecmis.rezerve("turkiye", baslik, h.get("kaynak", ""),
+                           link=h.get("link", ""), ek_basliklar=[h["baslik"]], basliklar=[baslik, h["baslik"]])
+    if not kayit:   # başka bot aynı olayı önce rezerve etti ya da rezervasyon gönderilemedi
+        print("Rezervasyon alınamadı, atlandı:", baslik)
+        if not onizleme:
+            durum_yaz(durum)
+        return
     dosya = f"turkiye-{simdi:%Y%m%d-%H%M}.jpg"
-    son_dakika_karti(baslik, h["kaynak"], CIKTI / dosya, saat=saat)
+    foto = foto_bul(olay.sorgu(baslik), durum.get("fotolar", []),
+                    kontrol=gorsel_kontrolcusu(baslik, "ciddi"), en_fazla_kontrol=4)
+    if not foto:   # fotoğrafsız gönderi paylaşılmaz
+        print("Uygun fotoğraf bulunamadı, fotoğrafsız paylaşılmadı:", baslik)
+        gecmis.durum_guncelle(kayit["id"], "failed", not_="fotoğraf bulunamadı")
+        if not onizleme:
+            durum_yaz(durum)
+        return
+    durum.setdefault("fotolar", []).append(foto["id"])
+    durum["fotolar"] = durum["fotolar"][-200:]
+    haber_karti_v2("SON DAKİKA", baslik, h["kaynak"], CIKTI / dosya, foto=foto["yol"], temsili=True,
+                   son_dakika=True, renk="kirmizi")
     et = {"deprem": "#deprem", "afet": "#afet", "karar": "#gundem", "vefat": "#gundem",
           "kaza": "#gundem", "gundem": "#gundem"}.get(icerik.get("etiket", ""), "#gundem")
     etiketler = ["#sondakika", "#turkiye", et, "#antalya", "#antalyacebimde"]
     caption = (f"🔴 SON DAKİKA · {baslik}\n\n{icerik.get('ozet', '')}\n\n"
-               f"Kaynak: {', '.join(kaynaklar[:3])}\n\nGelişmeleri takip ediyoruz. Haberdar olmak için takip et 📍\n\n" + " ".join(etiketler))
+               f"Kaynak: {', '.join(kaynaklar[:3])}\n" + (f"{foto['kredi']} (temsili)\n" if foto else "") + "\nGelişmeleri takip ediyoruz. Haberdar olmak için takip et 📍\n\n" + " ".join(etiketler))
+    gecmis.kalp_kontrol()   # kalp atışı kesildiyse yayın durdurulur
     cikis.write_text(json.dumps({
-        "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
+        "paylas": True, "gecmis_id": kayit["id"], "dosya": f"cikti/{dosya}", "caption": caption,
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
         "story_url": hikaye.olustur(CIKTI / dosya, "haber"),
         "orijinal_baslik": h["baslik"],
