@@ -47,9 +47,15 @@ class RezerveTest(unittest.TestCase):
         sonuc = self._paralel([b, b])
         self.assertEqual(sorted(sonuc), ["NONE", "OK"], sonuc)
 
-    def test_ayni_olay_farkli_kelimeyle_tek_kazanan(self):
+    def test_ilcesiz_farkli_kelime_engellenmez_incelemeye_duser(self):
+        # İlçe yok, kelimeler farklı: düşük güven. Otomatik engellenmez, kayda inceleme notu düşer.
         sonuc = self._paralel(["Antalya'da deprem: 4,1 büyüklüğünde sarsıntı",
                                "Antalya'da deprem sarsıntı 4,1 büyüklüğünde ikinci kaynak"])
+        self.assertEqual(sorted(sonuc), ["OK", "OK"], sonuc)
+
+    def test_ilce_var_farkli_kelime_tek_kazanan(self):
+        sonuc = self._paralel(["Kemer'de orman yangını: 5 hektar alan etkilendi",
+                               "Kemer'de orman yangını 5 hektar alanı etkiledi"])
         self.assertEqual(sorted(sonuc), ["NONE", "OK"], sonuc)
 
     def test_farkli_olaylar_birbirini_engellemez(self):

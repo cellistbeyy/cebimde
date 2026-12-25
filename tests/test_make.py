@@ -32,6 +32,9 @@ class MakeTest(unittest.TestCase):
         _kd = mock.patch.object(gecmis, "kalp_durdur")
         _kd.start()
         self.addCleanup(_kd.stop)
+        _kdv = mock.patch.object(gecmis, "kalp_devral")  # gerçek heartbeat ref'i olmayan testte devralma atlanır
+        _kdv.start()
+        self.addCleanup(_kdv.stop)
         self.durum = Path(tempfile.mkdtemp()) / "durum"
         self.durum.mkdir()
         self.p = [mock.patch.object(gecmis, "DURUM", self.durum),

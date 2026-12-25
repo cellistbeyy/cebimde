@@ -94,7 +94,8 @@ class FailedVeSira(Simule):
         gecmis.durum_guncelle(r1["id"], "failed", not_="x")
         r2 = self.rez("Antalya'da deprem: 4,1 büyüklüğünde sarsıntı")
         self.assertIsNotNone(r2)
-        self.assertIsNone(self.rez("Antalya'da deprem sarsıntı 4,1 büyüklüğünde ikinci kaynak"))
+        # ilçesiz farklı kelime: engellenmez (inceleme); yalnızca eski failed kayıt yüzünden de değil
+        self.assertIsNotNone(self.rez("Antalya'da deprem sarsıntı 4,1 büyüklüğünde ikinci kaynak"))
 
 
 class Kiralama(Simule):
@@ -152,3 +153,13 @@ class CaprazFormat(Simule):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KalpDevral(unittest.TestCase):
+    def test_ref_yoksa_devralinamaz_yayin_yapilmaz(self):
+        from unittest import mock
+        sahte = mock.Mock(returncode=1, stdout="")
+        with mock.patch.object(gityaz, "fetch_kalp_refleri", return_value=True), \
+             mock.patch.object(gityaz, "_git", return_value=sahte):
+            with self.assertRaises(RuntimeError):
+                gecmis.kalp_devral("yok-deneme")

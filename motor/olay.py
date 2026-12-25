@@ -87,28 +87,42 @@ def link_normal(link):
     return s.split("?")[0].rstrip("/")
 
 
-def ayni_olay(a, b, link_a=None, link_b=None):
-    """a ve b başlıkları aynı olaya mı ait? Çelişen bir bilgi varsa False."""
+def guven(a, b, link_a=None, link_b=None):
+    """Üç seviye: 'ayni' (kesin eşleşme, otomatik engeller), 'farkli' (çelişki var),
+    'inceleme' (eşleşme güveni düşük: ilçe/sayı/tür eksik ya da zayıf benzerlik; otomatik engellemez)."""
     if link_a and link_b and link_normal(link_a) == link_normal(link_b):
-        return True
+        return "ayni"
+    na_, nb_ = normalize(a), normalize(b)
+    if na_ and na_ == nb_:  # birebir aynı başlık: aynı metin tekrar yayınlanmamalı (ilçesiz olsa da)
+        return "ayni"
     ta, tb = olay_turleri(a), olay_turleri(b)
     if ta and tb and not (ta & tb):
-        return False
+        return "farkli"
     ia, ib = ilceler(a), ilceler(b)
     if ia and ib and not (ia & ib):
-        return False
+        return "farkli"
     na, nb = sayilar(a), sayilar(b)
     if na and nb and not (na & nb):
-        return False
+        return "farkli"
     da, db = tarihler(a), tarihler(b)
     if da and db and da != db:
-        return False
+        return "farkli"
     ka, kb = kokler(a), kokler(b)
     ortak = ka & kb
     if len(ortak) < 3:
-        return False
+        return "farkli"
     jaccard = len(ortak) / len(ka | kb)
-    return jaccard >= 0.35
+    if jaccard < 0.35:
+        return "farkli"
+    # Kesin eşleşme için ayırt edici üç bilgi de iki tarafta olmalı: ilçe, sayı ve olay türü
+    # kesin: ilçe iki tarafta da var, tür ve sayı çelişmiyor, kök benzerliği güçlü
+    kesin = bool(ia and ib and jaccard >= 0.5)
+    return "ayni" if kesin else "inceleme"
+
+
+def ayni_olay(a, b, link_a=None, link_b=None):
+    """Yalnızca kesin eşleşmede True. Çelişki ya da düşük güvenli eşleşmede False (engellemez)."""
+    return guven(a, b, link_a, link_b) == "ayni"
 
 
 def sorgu(baslik):

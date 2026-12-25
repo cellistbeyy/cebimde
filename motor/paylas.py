@@ -66,23 +66,31 @@ def _make_gonder(url, basliklar, govde, kimlikler):
     Durumlar: 2xx -> pending (Make kabul etti, Instagram'da doğrulanmadı; medya kimliği varsa
     doğrulamaya çalışılır). HTTP hatası -> failed. Zaman aşımı/bağlantı hatası -> pending (belirsiz)."""
     import gecmis
+    for k in kimlikler:   # Make sonuçlanana kadar kalp atışı sürsün (haber adımından devralınır)
+        try:
+            gecmis.kalp_devral(k)
+        except Exception as e:
+            sys.exit(f"Kalp zinciri devralınamadı ({type(e).__name__}); yayın yapılmadı.")
     try:
         r = requests.post(url, headers=basliklar, timeout=180,
                           data=json.dumps(govde, ensure_ascii=False).encode("utf-8"))
     except requests.RequestException as e:
         for k in kimlikler:
             gecmis.durum_guncelle(k, "pending", not_=f"belirsiz yanıt ({type(e).__name__}); yeniden gönderilmedi")
+            gecmis.kalp_durdur(k)
         sys.exit("Make yanıtı belirsiz; çift paylaşım olmasın diye yeniden gönderilmedi.")
     print("Make yanıtı:", r.status_code, r.text[:200])
     if 400 <= r.status_code < 500:
         # Kesin red: istek işlenmedi, güvenle failed.
         for k in kimlikler:
             gecmis.durum_guncelle(k, "failed", not_=f"Make HTTP {r.status_code} (kesin red)")
+            gecmis.kalp_durdur(k)
         r.raise_for_status()
     if r.status_code >= 500:
         # Sunucu hatası: Make işlemi yapmış olabilir. Yeniden gönderilmez, pending kalır.
         for k in kimlikler:
             gecmis.durum_guncelle(k, "pending", not_=f"Make HTTP {r.status_code}; sonuç belirsiz, yeniden gönderilmedi")
+            gecmis.kalp_durdur(k)
         sys.exit(f"Make sunucu hatası ({r.status_code}); çift paylaşım olmasın diye yeniden gönderilmedi.")
     medya = _medya_kimligi(r)
     for k in kimlikler:

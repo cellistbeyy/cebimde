@@ -201,6 +201,20 @@ def kalp_baslat(deneme, kok=None):
     t.start()
 
 
+def kalp_devral(deneme, kok=None):
+    """Kalp zincirini başka bir süreçten (ör. haber adımı) devralır: uzak ref'in son commit'ini
+    ebeveyn alır ve kalp atışını Make sonuçlanana kadar sürdürür. Ref yoksa hata verir (yayın yapılmaz)."""
+    import gityaz
+    kok = kok or KOK
+    if not gityaz.fetch_kalp_refleri(kok):
+        raise RuntimeError("kalp ref'leri alınamadı")
+    r = gityaz._git(kok, "rev-parse", "--verify", "-q", f"refs/cebimde/kalp/{deneme}")
+    if r.returncode != 0 or not r.stdout.strip():
+        raise RuntimeError("kalp ref'i yok, devralınamaz")
+    _kalp_sha[deneme] = r.stdout.strip()
+    kalp_baslat(deneme, kok=kok)
+
+
 def kalp_kontrol():
     """Yayın öncesi checkpoint: kalp atışı hatası varsa yayın durdurulur (güvenli taraf)."""
     if _kalp_hata:
@@ -224,9 +238,19 @@ def _engel_mi(k):
     return d in ENGELLEYEN or (d == "reserved" and _taze_rezerve(k))
 
 
-def _ayni_olay_mi(basliklar, k, link):
+def _eslesme(basliklar, k, link):
+    """'ayni' (kesin: engeller), 'inceleme' (düşük güven: engellemez, not düşer), 'farkli'."""
     eski = [b for b in (k.get("baslik"), k.get("orijinal")) if b]
-    return any(olay.ayni_olay(y, e, link, k.get("link")) for y in basliklar if y and olay.kokler(y) for e in eski)
+    seviyeler = [olay.guven(y, e, link, k.get("link")) for y in basliklar if y and olay.kokler(y) for e in eski]
+    if "ayni" in seviyeler:
+        return "ayni"
+    if "inceleme" in seviyeler:
+        return "inceleme"
+    return "farkli"
+
+
+def _ayni_olay_mi(basliklar, k, link):
+    return _eslesme(basliklar, k, link) == "ayni"
 
 
 def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, kok=None):
@@ -256,8 +280,15 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
         print("Rezervasyon uzak depoda doğrulanamadı, yayın yapılmayacak")
         return None
     basliklar = basliklar or [baslik]
+    incelemeler = []
     for k in _kayitlar():
-        if k.get("id") == deneme or not _engel_mi(k) or not _ayni_olay_mi(basliklar, k, link):
+        if k.get("id") == deneme or not _engel_mi(k):
+            continue
+        seviye = _eslesme(basliklar, k, link)
+        if seviye == "inceleme":
+            incelemeler.append(k.get("id") or "eski")   # otomatik engelleme yok; kayda not düşülür
+            continue
+        if seviye != "ayni":
             continue
         if k.get("id") is None:          # eski haber.json / turkiye.json kaydı: her zaman öncedir
             onceki = True
@@ -267,6 +298,8 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
             durum_guncelle(deneme, "failed", not_=f"çakışma: önce rezerve edilen canlı kayıt var ({k.get('id') or 'eski'})")
             gityaz.push_et([yol], f"cebimde-bot: çakışma {deneme}", kok=kok)
             return None
+    if incelemeler:
+        durum_guncelle(deneme, "reserved", not_="eşleşme incelemesi gerekli: " + ", ".join(incelemeler)[:200])
     try:
         kalp_baslat(deneme, kok=kok)
     except Exception as e:

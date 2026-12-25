@@ -37,9 +37,23 @@ FARKLI_OLAY = [
 
 class OlayTest(unittest.TestCase):
     def test_ayni_olay_pozitif(self):
+        # Eşleşen çiftler 'ayni' veya düşük güvenli 'inceleme' olabilir; çelişki ('farkli') olmamalı.
         for a, b in AYNI_OLAY:
             with self.subTest(a=a, b=b):
-                self.assertTrue(olay.ayni_olay(a, b), f"eşleşmeliydi: {a} | {b}")
+                self.assertNotEqual(olay.guven(a, b), "farkli", f"eşleşmeliydi: {a} | {b}")
+
+    def test_ilcesiz_baslik_kesin_engellemez(self):
+        # Bir tarafta ilçe yoksa kesin eşleşme olmaz: otomatik engellenmez (inceleme)
+        self.assertEqual(olay.guven("Kemer'de orman yangını: 5 hektar", "Orman yangını: 5 hektar alan etkilendi"), "inceleme")
+        self.assertFalse(olay.ayni_olay("Kemer'de orman yangını: 5 hektar", "Orman yangını: 5 hektar alan etkilendi"))
+
+    def test_farkli_ilceler_hep_farkli(self):
+        self.assertEqual(olay.guven("Kemer'de orman yangını: 5 hektar", "Manavgat'ta orman yangını: 5 hektar"), "farkli")
+        self.assertEqual(olay.guven("Alanya'da trafik kazası: 2 yaralı", "Kemer'de trafik kazası: 2 yaralı"), "farkli")
+        self.assertEqual(olay.guven("Kemer'de orman yangını: 5 hektar", "Orman yangını: 9 hektar"), "farkli")
+
+    def test_kesin_eslesme_ayni(self):
+        self.assertEqual(olay.guven("Kemer'de orman yangını: 5 hektar", "Kemer'deki orman yangını 5 hektar alan etkilendi"), "ayni")
 
     def test_farkli_olay_negatif(self):
         for a, b in FARKLI_OLAY:

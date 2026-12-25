@@ -30,16 +30,16 @@ class LedgerTest(unittest.TestCase):
             p.stop()
 
     def test_reel_sonrasi_haber_engellenir(self):
-        gecmis.kaydet("reel", "Antalya'da kırmızı bültenle aranan 3 kişi yakalandı", "AA")
-        k = gecmis.tekrar_bul("Kırmızı bültenle aranan kişiler Antalya'da yakalandı")
+        gecmis.kaydet("reel", "Kemer'de kırmızı bültenle aranan 3 kişi yakalandı", "AA")
+        k = gecmis.tekrar_bul("Kemer'de kırmızı bültenle aranan kişiler yakalandı")
         self.assertIsNotNone(k)
         self.assertEqual(k["format"], "reel")
 
     def test_pending_engeller_failed_engellemez(self):
-        k = gecmis.kaydet("haber", "Antalya'da otelde yangın çıktı")
-        self.assertIsNotNone(gecmis.tekrar_bul("Antalya'da otelde yangın"))
+        k = gecmis.kaydet("haber", "Serik'te otelde yangın çıktı")
+        self.assertIsNotNone(gecmis.tekrar_bul("Serik'te otelde yangın"))
         gecmis.durum_guncelle(k["id"], "failed", "Make 500")
-        self.assertIsNone(gecmis.tekrar_bul("Antalya'da otelde yangın"))
+        self.assertIsNone(gecmis.tekrar_bul("Serik'te otelde yangın"))
 
     def test_published_engeller(self):
         k = gecmis.kaydet("haber", "Serik'te sel uyarısı verildi")
