@@ -1,8 +1,12 @@
 name: instagram-token-testi
 
-# Yalnizca elle calisir. Instagram'a hicbir sey yayinlamaz; sadece hesap bilgisini okur.
+# Yalnizca bu test branch'ine push edildiginde calisir. Instagram'a hicbir sey yayinlamaz; sadece hesap bilgisini okur.
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - fix/p0-yayin-gecmisi-ve-git-yazma
+    paths:
+      - .github/workflows/instagram-test.yml
 
 permissions:
   contents: read
