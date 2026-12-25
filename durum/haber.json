@@ -795,7 +795,11 @@
   "13932cc62d73f181": "2026-12-25T16:19:00.369136+00:00",
   "6f7143f63552ba7f": "2026-12-25T16:19:00.369136+00:00",
   "20a91e35867f6847": "2026-12-25T16:19:00.369136+00:00",
-  "bf1d7c0748836d22": "2026-12-25T16:19:00.369136+00:00"
+  "bf1d7c0748836d22": "2026-12-25T16:19:00.369136+00:00",
+  "0df8af3e5dd24b68": "2026-12-25T16:29:55.718674+00:00",
+  "be667dbcee96a15b": "2026-12-25T16:29:55.718674+00:00",
+  "7a4129539515f60e": "2026-12-25T16:29:55.718674+00:00",
+  "fac89b7473bce33d": "2026-12-25T16:29:55.718674+00:00"
  },
  "paylasilan": [
   {
@@ -1026,6 +1030,12 @@
    "baslik": "Muratpaşa'da 6 metre yükseklikten düşen çocuk hayatını kaybetti",
    "kaynak": "KARAR",
    "orijinal": "Antalya'da yük asansörü faciası: 14 yaşındaki Sait Ali hayatını kaybetti"
+  },
+  {
+   "zaman": "2026-12-25T19:29:47.086268+03:00",
+   "baslik": "Muratpaşa'da şantiyede yük asansörü çöktü: 1 çocuk öldü",
+   "kaynak": "Yeni Alanya",
+   "orijinal": "Antalya'da yük asansörü çöktü: 14 yaşındaki çocuk öldü"
   }
  ],
  "fotolar": [
@@ -1059,6 +1069,7 @@
   "pixabay-7511785",
   "pixabay-9550642",
   "pixabay-1030700",
-  "pixabay-7276345"
+  "pixabay-7276345",
+  "pixabay-474792"
  ]
 }
