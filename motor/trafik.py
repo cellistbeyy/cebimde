@@ -453,7 +453,7 @@ def main():
     cikis.write_text(json.dumps({
         "paylas": True, "dosya": f"cikti/{dosya}", "caption": "\n".join(satirlar),
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
-        "story_url": hikaye.olustur(CIKTI / dosya, "haber"), "gunluk": f"trafik-{mod}",
+        "story_url": hikaye.olustur(CIKTI / dosya, "haber", baslik="Antalya trafik ve kapalı yollar", rozet="TRAFİK"), "gunluk": f"trafik-{mod}",
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Trafik gönderisi hazır:", dosya, len(secili), "olay")
 

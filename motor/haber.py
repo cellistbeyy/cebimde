@@ -336,7 +336,7 @@ def main():
         sonuc_yolu.write_text(json.dumps({
             "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
             "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
-        "story_url": hikaye.olustur(CIKTI / dosya, "haber"),
+        "story_url": hikaye.olustur(CIKTI / dosya, "haber", baslik=icerik["baslik"], rozet="SON DAKİKA" if son_dakika else "HABER", kategori=kategori),
             "kaynak_adres": adres, "orijinal_baslik": h["baslik"],
         }, ensure_ascii=False, indent=2), encoding="utf-8")
         durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": icerik["baslik"], "kaynak": h["kaynak"],

@@ -129,7 +129,7 @@ def main():
     sonuc.write_text(json.dumps({
         "paylas": True, "gunluk": "eczane", "dosya": f"cikti/{dosya}",
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
-        "story_url": hikaye.olustur(CIKTI / dosya, "genel"),
+        "story_url": hikaye.olustur(CIKTI / dosya, "genel", baslik="Antalya'da nöbetçi eczaneler", rozet="NÖBETÇİ ECZANE"),
         "caption": metin_olustur(aralik, sirali), "kayitlar": sirali,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Görsel ve metin hazır:", dosya)

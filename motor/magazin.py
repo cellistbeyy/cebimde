@@ -290,7 +290,7 @@ def main():
         sonuc_yolu.write_text(json.dumps({
             "paylas": True, "dosya": f"cikti/{dosya}", "caption": "\n".join(satirlar),
             "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
-            "story_url": hikaye.olustur(CIKTI / dosya, "magazin"),
+            "story_url": hikaye.olustur(CIKTI / dosya, "magazin", baslik=icerik["baslik"], rozet="MAGAZİN"),
             "kaynak_adres": adres, "orijinal_baslik": h["baslik"], "unlu": unlu, "instagram": insta,
         }, ensure_ascii=False, indent=2), encoding="utf-8")
         durum["paylasilan"].append({"zaman": simdi.isoformat(), "baslik": icerik["baslik"]})

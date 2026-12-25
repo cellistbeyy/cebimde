@@ -150,7 +150,7 @@ def main():
     cikis.write_text(json.dumps({
         "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
-        "story_url": hikaye.olustur(CIKTI / dosya, "magazin"), "gunluk": "haftalik",
+        "story_url": hikaye.olustur(CIKTI / dosya, "magazin", baslik="Bu haftanın Antalya etkinlikleri", rozet="HAFTALIK"), "gunluk": "haftalik",
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Haftalık gönderi hazır:", len(etk), "etkinlik")
 
