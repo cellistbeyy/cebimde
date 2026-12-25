@@ -25,7 +25,7 @@ jobs:
           fi
           curl -s -o /tmp/yanit.json -w "%{http_code}" \
             -H "Authorization: Bearer $INSTAGRAM_TOKEN" \
-            "https://graph.facebook.com/v21.0/me?fields=id,username" > /tmp/kod.txt
+            "https://graph.facebook.com/v21.0/17841480916062061?fields=id,username" > /tmp/kod.txt
           KOD=$(cat /tmp/kod.txt)
           echo "HTTP durumu: $KOD"
           if [ "$KOD" = "200" ]; then
