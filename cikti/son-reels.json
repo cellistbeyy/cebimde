@@ -2,108 +2,108 @@
   "paylas": true,
   "tur": "reel",
   "gunluk": "reels",
-  "dosya": "cikti/reels-20261225-0031.mp4",
+  "dosya": "cikti/reels-20261225-1901.mp4",
   "sure": 39.8,
-  "caption": "Antalya'da bugün: Konyaaltı'nda 69 milyon liralık yol çalışması; Yüzde 1,5 KDV oranı toplantıda görüşüldü; Antalya'da aranan 3 kişi yakalandı.\n\nAntalya haberleri, 25 Aralık Cuma:\n1. Konyaaltı'nda 69 milyon liralık yol çalışması (Konyaaltı)\n2. Yüzde 1,5 KDV oranı toplantıda görüşüldü (Muratpaşa)\n3. Antalya'da aranan 3 kişi yakalandı (Muratpaşa)\n\nKaynaklar: Antalya Gündem Gazetesi, Akdeniz Gerçek, Haber Antalya\nTemsili görseller: schauhi / Pixabay; PIRO4D / Pixabay; RonaldPlett / Pixabay\nMüzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #konyaalti #muratpasa",
+  "caption": "Antalya'da bugün: Antalya Büyükşehir'de yeni atama; Antalyaspor antrenörüne 2 maç men cezası; Antalya'da 23 tescilli lezzetten 6'sı Alanya'dan.\n\nAntalya haberleri, 25 Aralık Cuma:\n1. Antalya Büyükşehir'de yeni atama (Muratpaşa)\n2. Antalyaspor antrenörüne 2 maç men cezası\n3. Antalya'da 23 tescilli lezzetten 6'sı Alanya'dan (Alanya)\n\nKaynaklar: Antalya Gündem Gazetesi, Yeni Alanya\nTemsili görseller: fritsdejong / Pixabay; 652234 / Pixabay; 652234 / Pixabay; Nickbar / Pixabay; jarmoluk / Pixabay; jarmoluk / Pixabay; katetrysh / Pixabay; isakarakus / Pixabay; jhenning / Pixabay\nMüzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #muratpasa #alanya",
   "haberler": [
     {
       "uygun": true,
       "basliklar": [
         {
-          "formul": "RAKAM",
-          "metin": "Konyaaltı'nda 69 milyon liralık yol çalışması"
-        },
-        {
           "formul": "DOĞRUDAN ETKİ",
-          "metin": "Konyaaltı'nda 9 mahallenin yolları yenileniyor"
+          "metin": "Antalya Büyükşehir'de yeni atama"
         },
         {
           "formul": "YER + OLAY",
-          "metin": "Konyaaltı Devlet Hastanesi çevresinde asfaltlama"
+          "metin": "Antalya'da Tarımsal Hizmetler'de görev değişimi"
+        },
+        {
+          "formul": "ÖNCE-SONRA",
+          "metin": "Bitkisel Üretim Şube Müdürlüğü'nde yeni isim"
         }
       ],
-      "baslik": "Konyaaltı'nda 69 milyon liralık yol çalışması",
-      "seslendirme": "Konyaaltı'da dokuz mahallede altmış dokuz milyon liralık yol çalışması başladı. Çalışmayla on beş kilometrelik yol yenileniyor.",
-      "kategori": "Ulaşım",
-      "ilce": "Konyaaltı",
+      "baslik": "Antalya Büyükşehir'de yeni atama",
+      "seslendirme": "Antalya Büyükşehir Belediyesi'nde Tarımsal Hizmetler Dairesi'ne bağlı şube müdürlüğü değişti. Mehmet Özer, yeni müdür olarak göreve başladı.",
+      "kategori": "Belediye",
+      "ilce": "Muratpaşa",
       "vurgu": {
-        "deger": "69 milyon TL",
-        "etiket": "toplam yol yatırımı"
+        "deger": "Mehmet Özer",
+        "etiket": "yeni atanan isim"
       },
       "gorsel": [
-        "asphalt paving road construction",
-        "road roller asphalt machine",
-        "fresh asphalt street view"
+        "antalya municipality building exterior",
+        "city hall office interior",
+        "modern municipal building"
       ],
       "kaynak": "Antalya Gündem Gazetesi",
-      "adres": "https://www.antalyagundem.com.tr/antalya-buyuksehirden-konyaaltina-69-milyon-tllik-yol-yatirimi",
-      "orijinal": "Antalya Büyükşehir’den Konyaaltı’na 69 milyon TL'lik yol yatırımı"
-    },
-    {
-      "uygun": true,
-      "basliklar": [
-        {
-          "formul": "DOĞRUDAN ETKİ",
-          "metin": "Taksiciler için vergi sistemi masaya yatırıldı"
-        },
-        {
-          "formul": "RAKAM",
-          "metin": "Yüzde 1,5 KDV oranı toplantıda görüşüldü"
-        },
-        {
-          "formul": "YER + OLAY",
-          "metin": "Antalya'da taksi vergisi istişaresi yapıldı"
-        }
-      ],
-      "baslik": "Yüzde 1,5 KDV oranı toplantıda görüşüldü",
-      "seslendirme": "Antalya'da taksi mali cihazı ve vergi uygulamaları masaya yatırıldı. Toplantıda hasılat esaslı vergilendirme ile yüzde bir buçuk KDV oranı görüşüldü.",
-      "kategori": "Ekonomi",
-      "ilce": "Muratpaşa",
-      "vurgu": {
-        "deger": "yüzde 1,5",
-        "etiket": "KDV oranı"
-      },
-      "gorsel": [
-        "Antalya taxi station",
-        "modern taxi meter",
-        "yellow taxi interior"
-      ],
-      "kaynak": "Akdeniz Gerçek",
-      "adres": "https://www.akdenizgercek.com.tr/antalya/antalyada-taksi-vergisi-istisaresi-hasilat-esasli-sistem-masaya-yatirildi/392170",
-      "orijinal": "Antalya’da taksi vergisi istişaresi! Hasılat esaslı sistem masaya yatırıldı"
+      "adres": "https://www.antalyagundem.com.tr/antalya-buyuksehirde-flas-atama-o-koltuk-artik-baskasinda",
+      "orijinal": "Antalya Büyükşehir’de flaş atama! O koltuk artık başkasında"
     },
     {
       "uygun": true,
       "basliklar": [
         {
           "formul": "RAKAM",
-          "metin": "Antalya'da aranan 3 kişi yakalandı"
+          "metin": "19 Aralık maçına toplam 160 bin lira ceza"
         },
         {
           "formul": "DOĞRUDAN ETKİ",
-          "metin": "Rusya'nın aradığı 3 şüpheli Antalya'da yakalandı"
+          "metin": "Antalyaspor antrenörüne 2 maç men cezası"
         },
         {
           "formul": "YER + OLAY",
-          "metin": "Antalya'da uluslararası aranan 3 yabancı yakalandı"
+          "metin": "Batman deplasmanında Antalyaspor'a PFDK cezası"
         }
       ],
-      "baslik": "Antalya'da aranan 3 kişi yakalandı",
-      "seslendirme": "Rusya'nın kırmızı bültenle aradığı üç şüpheli Antalya'da yakalandı. Ekiplerin ortak operasyonuyla gözaltına alınan şüphelilerin adli işlemleri sürüyor.",
-      "kategori": "Asayiş",
-      "ilce": "Muratpaşa",
+      "baslik": "Antalyaspor antrenörüne 2 maç men cezası",
+      "seslendirme": "Antalyaspor antrenörüne iki maç men ve yirmi bin lira para cezası verildi. Batman Petrolspor'a ise yüz kırk bin lira ceza kesildi.",
+      "kategori": "Spor",
+      "ilce": "",
       "vurgu": {
-        "deger": "3 kişi",
-        "etiket": "yakalanan şüpheli sayısı"
+        "deger": "160 bin TL",
+        "etiket": "toplam para cezası"
       },
       "gorsel": [
-        "antalya police station exterior",
-        "police lights blur night",
-        "security building street"
+        "soccer stadium tunnel corridor",
+        "professional football match stadium",
+        "stadium seats empty bokeh"
       ],
-      "kaynak": "Haber Antalya",
-      "adres": "https://www.haberantalya.com/uluslararasi-aranan-3-kisi-antalyada-yakalandi/535539",
-      "orijinal": "Uluslararası aranan 3 kişi Antalya’da yakalandı"
+      "kaynak": "Yeni Alanya",
+      "adres": "https://www.yenialanya.com/batman-deplasmaninin-ardindan-antalyaspora-pfdk-cezasi",
+      "orijinal": "Batman deplasmanının ardından Antalyaspor'a PFDK cezası"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "Antalya'da 23 tescilli lezzetten 6'sı Alanya'dan"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Alanya'nın tarım ve yemekleri resmi olarak tescillendi"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Alanya'da 6 yöresel ürün tescil belgesi aldı"
+        }
+      ],
+      "baslik": "Antalya'da 23 tescilli lezzetten 6'sı Alanya'dan",
+      "seslendirme": "Antalya genelindeki yirmi üç tescilli üründen altısı Alanya'dan çıktı. Muz, avokado ve çorba gibi lezzetler resmi olarak koruma altına alındı.",
+      "kategori": "Kültür",
+      "ilce": "Alanya",
+      "vurgu": {
+        "deger": "23 üründen 6'sı",
+        "etiket": "Alanya'nın tescilli payı"
+      },
+      "gorsel": [
+        "Alanya traditional food market",
+        "tropical fruits in basket",
+        "local Turkish cuisine dishes"
+      ],
+      "kaynak": "Yeni Alanya",
+      "adres": "https://www.yenialanya.com/antalyanin-23-tescilli-lezzetinden-6si-alanyadan-cikti",
+      "orijinal": "Antalya'nın 23 tescilli lezzetinden 6'sı Alanya'dan çıktı"
     }
   ]
 }
