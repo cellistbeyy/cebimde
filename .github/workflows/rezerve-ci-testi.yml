@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
       - name: Rezerve et (bot A, haber)
         run: |
-          python3 tests/rezerve_calistir.py "$GITHUB_WORKSPACE" "Serik'da orman yangını: 5 hektar alan etkilendi" haber
+          python3 tests/rezerve_calistir.py "$GITHUB_WORKSPACE" "Kemer'da orman yangını: 5 hektar alan etkilendi" haber
 
   bot-b:
     runs-on: ubuntu-latest
@@ -36,4 +36,4 @@ jobs:
           python-version: "3.12"
       - name: Rezerve et (bot B, reels)
         run: |
-          python3 tests/rezerve_calistir.py "$GITHUB_WORKSPACE" "Serik'da orman yangını: 5 hektar alan etkilendi" reel
+          python3 tests/rezerve_calistir.py "$GITHUB_WORKSPACE" "Kemer'da orman yangını: 5 hektar alan etkilendi" reel
