@@ -44,9 +44,17 @@ def dogrula(medya_id, token=None, oturum=None):
         if str(veri.get("id")) == str(medya_id):
             return True, veri.get("permalink", "")
         return None, "kimlik eşleşmedi"
-    if r.status_code in (400, 404):
-        return False, f"HTTP {r.status_code}: medya bulunamadı"
-    return None, f"HTTP {r.status_code}"
+    # Yalnızca "nesne yok" (code 100 / subcode 33) ya da 404 kesin "bulunamadı" sayılır.
+    # Token, izin, oran sınırı ve sunucu hataları karar değildir: None (pending kalır).
+    if r.status_code == 404:
+        return False, "HTTP 404: medya bulunamadı"
+    try:
+        hata = (r.json() or {}).get("error", {})
+    except ValueError:
+        hata = {}
+    if hata.get("code") == 100 and hata.get("error_subcode") == 33:
+        return False, "medya bulunamadı (nesne yok)"
+    return None, f"HTTP {r.status_code}: karar verilemedi ({hata.get('code', '?')})"
 
 
 def kaydi_dogrula(kimlik, token=None, oturum=None):

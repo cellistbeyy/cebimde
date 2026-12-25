@@ -51,11 +51,18 @@ class MakeTest(unittest.TestCase):
         self.assertEqual(post.call_count, 1)          # tek gönderim; tekrar yok
         self.assertEqual(self.durum_of(), "pending")  # belirsiz: engellemeye devam eder
 
-    def test_http_hatasi_failed_olur(self):
-        with mock.patch.object(paylas.requests, "post", return_value=Yanit(500)):
+    def test_http_4xx_kesin_red_failed_olur(self):
+        with mock.patch.object(paylas.requests, "post", return_value=Yanit(400)):
             with self.assertRaises(requests.HTTPError):
                 paylas._make_gonder("https://make", {}, {"photo_url": "u"}, [self.k])
         self.assertEqual(self.durum_of(), "failed")
+
+    def test_http_5xx_belirsiz_pending_kalir_yeniden_gonderilmez(self):
+        with mock.patch.object(paylas.requests, "post", return_value=Yanit(500)) as post:
+            with self.assertRaises(SystemExit):
+                paylas._make_gonder("https://make", {}, {"photo_url": "u"}, [self.k])
+        self.assertEqual(post.call_count, 1)
+        self.assertEqual(self.durum_of(), "pending")
 
     def test_basarili_yanit_pending_kalir_dogrulanmadan_published_olmaz(self):
         with mock.patch.object(paylas.requests, "post", return_value=Yanit(200, "Accepted")):

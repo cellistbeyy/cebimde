@@ -74,10 +74,16 @@ def _make_gonder(url, basliklar, govde, kimlikler):
             gecmis.durum_guncelle(k, "pending", not_=f"belirsiz yanıt ({type(e).__name__}); yeniden gönderilmedi")
         sys.exit("Make yanıtı belirsiz; çift paylaşım olmasın diye yeniden gönderilmedi.")
     print("Make yanıtı:", r.status_code, r.text[:200])
-    if r.status_code >= 400:
+    if 400 <= r.status_code < 500:
+        # Kesin red: istek işlenmedi, güvenle failed.
         for k in kimlikler:
-            gecmis.durum_guncelle(k, "failed", not_=f"Make HTTP {r.status_code}")
+            gecmis.durum_guncelle(k, "failed", not_=f"Make HTTP {r.status_code} (kesin red)")
         r.raise_for_status()
+    if r.status_code >= 500:
+        # Sunucu hatası: Make işlemi yapmış olabilir. Yeniden gönderilmez, pending kalır.
+        for k in kimlikler:
+            gecmis.durum_guncelle(k, "pending", not_=f"Make HTTP {r.status_code}; sonuç belirsiz, yeniden gönderilmedi")
+        sys.exit(f"Make sunucu hatası ({r.status_code}); çift paylaşım olmasın diye yeniden gönderilmedi.")
     medya = _medya_kimligi(r)
     for k in kimlikler:
         gecmis.durum_guncelle(k, "pending", not_="Make kabul etti; Instagram doğrulaması bekleniyor",

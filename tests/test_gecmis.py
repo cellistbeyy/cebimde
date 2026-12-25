@@ -122,6 +122,18 @@ class InstagramDogrulaTest(unittest.TestCase):
         s = self.Oturum(self.Yanit(500))
         self.assertIsNone(instagram_dogrula.dogrula("17895", token="t", oturum=s)[0])
 
+    def test_token_izin_hatasi_bulunamadi_sayilmaz(self):
+        # 400 + OAuthException (token/izin): medya bulunamadı DEĞİL, karar yok
+        hata = {"error": {"type": "OAuthException", "code": 190, "message": "token gecersiz"}}
+        s = self.Oturum(self.Yanit(400, hata))
+        self.assertIsNone(instagram_dogrula.dogrula("17895", token="t", oturum=s)[0])
+
+    def test_nesne_yok_hatasi_bulunamadi_sayilir(self):
+        hata = {"error": {"type": "GraphMethodException", "code": 100, "error_subcode": 33,
+                          "message": "nesne yok"}}
+        s = self.Oturum(self.Yanit(400, hata))
+        self.assertIs(instagram_dogrula.dogrula("17895", token="t", oturum=s)[0], False)
+
     def test_ag_hatasi_karar_vermez(self):
         import requests
         s = self.Oturum(hata=requests.ConnectionError("x"))
