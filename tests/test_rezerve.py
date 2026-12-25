@@ -30,10 +30,10 @@ class RezerveTest(unittest.TestCase):
             shutil.copytree(KOK / "motor", k / "motor", dirs_exist_ok=True)
             self.klonlar.append(k)
 
-    def _paralel(self, basliklar):
-        ps = [subprocess.Popen([sys.executable, str(HELPER), str(k), b],
+    def _paralel(self, basliklar, bicimler=("haber", "haber")):
+        ps = [subprocess.Popen([sys.executable, str(HELPER), str(k), b, bic],
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-              for k, b in zip(self.klonlar, basliklar)]
+              for k, b, bic in zip(self.klonlar, basliklar, bicimler)]
         sonuc = []
         for p in ps:
             cikti, hata = p.communicate()
@@ -56,6 +56,11 @@ class RezerveTest(unittest.TestCase):
         sonuc = self._paralel(["Manavgat'ta yangın: 3 hektar alan etkilendi",
                                "Konyaaltı'nda trafik kazası: 2 yaralı"])
         self.assertEqual(sonuc, ["OK", "OK"], sonuc)
+
+    def test_haber_ve_reels_ayni_anda_tek_kazanan(self):
+        b = "Alanya'da orman yangını: 5 hektar alan etkilendi"
+        sonuc = self._paralel([b, b], bicimler=("haber", "reel"))
+        self.assertEqual(sorted(sonuc), ["NONE", "OK"], sonuc)
 
 
 if __name__ == "__main__":

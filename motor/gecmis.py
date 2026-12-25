@@ -132,7 +132,8 @@ def tekrar_bul(*basliklar, link=None, saat=PENCERE_SAAT, haric_id=None):
 
 
 def _taze_rezerve(k):
-    z = _zaman(k.get("zaman") or "")
+    """Kiralama (lease): son kalp atışı (yoksa oluşturma zamanı) RESERVE_DAKIKA içindeyse canlı sayılır."""
+    z = _zaman(k.get("son_kalp") or k.get("zaman") or "")
     return z is not None and z >= _simdi() - timedelta(minutes=RESERVE_DAKIKA)
 
 
@@ -147,23 +148,24 @@ def _ayni_olay_mi(basliklar, k, link):
 
 
 def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, kok=None):
-    """Yayın öncesi rezervasyon. Kaydı uzak depoya gönderir. Aynı olayı uzak geçmişte daha önce
-    rezerve eden bir kayıt varsa bu kayıt failed olur ve None döner (yayın yapılmaz).
-    Kazanan: çakışan kayıtlar arasında uzak depoda ilk eklenen. Tüm botlar aynı sonucu görür."""
+    """Yayın öncesi rezervasyon. Her deneme KENDİ benzersiz dosyasında (kimlik-deneme) yazılır ve
+    uzak depoya gönderilir. Aynı olayı uzak geçmişte daha önce rezerve eden canlı bir kayıt varsa
+    bu deneme failed olur ve None döner. Kazanan: uzak depoda ilk eklenen canlı deneme.
+    Eski failed denemeler sıralamayı etkilemez (durum filtresi + ayrı dosya)."""
     import gityaz
     kok = kok or KOK
-    kimlik = kimlik_uret(bicim, baslik)
-    yol = KAYIT_KLASOR / f"{kimlik}.json"
-    mevcut = _oku(yol)
-    if mevcut and mevcut.get("durum") != "failed":
-        return None
-    kayit = {"id": kimlik, "format": bicim, "zaman": _simdi().isoformat(timespec="seconds"), "baslik": baslik,
-             "orijinal": " | ".join(ek_basliklar)[:300], "kaynak": kaynak, "link": link or "",
-             "durum": "reserved", "instagram_id": None, "not": "", "rezerv_no": uuid.uuid4().hex}
+    olay_kimligi = kimlik_uret(bicim, baslik)
+    deneme = f"{olay_kimligi}-{uuid.uuid4().hex[:12]}"
+    yol = KAYIT_KLASOR / f"{deneme}.json"
+    simdi = _simdi().isoformat(timespec="seconds")
+    kayit = {"id": deneme, "olay": olay_kimligi, "format": bicim, "zaman": simdi, "son_kalp": simdi,
+             "baslik": baslik, "orijinal": " | ".join(ek_basliklar)[:300], "kaynak": kaynak,
+             "link": link or "", "durum": "reserved", "instagram_id": None, "not": ""}
     _yaz(yol, kayit)
     try:
-        gityaz.push_et([yol], f"cebimde-bot: rezerve {kimlik}", kok=kok)
+        gityaz.push_et([yol], f"cebimde-bot: rezerve {olay_kimligi}", kok=kok)
     except RuntimeError as e:
+        yol.unlink(missing_ok=True)
         print("Rezervasyon gönderilemedi, yayın yapılmayacak:", e)
         return None
     sira = gityaz.sira_haritasi(kok=kok)
@@ -173,14 +175,31 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
         return None
     basliklar = basliklar or [baslik]
     for k in _kayitlar():
-        if k.get("id") == kimlik or not _engel_mi(k) or not _ayni_olay_mi(basliklar, k, link):
+        if k.get("id") == deneme or not _engel_mi(k) or not _ayni_olay_mi(basliklar, k, link):
             continue
-        onceki = k.get("id") is None or sira.get(f"{k['id']}.json", benim + 1) < benim
+        if k.get("id") is None:          # eski haber.json / turkiye.json kaydı: her zaman öncedir
+            onceki = True
+        else:
+            onceki = sira.get(f"{k['id']}.json", benim + 1) < benim
         if onceki:
-            durum_guncelle(kimlik, "failed", not_=f"çakışma: önce rezerve edilen kayıt var ({k.get('id') or 'eski'})")
-            gityaz.push_et([yol], f"cebimde-bot: çakışma {kimlik}", kok=kok)
+            durum_guncelle(deneme, "failed", not_=f"çakışma: önce rezerve edilen canlı kayıt var ({k.get('id') or 'eski'})")
+            gityaz.push_et([yol], f"cebimde-bot: çakışma {deneme}", kok=kok)
             return None
     return kayit
+
+
+def kalp_at(deneme_id, kok=None):
+    """Uzun işlem sürerken rezervasyonu canlı tutar. Yalnızca 'reserved' kaydın son_kalp alanını günceller."""
+    import gityaz
+    kok = kok or KOK
+    yol = KAYIT_KLASOR / f"{deneme_id}.json"
+    kayit = _oku(yol)
+    if not kayit or kayit.get("durum") != "reserved":
+        return False
+    kayit["son_kalp"] = _simdi().isoformat(timespec="seconds")
+    _yaz(yol, kayit)
+    gityaz.push_et([yol], f"cebimde-bot: kalp {deneme_id}", kok=kok)
+    return True
 
 
 def yazdir_engel(kayit, baslik):
