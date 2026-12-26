@@ -700,14 +700,23 @@ def son_dakika_karti(baslik, kaynak, cikis, saat="", etiket="TÜRKİYE GENELİ",
     return cikis
 
 
-def haftalik_etkinlik_karti(baslik_tarih, etkinlikler, cikis, plaka="07"):
-    """'Bu hafta Antalya'da' listesi. etkinlikler: [{gun:'31', ay:'ARA', gun_adi:'PER', ad, yer, tur}]"""
+def haftalik_etkinlik_karti(baslik_tarih, etkinlikler, cikis, plaka="07", arka_plan=None):
+    """'Bu hafta Antalya'da' listesi. etkinlikler: [{gun:'31', ay:'ARA', gun_adi:'PER', ad, yer, tur}]
+    arka_plan: verilirse gerçek fotoğraf kart boyutuna kırpılır ve koyulaştırılır; yoksa gradyan."""
     LAC, LAC2 = (12, 34, 66), (22, 58, 104)
-    img = Image.new("RGB", (W, H), LAC)
+    if arka_plan:
+        foto_img = Image.open(arka_plan).convert("RGB")
+        olcek = max(W / foto_img.width, H / foto_img.height)
+        foto_img = foto_img.resize((int(foto_img.width * olcek) + 1, int(foto_img.height * olcek) + 1), Image.LANCZOS)
+        sol, ust_y = (foto_img.width - W) // 2, (foto_img.height - H) // 2
+        foto_img = foto_img.crop((sol, ust_y, sol + W, ust_y + H))
+        img = Image.blend(foto_img, Image.new("RGB", (W, H), LAC), 0.55)   # metin okunsun diye koyulaştır
+    else:
+        img = Image.new("RGB", (W, H), LAC)
+        for yy in range(H):
+            t = yy / H
+            ImageDraw.Draw(img).line((0, yy, W, yy), fill=tuple(int(LAC2[i] * (1 - t) + LAC[i] * t) for i in range(3)))
     d = ImageDraw.Draw(img)
-    for yy in range(H):
-        t = yy / H
-        d.line((0, yy, W, yy), fill=tuple(int(LAC2[i] * (1 - t) + LAC[i] * t) for i in range(3)))
     M = 60
     # Logo + başlık
     yol = KOK / "assets" / f"logo-{plaka}-yeni.png"

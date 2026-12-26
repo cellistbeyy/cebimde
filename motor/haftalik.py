@@ -20,6 +20,7 @@ import gecmis  # noqa: E402
 import kapilar  # noqa: E402
 import hikaye  # noqa: E402
 from gemini import json_uret  # noqa: E402
+from foto import foto_bul  # noqa: E402
 from haber import CIKTI, DEPO, TR, kaynak_adi  # noqa: E402
 from tasarim import haftalik_etkinlik_karti  # noqa: E402
 
@@ -145,7 +146,12 @@ def main():
     aralik = (f"{bas.day}–{son.day} {AYLAR[son.month - 1]}" if bas.month == son.month
               else f"{bas.day} {AYLAR[bas.month - 1]} – {son.day} {AYLAR[son.month - 1]}")
     dosya = f"haftalik-{simdi:%Y%m%d}.jpg"
-    haftalik_etkinlik_karti(aralik, kart, CIKTI / dosya)
+    # Gerçek fotoğraf zorunlu: kurum izinli > Commons (lisanslı) > Openverse. Bulunamazsa paylaşılmaz.
+    foto = foto_bul(["antalya city skyline", "antalya beach sea", "antalya old town"])
+    if not foto:
+        print("Haftalık kart için uygun fotoğraf bulunamadı; paylaşılmıyor.")
+        return
+    haftalik_etkinlik_karti(aralik, kart, CIKTI / dosya, arka_plan=foto["yol"])
     satirlar = [f"🎭 Önümüzdeki 2 haftada Antalya'da neler var? ({aralik})",
                 "📌 Kaydet, hafta sonu planını buradan yap. Kiminle gideceksen ona gönder 📩", ""]
     for e in etk:
@@ -161,13 +167,14 @@ def main():
     satirlar += ["Tarih ve saatler değişebilir; gitmeden önce bilet sitesinden kontrol et.",
                  "Kaynak: " + ", ".join(kaynaklar[:4]), "",
                  "#antalya #antalyaetkinlik #antalyakonser #antalyadabugun #antalyacebimde"]
+    satirlar += [f"📷 {foto['kredi']}"]
     caption = "\n".join(satirlar)
     if len(caption) > 2150:
         caption = caption[:2100].rsplit("\n\n", 1)[0] + "\n\n#antalya #antalyaetkinlik #antalyacebimde"
     cikis.write_text(json.dumps({
         "paylas": True, "dosya": f"cikti/{dosya}", "caption": caption,
         "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
-        "story_url": hikaye.olustur(CIKTI / dosya, "magazin"), "gunluk": "haftalik",
+        "story_url": hikaye.olustur(CIKTI / dosya, "magazin"), "gunluk": "haftalik", "kredi": foto["kredi"],
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Haftalık gönderi hazır:", len(etk), "etkinlik")
 
