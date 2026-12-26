@@ -1,1 +1,127 @@
-{"paylas": false, "neden": "bug\u00fcn zaten payla\u015f\u0131ld\u0131"}
+{
+  "tarih": "2026-12-26",
+  "kayit_sayisi": 9,
+  "kayitlar": [
+    {
+      "ilce": "Aksu",
+      "mahalleler": [
+        "Alaylı",
+        "Fatih",
+        "Fettahlı",
+        "Gökdere",
+        "Güloluk",
+        "Ihsanıye Koyu Mevkı",
+        "İhsaniye",
+        "Karaöz",
+        "Kayadibi",
+        "Kurşunlu",
+        "Murtuna",
+        "Topallı",
+        "Yeşilkaraman",
+        "Yurtpınar"
+      ],
+      "bas": "09:03",
+      "bit": "16:00",
+      "saat": "09:03 – 16:00"
+    },
+    {
+      "ilce": "Kaş",
+      "mahalleler": [
+        "Akörü",
+        "Çataloluk",
+        "Dere",
+        "İslamlar",
+        "Kınık",
+        "Kızılağaç",
+        "Sinneli",
+        "Uğrar",
+        "Yaylakılınçlı"
+      ],
+      "bas": "09:24",
+      "bit": "16:30",
+      "saat": "09:24 – 16:30"
+    },
+    {
+      "ilce": "Alanya",
+      "mahalleler": [
+        "Kadıpaşa",
+        "Kestel",
+        "Kuzyaka",
+        "Saray",
+        "Yaylalı"
+      ],
+      "bas": "09:02",
+      "bit": "15:30",
+      "saat": "09:02 – 15:30"
+    },
+    {
+      "ilce": "Kepez",
+      "mahalleler": [
+        "Altıayak",
+        "Çankaya",
+        "Gaziler",
+        "Kızıllı",
+        "Varsak Karşıyaka"
+      ],
+      "bas": "09:02",
+      "bit": "16:00",
+      "saat": "09:02 – 16:00"
+    },
+    {
+      "ilce": "Kemer",
+      "mahalleler": [
+        "Arslanbucak",
+        "Kiriş",
+        "Kuzdere"
+      ],
+      "bas": "09:04",
+      "bit": "16:00",
+      "saat": "09:04 – 16:00"
+    },
+    {
+      "ilce": "Manavgat",
+      "mahalleler": [
+        "Hatipler",
+        "Side"
+      ],
+      "bas": "09:13",
+      "bit": "16:00",
+      "saat": "09:13 – 16:00"
+    },
+    {
+      "ilce": "Korkuteli",
+      "mahalleler": [
+        "Aşağıpazar",
+        "Bayat"
+      ],
+      "bas": "09:24",
+      "bit": "16:30",
+      "saat": "09:24 – 16:30"
+    },
+    {
+      "ilce": "Serik",
+      "mahalleler": [
+        "Çandır",
+        "Kırbaş"
+      ],
+      "bas": "09:03",
+      "bit": "16:30",
+      "saat": "09:03 – 16:30"
+    },
+    {
+      "ilce": "Muratpaşa",
+      "mahalleler": [
+        "Tarım"
+      ],
+      "bas": "09:46",
+      "bit": "16:00",
+      "saat": "09:46 – 16:00"
+    }
+  ],
+  "paylas": true,
+  "gunluk": "elektrik",
+  "dosya": "cikti/elektrik-2026-12-26.jpg",
+  "photo_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/elektrik-2026-12-26.jpg",
+  "story_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/elektrik-2026-12-26-hikaye.jpg",
+  "caption": "⚡ Antalya elektrik kesintisi, 26 Aralık Cumartesi: Aksu, Kaş, Alanya, Kepez, Kemer, Manavgat ve diğerleri. Saatler ve mahalleler aşağıda 👇\n📩 Mahallende kesinti varsa komşuna, ailene gönder; bilmeyen kalmasın.\n\nAEDAŞ'ın planlı bakım verisine göre bugün kesinti olan bölgeler ve elektriklerin geleceği saatler:\n\n📍 Aksu (09:03–16:00): Alaylı, Fatih, Fettahlı, Gökdere, Güloluk, Ihsanıye Koyu Mevkı, İhsaniye, Karaöz, Kayadibi, Kurşunlu, Murtuna, Topallı, Yeşilkaraman, Yurtpınar\n📍 Kaş (09:24–16:30): Akörü, Çataloluk, Dere, İslamlar, Kınık, Kızılağaç, Sinneli, Uğrar, Yaylakılınçlı\n📍 Alanya (09:02–15:30): Kadıpaşa, Kestel, Kuzyaka, Saray, Yaylalı\n📍 Kepez (09:02–16:00): Altıayak, Çankaya, Gaziler, Kızıllı, Varsak Karşıyaka\n📍 Kemer (09:04–16:00): Arslanbucak, Kiriş, Kuzdere\n📍 Manavgat (09:13–16:00): Hatipler, Side\n📍 Korkuteli (09:24–16:30): Aşağıpazar, Bayat\n📍 Serik (09:03–16:30): Çandır, Kırbaş\n📍 Muratpaşa (09:46–16:00): Tarım\n\nSaatler tahminidir, çalışma erken biterse elektrik daha önce gelebilir. Arıza bildirimi: ALO 186\n\n⏰ Her sabah güncel kesinti listesi burada. Kaçırmamak için takip et 📍\n\n#antalya #elektrikkesintisi #antalyaelektrikkesintisi #aedas #antalyacebimde"
+}
