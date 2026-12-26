@@ -27,6 +27,7 @@ from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
 import gecmis  # noqa: E402
 import kaynak_guven  # noqa: E402
+import konum  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
 CIKTI, DURUM = KOK / "cikti", KOK / "durum"
@@ -43,9 +44,7 @@ YAYIN_SAATLERI = (8, 23)  # 08:00 - 22:59 arası paylaşım
 EN_DUSUK_PUAN = 6
 KATEGORILER = ["Gündem", "Trafik", "Ulaşım", "Hava", "Ekonomi", "Turizm", "Eğitim", "Sağlık",
                "Etkinlik", "Spor", "Belediye", "Asayiş", "Kültür"]
-ILCELER = ["Akseki", "Aksu", "Alanya", "Demre", "Döşemealtı", "Elmalı", "Finike", "Gazipaşa",
-           "Gündoğmuş", "İbradı", "Kaş", "Kemer", "Kepez", "Konyaaltı", "Korkuteli", "Kumluca",
-           "Manavgat", "Muratpaşa", "Serik"]
+from konum import ILCELER  # noqa: E402  (tek kaynak: konum.py)
 
 
 def kaynak_adi(ad, eleman=None):
@@ -304,6 +303,13 @@ def main():
         if not icerik.get("uygun"):
             print("Uygun bulunmadı, atlandı:", h["baslik"])
             continue
+        gecerli_ilce, neden_ilce = konum.ilce_dogrula(icerik.get("ilce"), f"{metin} {h['baslik']}")
+        if not gecerli_ilce:   # ilçe iddiası kaynakta yoksa ilçesiz de yayınlanmaz; incelemeye düşer
+            gecmis.incelemeye_al("haber", h["baslik"], h["kaynak"], h.get("link", ""),
+                                 neden=f"ilçe doğrulanamadı: {neden_ilce}")
+            print("İlçe doğrulanamadı, incelemeye alındı:", neden_ilce)
+            continue
+        icerik["ilce"] = konum.kanonik(icerik.get("ilce")) or ""   # ilçesiz haber: hashtag eklenmez
         icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
         if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
             icerik["baslik"] = h["baslik"][:80]
