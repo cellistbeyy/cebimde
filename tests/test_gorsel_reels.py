@@ -39,8 +39,8 @@ class GorselTekrar(unittest.TestCase):
         self.yollar["u-bozuk"] = str(self.bozuk)
 
     def _ara(self, pix, ov=(), hashler=None):
-        with mock.patch.object(foto, "_pixabay", new=lambda s, k: list(pix)), \
-             mock.patch.object(foto, "_pexels", new=lambda s, k: []), \
+        with mock.patch.object(foto, "_kurum", new=lambda s, k: list(pix)), \
+             mock.patch.object(foto, "_commons", new=lambda s, k: []), \
              mock.patch.object(foto, "_openverse", new=lambda s, k: list(ov)), \
              mock.patch.object(foto, "_indir", side_effect=lambda url: self.yollar[url]):
             return foto.foto_bul(["yangın"], kullanilan=[], kontrol=None, kullanilan_hash=hashler)
@@ -62,8 +62,8 @@ class GorselTekrar(unittest.TestCase):
         self.assertIsNone(self._ara(pix=[{"id": "pixabay-4", "url": "u-bozuk", "kredi": "k"}]))
 
     def test_indirilemeyen_gorsel_atlanir(self):
-        with mock.patch.object(foto, "_pixabay", new=lambda s, k: [{"id": "p-5", "url": "u-yok", "kredi": "k"}]), \
-             mock.patch.object(foto, "_pexels", new=lambda s, k: []), \
+        with mock.patch.object(foto, "_kurum", new=lambda s, k: [{"id": "p-5", "url": "u-yok", "kredi": "k"}]), \
+             mock.patch.object(foto, "_commons", new=lambda s, k: []), \
              mock.patch.object(foto, "_openverse", new=lambda s, k: []), \
              mock.patch.object(foto, "_indir", side_effect=OSError("ağ hatası")):
             self.assertIsNone(foto.foto_bul(["yangın"]))
