@@ -15,6 +15,8 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gunluk  # noqa: E402
+import etkinlik_tarih  # noqa: E402
+import gecmis  # noqa: E402
 import hikaye  # noqa: E402
 from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, TR, kaynak_adi  # noqa: E402
@@ -113,6 +115,17 @@ def main():
         except ValueError:
             continue
         if not (bas <= t <= son) or not e.get("ad"):
+            continue
+        d_e, n_e = etkinlik_tarih.durum(t, t, bas, saat=str(e.get("saat") or ""), simdi_saat=simdi.strftime("%H:%M"))
+        if d_e == "gecmis":   # bugünkü saati geçmiş etkinlik ya da geçmiş gün
+            print("Geçmiş etkinlik atlandı:", e["ad"], "-", n_e)
+            continue
+        if d_e == "belirsiz" or not str(e.get("yer") or "").strip():   # saat/mekân belirsiz: incelemeye
+            gecmis.incelemeye_al("haftalik", e["ad"], "", "", neden=f"saat/mekân belirsiz: {n_e or 'mekân yok'}")
+            print("Etkinlik bilgisi belirsiz, incelemeye alındı:", e["ad"])
+            continue
+        if not etkinlik_tarih.antalya_bagi(e["ad"], e.get("yer", "")):
+            print("Antalya bağlantısı yok, atlandı:", e["ad"])
             continue
         e["_t"] = t
         etk.append(e)
