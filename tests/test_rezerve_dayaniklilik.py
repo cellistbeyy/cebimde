@@ -94,8 +94,8 @@ class FailedVeSira(Simule):
         gecmis.durum_guncelle(r1["id"], "failed", not_="x")
         r2 = self.rez("Antalya'da deprem: 4,1 büyüklüğünde sarsıntı")
         self.assertIsNotNone(r2)
-        # ilçesiz farklı kelime: engellenmez (inceleme); yalnızca eski failed kayıt yüzünden de değil
-        self.assertIsNotNone(self.rez("Antalya'da deprem sarsıntı 4,1 büyüklüğünde ikinci kaynak"))
+        # ilçesiz farklı kelime: inceleme, yayınlanmaz (eski failed kayıt yüzünden değil)
+        self.assertIsNone(self.rez("Antalya'da deprem sarsıntı 4,1 büyüklüğünde ikinci kaynak"))
 
 
 class Kiralama(Simule):

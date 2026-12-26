@@ -28,7 +28,7 @@ KOK = Path(__file__).resolve().parent.parent
 DURUM = KOK / "durum"
 KAYIT_KLASOR = DURUM / "kayitlar"
 PENCERE_SAAT = 72
-DURUMLAR = ("reserved", "pending", "published", "failed")
+DURUMLAR = ("reserved", "pending", "published", "failed", "inceleme")
 RESERVE_DAKIKA = 25   # rezerve edilip gönderilmeyen kayıt bu süre sonra etkisizleşir
 ENGELLEYEN = ("pending", "published", "legacy")
 
@@ -336,7 +336,16 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
             gityaz.push_et([yol], f"cebimde-bot: çakışma {deneme}", kok=kok)
             return None
     if incelemeler:
-        durum_guncelle(deneme, "reserved", not_="eşleşme incelemesi gerekli: " + ", ".join(incelemeler)[:200])
+        # Düşük güvenli eşleşme: otomatik yayın yok. Kayıt "inceleme" olur; ENGELLEYEN'de olmadığı
+        # için diğer olayları engellemez, ama bu deneme yayınlanmaz.
+        not_ = "yayın durduruldu, eşleşme incelemesi gerekli: " + ", ".join(incelemeler)[:200]
+        durum_guncelle(deneme, "inceleme", not_=not_)
+        print(f"rezerve INCELEME: {deneme} ({not_})", file=sys.stderr)
+        try:
+            gityaz.push_et([yol], f"cebimde-bot: incelemeye alındı {deneme}", kok=kok)
+        except RuntimeError as e:
+            print(f"inceleme kaydı gönderilemedi (yayın yine yapılmaz): {e}", file=sys.stderr)
+        return None
     try:
         kalp_baslat(deneme, kok=kok)
     except Exception as e:
