@@ -303,6 +303,21 @@ def main():
         if not icerik.get("uygun"):
             print("Uygun bulunmadı, atlandı:", h["baslik"])
             continue
+        # Başlık kalite kapısı: kesik, abartılı, yazım/Türkçe karakter hatalı, tekrarlı, kaynakta
+        # olmayan rakamlı ya da öznesiz başlıklar reddedilir. Hiçbiri geçmezse bir kez yeniden üretilir.
+        secim = kanca.en_iyi_gecerli(icerik.get("basliklar"), icerik.get("baslik", ""), kaynak_metin=metin)
+        if secim is None:
+            print("Başlık kalite kapısını geçemedi, yeniden üretiliyor:", h["baslik"])
+            yeni = yaz(h, metin)
+            if yeni.get("uygun"):
+                icerik = yeni
+                secim = kanca.en_iyi_gecerli(icerik.get("basliklar"), icerik.get("baslik", ""), kaynak_metin=metin)
+        if secim is None:
+            gecmis.incelemeye_al("haber", h["baslik"], h["kaynak"], h.get("link", ""),
+                                 neden="başlık kalite kapısını geçemedi")
+            print("Başlık uygun değil, incelemeye alındı:", h["baslik"])
+            continue
+        icerik["baslik"] = secim
         gecerli_ilce, neden_ilce = konum.ilce_dogrula(icerik.get("ilce"), f"{metin} {h['baslik']}")
         if not gecerli_ilce:   # ilçe iddiası kaynakta yoksa ilçesiz de yayınlanmaz; incelemeye düşer
             gecmis.incelemeye_al("haber", h["baslik"], h["kaynak"], h.get("link", ""),
@@ -310,9 +325,6 @@ def main():
             print("İlçe doğrulanamadı, incelemeye alındı:", neden_ilce)
             continue
         icerik["ilce"] = konum.kanonik(icerik.get("ilce")) or ""   # ilçesiz haber: hashtag eklenmez
-        icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
-        if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
-            icerik["baslik"] = h["baslik"][:80]
         # Yayın öncesi son kontrol: üretim sırasında başka bir bot aynı olayı yayınlamış olabilir
         kayit = gecmis.rezerve("haber", icerik["baslik"], h["kaynak"], link=h.get("link", ""),
                                ek_basliklar=[h["baslik"]], basliklar=[icerik["baslik"], h["baslik"]])

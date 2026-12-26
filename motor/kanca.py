@@ -78,3 +78,83 @@ def anlamli(baslik):
     if re.match(r"^\d{1,2}\s+" + AYLAR_RE, b.lower()):
         return False
     return True
+
+
+# ---- Görev 5: başlık kalite kapısı -------------------------------------------------
+# puan() sıralar; sorun() ise başlığı tümden reddeder. Puan değiştirilmedi.
+MAX_BASLIK = 80
+ABARTMA = ["felaket", "dehşet", "skandal", "kıyamet", "korkunç", "rezalet", "vahim", "şoke", "tüyler ürpert"]
+BAGLAC_SONU = {"ve", "ile", "ama", "ki", "için", "ancak", "veya", "fakat", "ise", "ya", "da", "ne", "bir"}
+YANLIS_YAZIM = {"yada": "ya da", "birşey": "bir şey", "bişey": "bir şey", "herşey": "her şey",
+                "hersey": "her şey", "bi": "bir", "herkez": "herkes"}
+ASCII_TURKCE = {"yagmur": "yağmur", "sicak": "sıcak", "cocuk": "çocuk", "guzel": "güzel", "yangin": "yangın",
+                "gunes": "güneş", "saglik": "sağlık", "egitim": "eğitim", "ogrenci": "öğrenci", "ozel": "özel",
+                "guncel": "güncel", "sehir": "şehir", "kazasi": "kazası", "kapali": "kapalı", "gunluk": "günlük",
+                "uyari": "uyarı", "sarsinti": "sarsıntı"}
+DURAK_KELIMELER = {"ve", "ile", "bir", "için", "olan", "olarak", "ama", "ancak", "çok", "daha", "bugün", "yeni",
+                   "şöyle", "gibi", "kadar", "sonra", "önce", "hem", "veya", "fakat", "ise"}
+
+
+def _kucuk_tr(s):
+    return s.replace("I", "ı").replace("İ", "i").lower()
+
+
+def sorun(baslik, maxlen=MAX_BASLIK, kaynak_metin=None):
+    """Başlığın reddedilme nedeni (str) ya da None (kabul). Sıra: uzunluk, kesik, abartı, yazım,
+    Türkçe karakter, tekrar, kaynakta olmayan rakam, öznesiz."""
+    b = (baslik or "").strip()
+    if not b:
+        return "boş başlık"
+    if len(b) > maxlen:
+        return f"çok uzun ({len(b)} > {maxlen}), kesilmeden reddedildi"
+    k = _kucuk_tr(b)
+    son = k.rstrip(" .!?\"'’")
+    if b.endswith(("…", "...", ":", "-", "–")) or re.search(r"\.\.\.$", b):
+        return "kesik başlık (sonu yarım)"
+    son_kelime = re.split(r"\s+", son)[-1] if son else ""
+    if son_kelime in BAGLAC_SONU:
+        return f"kesik başlık (bağlaçla bitiyor: {son_kelime})"
+    for w in TIK_TUZAGI + ABARTMA:
+        if w in k:
+            return f"abartılı / tık tuzağı: {w}"
+    if re.search(r"  |\s[,.!?:;](?!\d)", b):
+        return "boşluk/noktalama hatası"
+    if re.search(r"[!?]{2,}|\.{2,}", b.replace("...", "")):
+        return "tekrarlı noktalama"
+    if re.search(r",(?=[A-Za-zÇĞİÖŞÜçğıöşü])", b):
+        return "virgülden sonra boşluk yok"
+    kelimeler = re.findall(r"[a-zçğıöşüâîû]+", k)
+    for w in kelimeler:
+        if w in YANLIS_YAZIM:
+            return f"yazım: '{w}' -> '{YANLIS_YAZIM[w]}'"
+        if w in ASCII_TURKCE:
+            return f"Türkçe karakter eksik: '{w}' -> '{ASCII_TURKCE[w]}'"
+    sayilmis = {}
+    for w in kelimeler:
+        if len(w) >= 4 and w not in DURAK_KELIMELER:
+            sayilmis[w] = sayilmis.get(w, 0) + 1
+    tekrar = [w for w, n in sayilmis.items() if n >= 2]
+    if tekrar:
+        return f"tekrar eden kelime: {tekrar[0]}"
+    if kaynak_metin is not None:
+        kaynak = kaynak_metin.replace(".", ",") + " " + kaynak_metin
+        for sayi in re.findall(r"\d+(?:[.,]\d+)?", b):
+            if sayi not in kaynak and sayi.replace(",", ".") not in kaynak and sayi.replace(".", ",") not in kaynak:
+                return f"rakam kaynakta yok: {sayi}"
+    if not anlamli(b):
+        return "öznesiz / eksik başlık"
+    return None
+
+
+def gecerli_mi(baslik, maxlen=MAX_BASLIK, kaynak_metin=None):
+    return sorun(baslik, maxlen, kaynak_metin) is None
+
+
+def en_iyi_gecerli(adaylar, yedek="", maxlen=MAX_BASLIK, kaynak_metin=None):
+    """Kabul edilebilir adaylar arasından mevcut puanlamayla en iyisi. Hiçbiri geçmezse None."""
+    metinler = [a.get("metin", "") if isinstance(a, dict) else str(a) for a in (adaylar or [])]
+    metinler = [m.strip() for m in metinler if m and m.strip()]
+    if yedek and yedek.strip():
+        metinler.append(yedek.strip())
+    gecerliler = [m for m in metinler if gecerli_mi(m, maxlen, kaynak_metin)]
+    return max(gecerliler, key=puan) if gecerliler else None
