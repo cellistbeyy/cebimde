@@ -1,1 +1,117 @@
-{"paylas": false}
+{
+  "paylas": true,
+  "tur": "reel",
+  "gunluk": "reels",
+  "gecmis_idler": [
+    "8e18cf548fda6bc1-2e723edb3b64",
+    "44e67cbacab7dd61-a16dfc728616",
+    "b28d74c1f7cfa26c-9dd4aac311b3"
+  ],
+  "dosya": "cikti/reels-20261226-2001.mp4",
+  "sure": 38.7,
+  "caption": "Antalya'da bugün: Antalya'ya hızlı tren hattı 2 yılda geliyor; Serik'te 20 adrese operasyon; Alacabel geçidinde kar kalınlığı 10 santimetreyi buldu.\n\nAntalya haberleri, 26 Aralık Cumartesi:\n1. Antalya'ya hızlı tren hattı 2 yılda geliyor\n2. Serik'te 20 adrese operasyon (Serik)\n3. Alacabel geçidinde kar kalınlığı 10 santimetreyi buldu (Akseki)\n\nKaynaklar: Akdenizmanset, Yeni Alanya, Saray Medya\nTemsili görseller: pixifant / Pixabay; KIMDAEJEUNG / Pixabay; 652234 / Pixabay; pasja1000 / Pixabay; pixel2013 / Pixabay; kareni / Pixabay\nMüzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #serik #akseki",
+  "haberler": [
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "ZAMAN",
+          "metin": "Antalya'ya hızlı tren hattı 2 yılda geliyor"
+        },
+        {
+          "formul": "RAKAM",
+          "metin": "Antalya için 2 ayrı hızlı tren hattı planlandı"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya'da 2 hızlı tren hattının etütleri tamamlandı"
+        }
+      ],
+      "baslik": "Antalya'ya hızlı tren hattı 2 yılda geliyor",
+      "seslendirme": "Antalya'ya kurulacak iki hızlı tren hattının etüt çalışmaları bitti. Hatlardan birinin iki yılda hayata geçeceği duyuruldu.",
+      "kategori": "Ulaşım",
+      "ilce": "",
+      "vurgu": {
+        "deger": "2 yılda",
+        "etiket": "projelerin açılış hedefi"
+      },
+      "gorsel": [
+        "high speed train",
+        "railway track perspective",
+        "modern passenger train"
+      ],
+      "kaynak": "Akdenizmanset",
+      "adres": "https://www.akdenizmanset.com.tr/cavusoglu-antalyaya-hizli-tren-mujdesini-verdi-iki-yilda-hayata-gececek",
+      "orijinal": "Çavuşoğlu Antalya'ya hızlı tren müjdesini verdi: İki yılda hayata geçecek",
+      "rezerv_id": "8e18cf548fda6bc1-2e723edb3b64"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "Serik'te 20 adrese operasyon"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "136 polisle uyuşturucu operasyonu"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Serik'te 19 şüpheli yakalandı"
+        }
+      ],
+      "baslik": "Serik'te 20 adrese operasyon",
+      "seslendirme": "Serik'te yirmi adrese düzenlenen narkotik operasyonunda on dokuz şüpheli gözaltına alındı. Operasyonda ruhsatsız silahlar ile uyuşturucu maddeler ele geçirildi.",
+      "kategori": "Asayiş",
+      "ilce": "Serik",
+      "vurgu": {
+        "deger": "19 şüpheli",
+        "etiket": "gözaltına alınan kişi sayısı"
+      },
+      "gorsel": [
+        "police blue lights night",
+        "police operation building dark",
+        "law enforcement lights blur"
+      ],
+      "kaynak": "Yeni Alanya",
+      "adres": "https://www.yenialanya.com/antalyada-20-adrese-narkotik-operasyonu-19-gozalti",
+      "orijinal": "Antalya'da 20 adrese narkotik operasyonu: 19 gözaltı",
+      "rezerv_id": "44e67cbacab7dd61-a16dfc728616"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Alacabel geçidini kullanacaklar dikkat"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Alacabel geçidinde kar kalınlığı 10 santimetreyi buldu"
+        },
+        {
+          "formul": "ZAMAN",
+          "metin": "Alacabel'deki kar yağışı yarın da sürecek"
+        }
+      ],
+      "baslik": "Alacabel geçidinde kar kalınlığı 10 santimetreyi buldu",
+      "seslendirme": "Antalya-Konya karayolunun Alacabel geçidinde kar yağışı etkili oldu. Kar kalınlığı bazı noktalarda on santimetreye ulaştı.",
+      "kategori": "Ulaşım",
+      "ilce": "Akseki",
+      "vurgu": {
+        "deger": "on santimetre",
+        "etiket": "kar kalınlığı"
+      },
+      "gorsel": [
+        "snowy mountain road",
+        "winter highway traffic",
+        "snow plowing truck"
+      ],
+      "kaynak": "Saray Medya",
+      "adres": "https://www.saraymedya.com/foto/antalya-konya-yolunda-alacabel-gecidine-kar-yagdi_338571/",
+      "orijinal": "Antalya-Konya yolunda Alacabel geçidine kar yağdı",
+      "rezerv_id": "b28d74c1f7cfa26c-9dd4aac311b3"
+    }
+  ]
+}
