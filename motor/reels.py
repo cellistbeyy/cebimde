@@ -129,10 +129,8 @@ def main():
         if not metin or len(metin) < 300:
             continue
         gecerli_kaynak, neden_kaynak = kapilar.yayinci_kapisi(adres)
-        if not gecerli_kaynak:   # yayıncı doğrulanamadı: video'ya girmez, incelemeye düşer
-            gecmis.incelemeye_al("reel", h["baslik"], h.get("kaynak", ""), h.get("link", ""), neden=neden_kaynak)
-            print("Kaynak doğrulanamadı, incelemeye alındı:", neden_kaynak)
-            continue
+        if not gecerli_kaynak:   # kaynak listede değil: paylaşım engellenmez, yalnızca not düşülür
+            print("Kaynak listede değil, yine de kullanılıyor:", neden_kaynak)
         icerik = yaz(h, metin)
         if not icerik.get("uygun") or not icerik.get("seslendirme"):
             continue

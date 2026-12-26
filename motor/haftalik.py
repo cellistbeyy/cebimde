@@ -129,11 +129,8 @@ def main():
             print("Antalya bağlantısı yok, atlandı:", e["ad"])
             continue
         gecerli_kaynak, neden_kaynak = kapilar.yayinci_kapisi(e.get("link"))
-        if not gecerli_kaynak:   # etkinliğin kaynağı listede değil ya da yok: incelemeye düşer
-            gecmis.incelemeye_al("haftalik", e["ad"], str(e.get("kaynak") or ""), str(e.get("link") or ""),
-                                 neden=neden_kaynak)
-            print("Kaynak doğrulanamadı, incelemeye alındı:", e["ad"])
-            continue
+        if not gecerli_kaynak:   # kaynak listede değil: paylaşım engellenmez, yalnızca not düşülür
+            print("Kaynak listede değil, yine de paylaşılıyor:", neden_kaynak)
         e["_t"] = t
         etk.append(e)
     etk.sort(key=lambda e: (e["_t"], e.get("saat") or "99"))

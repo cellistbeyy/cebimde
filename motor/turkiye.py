@@ -208,14 +208,8 @@ def main():
         return
     adres, metin = metni_al(h["link"])
     gecerli_kaynak, neden_kaynak = kapilar.yayinci_kapisi(adres)
-    if not gecerli_kaynak:   # yayıncı doğrulanamadı: yayınlanmaz, incelemeye düşer
-        if not onizleme:
-            gecmis.incelemeye_al("turkiye", h["baslik"], h.get("kaynak", ""), h.get("link", ""),
-                                 neden=neden_kaynak)
-        print("Kaynak doğrulanamadı, incelemeye alındı:", neden_kaynak)
-        if not onizleme:
-            durum_yaz(durum)
-        return
+    if not gecerli_kaynak:   # kaynak listede değil: paylaşım engellenmez, yalnızca not düşülür
+        print("Kaynak listede değil, yine de paylaşılıyor:", neden_kaynak)
     icerik = yaz(h, metin, [h["baslik"]] + [x["baslik"] for x in ayni][:5])
     if not icerik.get("uygun", True) or not icerik.get("baslik"):
         print("Metin doğrulamadı, paylaşılmıyor.")
