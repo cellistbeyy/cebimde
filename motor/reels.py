@@ -190,10 +190,9 @@ def main():
     ilk = re.split(r"(?<=[.!?])\s+", ses_kanca)[0] if ses_kanca else ""
     ses_kanca = ilk if 3 <= len(ilk.split()) <= 10 else ""
     print("Kanca:", ekran_kancasi, "|", ses_kanca)
-    # Giriş cümlesi yok: kanca ilk saniyede, ardından doğrudan 1. haber
-    metinler = [ses_kanca or secilen[0]["baslik"].rstrip(".") + "."]
-    # Haberler sayılmadan, aralarında geçiş cümlesi olmadan sıralanır
-    metinler[0] = f"Antalya cebinde, 30 saniyede günün 3 haberi. {metinler[0]}"
+    # Kanca ilk saniyede sesle ve ekranda başlar; tanıtım cümlesi kancadan sonra gelir
+    kanca_ses = ses_kanca or secilen[0]["baslik"].rstrip(".") + "."
+    metinler = [kanca_ses, "Antalya cebinde, 30 saniyede günün 3 haberi."]
     for s in secilen:
         metinler.append(s["seslendirme"].strip())
     metinler += [f"{SLOGAN_UST} {SLOGAN_ALT} Takip et."]
