@@ -63,6 +63,57 @@ def eczaneleri_getir(kaynak_html=None):
     return [{"ilce": i, "eczaneler": ilceler[i]} for i in sira if ilceler[i]]
 
 
+AY_ADLARI = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
+             "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}
+_TARIH = re.compile(r"(\d{1,2})\s*(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\s*(\d{4})"
+                    r"|(\d{1,2})[./](\d{1,2})[./](\d{4})|(\d{4})-(\d{2})-(\d{2})")
+
+
+def _kucuk(s):
+    """Türkçe küçük harf: I->ı, İ->i (Python'un varsayılanı 'MAYIS' -> 'mayis' yapar)."""
+    return s.replace("I", "ı").replace("İ", "i").lower()
+
+
+def _tarih_ayikla(metin):
+    for m in _TARIH.finditer(metin):
+        try:
+            if m.group(2):
+                return datetime(int(m.group(3)), AY_ADLARI[m.group(2)], int(m.group(1))).date()
+            if m.group(4):
+                return datetime(int(m.group(6)), int(m.group(5)), int(m.group(4))).date()
+            return datetime(int(m.group(7)), int(m.group(8)), int(m.group(9))).date()
+        except (ValueError, KeyError):
+            continue   # 31 Şubat gibi geçersiz tarih
+    return None
+
+
+def tarih_bul(kaynak_html):
+    """Sayfadaki 'nöbet' kelimesinin yakınındaki ilk geçerli tarih. Bulunamazsa None."""
+    metin = _kucuk(temizle(kaynak_html or ""))
+    for m in re.finditer("nöbet", metin):
+        t = _tarih_ayikla(metin[max(0, m.start() - 120): m.end() + 120])
+        if t:
+            return t
+    return None
+
+
+def tarih_dogrula(kaynak_tarih, bugun):
+    """(gecerli, neden). Yalnızca kaynak tarihi Türkiye'deki bugünle aynıysa gönderi üretilir."""
+    if kaynak_tarih is None:
+        return False, "nöbet tarihi okunamadı"
+    if kaynak_tarih < bugun:
+        return False, f"kaynak tarihi eski ({kaynak_tarih:%d.%m.%Y}), bugün {bugun:%d.%m.%Y}"
+    if kaynak_tarih > bugun:
+        return False, f"kaynak tarihi ileride ({kaynak_tarih:%d.%m.%Y}), bugün {bugun:%d.%m.%Y}"
+    return True, "tarih eşleşti"
+
+
+def sayfayi_al():
+    r = requests.get(KAYNAK_ADRES, timeout=40, headers={"User-Agent": "Mozilla/5.0 (cebimde-bot)"})
+    r.raise_for_status()
+    return r.text
+
+
 def kisa_adres(adres):
     """'VARLIK MAH.KAZIM KARABEKİR CAD.NO:38/C MURATPAŞA / ANTALYA' -> 'Varlık Mah. Kazım Karabekir Cad. No:38/C'"""
     a = re.sub(r"\s*/\s*ANTALYA\s*$", "", adres, flags=re.I)
@@ -113,7 +164,14 @@ def main():
     tarih_yazi = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
     aralik = (f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]} akşamından "
               f"{yarin.day} {AYLAR[yarin.month - 1]} {GUNLER[yarin.weekday()]} sabahına kadar")
-    kayitlar = eczaneleri_getir()
+    sayfa = sayfayi_al()
+    gecerli, neden = tarih_dogrula(tarih_bul(sayfa), simdi.date())   # Türkiye saatiyle bugün
+    if not gecerli:
+        (CIKTI / "son-eczane.json").parent.mkdir(exist_ok=True)
+        (CIKTI / "son-eczane.json").write_text(json.dumps({"paylas": False, "neden": neden}, ensure_ascii=False), encoding="utf-8")
+        print("Nöbet tarihi doğrulanamadı, gönderi üretilmedi:", neden)
+        return
+    kayitlar = eczaneleri_getir(sayfa)
     toplam = sum(len(k["eczaneler"]) for k in kayitlar)
     print(f"{len(kayitlar)} ilçede {toplam} nöbetçi eczane")
     CIKTI.mkdir(exist_ok=True)
