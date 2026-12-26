@@ -1,6 +1,7 @@
 """'Günün 3 Haberi' dikey Reels videosunu (1080x1920, 30 fps) çizer ve seslendirmeyle birleştirir."""
 import json
 import math
+import re
 import subprocess
 import wave
 from pathlib import Path
@@ -201,7 +202,14 @@ class Giris:
         orta = int(VH * 0.64)
         ky = orta - self.kanca.height // 2
         im.paste(self.etiket, (cx - self.etiket.width // 2, ky - 120), self.etiket)
-        im.paste(self.kanca, (cx - self.kanca.width // 2 + 10, ky), self.kanca)
+        kk = self.kanca
+        if t < 0.4:   # açılış efekti: kanca büyüyerek ve belirerek gelir
+            k = t / 0.4
+            olcek = 1.25 - 0.25 * (1 - (1 - k) ** 2)
+            kk = self.kanca.resize((int(self.kanca.width * olcek), int(self.kanca.height * olcek)), Image.LANCZOS)
+            a = min(1.0, t / 0.18)
+            kk.putalpha(kk.getchannel("A").point(lambda v: int(v * a)))
+        im.paste(kk, (cx - kk.width // 2 + 10, ky + (self.kanca.height - kk.height) // 2), kk)
         im.paste(self.sari, (cx - 100, ky + self.kanca.height + 10), self.sari)
         im.paste(self.ipucu, (cx - self.ipucu.width // 2 + 10, ky + self.kanca.height + 50), self.ipucu)
         return im
@@ -491,6 +499,28 @@ def video_dogrula(yol, beklenen):
     return probe_ayikla(r.stdout, beklenen)
 
 
+def sahne_sureleri(sureler, n_haber):
+    """Seslendirme parçaları: [kanca, tanıtım, haber_1 .. haber_n, kapanış_slogan].
+    Dönüş: (giriş süresi = kanca + tanıtım, her haberin süresi, kapanış slogan süresi).
+    Kapanış logosu yalnızca son haberin sesi bittikten sonra gelir."""
+    beklenen = 2 + n_haber + 1
+    if len(sureler) != beklenen:
+        raise ValueError(f"ses parçası sayısı {len(sureler)}, beklenen {beklenen}")
+    giris = sureler[0] + sureler[1]
+    haberler = list(sureler[2:2 + n_haber])
+    return giris, haberler, sureler[-1]
+
+
+def etkili_sona(haberler):
+    """En etkili haber sona gider: rakamlı vurgusu olan ve puanı yüksek olan. Sıra dışarıdan (ilk → son) okunur."""
+    import kanca
+
+    def anahtar(h):
+        vurgu = (h.get("vurgu") or {}).get("deger", "") if isinstance(h.get("vurgu"), dict) else ""
+        return (bool(re.search(r"\d", vurgu)), kanca.puan(h.get("baslik", "")))
+    return sorted(haberler, key=anahtar)
+
+
 def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_kancasi=""):
     cikis = Path(cikis)
     sessiz = cikis.with_suffix(".sessiz.mp4")
@@ -502,11 +532,12 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
         raise RuntimeError(f"ses üretilemedi: {neden}")
     kapak = [f[0] if isinstance(f, (list, tuple)) and f else (f if not isinstance(f, (list, tuple)) else None)
              for f in fotolar]
-    sahneler = [Giris(tarih, sureler[0] + PAD, haberler, kapak, ekran_kancasi or "Antalya'da bugün")]
+    giris_sn, haber_sn, kapanis_sn = sahne_sureleri(sureler, len(haberler))
+    sahneler = [Giris(tarih, giris_sn + PAD, haberler, kapak, ekran_kancasi or "Antalya'da bugün")]
     for i, h in enumerate(haberler):
         fl = fotolar[i] if isinstance(fotolar[i], (list, tuple)) else [fotolar[i]]
-        sahneler.append(Haber(i + 1, len(haberler), h, fl, sureler[i + 1] + PAD, ses_metinleri[i + 1]))
-    sahneler.append(Kapanis(sureler[-1] + PAD + 0.3))
+        sahneler.append(Haber(i + 1, len(haberler), h, fl, haber_sn[i] + PAD, ses_metinleri[i + 2]))
+    sahneler.append(Kapanis(kapanis_sn + PAD + 0.3))
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{VW}x{VH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
                           "-crf", "24", "-pix_fmt", "yuv420p", str(sessiz)], stdin=subprocess.PIPE)

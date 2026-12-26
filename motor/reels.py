@@ -159,7 +159,11 @@ def main():
             kullanilan_foto.append(foto["id"])
             kullanilan_hash.append(foto["hash"])
             fotolar.append(foto)
-        foto = fotolar[0] if fotolar else None
+        if not fotolar:   # görselsiz haber videoya girmez; rezervasyon serbest kalır
+            gecmis.durum_guncelle(rez["id"], "failed", not_="haber görseli bulunamadı")
+            print("Görsel bulunamadı, haber atlandı:", icerik["baslik"])
+            continue
+        foto = fotolar[0]
         secilen.append({**icerik, "kaynak": h["kaynak"], "adres": adres, "foto": foto, "fotolar": fotolar,
                         "orijinal": h["baslik"], "rezerv_id": rez["id"]})
         print("Seçildi:", icerik["baslik"])
@@ -169,29 +173,15 @@ def main():
 
     tarih = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
     ozet = "\n".join(f"- {x['baslik']} | vurgu: {(x.get('vurgu') or {}).get('deger', '')}" for x in secilen)
-    try:
-        istem = (
-            "Bu 3 Antalya haberinden 'Günün 3 Haberi' Reels videosunun AÇILIŞ KANCASINI yaz.\n"
-            "Video ilk 2 saniyede izleyiciyi tutmalı. Selam, 'bu videoda', 'merhaba' YOK.\n"
-            "En çarpıcı somut bilgiyle (sayı, yer) doğrudan aç; sadece haberlerde olan bilgiyi kullan, abartma.\n"
-            "YALNIZCA İLK habere (listedeki 1. habere) odaklan; diğerlerini sayma. Kanca bitince doğrudan o haber okunacak. Tek cümle.\n"
-            + kanca.KURALLAR + "\nHaberler:\n" + ozet + "\n"
-            'JSON: {"ses": "spikerin ilk cümlesi, en fazla 8 kelime, rakamları okunuşuyla", '
-            '"ekran": "ekrandaki dev yazı, en fazla 6 kelime, rakamlar rakamla"}')
-        kk = json_uret(istem, sicaklik=0.5)
-        if isinstance(kk, list):
-            kk = kk[0] if kk and isinstance(kk[0], dict) else {}
-    except Exception as e:
-        print("Kanca üretilemedi:", e)
-        kk = {}
-    ekran_kancasi = (kk.get("ekran") or secilen[0]["baslik"])[:60]
-    ses_kanca = (kk.get("ses") or "").strip()
-    # Kanca uzun ya da birden fazla cümleyse (haberleri baştan sayıyorsa) kullanma
-    ilk = re.split(r"(?<=[.!?])\s+", ses_kanca)[0] if ses_kanca else ""
-    ses_kanca = ilk if 3 <= len(ilk.split()) <= 10 else ""
-    print("Kanca:", ekran_kancasi, "|", ses_kanca)
-    # Kanca ilk saniyede sesle ve ekranda başlar; tanıtım cümlesi kancadan sonra gelir
-    kanca_ses = ses_kanca or secilen[0]["baslik"].rstrip(".") + "."
+    # En etkili haber sona gider; açılışta onun başlığı ve ilk cümlesi görünür (merak uyandırır)
+    secilen = reels_video.etkili_sona(secilen)
+    son = secilen[-1]
+    ekran_kancasi = son["baslik"][:60]
+    ilk = re.split(r"(?<=[.!?])\s+", (son.get("seslendirme") or "").strip())[0]
+    ses_kanca = ilk if 3 <= len(ilk.split()) <= 12 else ""
+    print("Kanca:", ekran_kancasi, "|", ses_kanca, "| sona konan:", son["baslik"])
+    # Sıra: kanca -> tanıtım -> haberler (en etkili en sonda) -> slogan
+    kanca_ses = ses_kanca or son["baslik"].rstrip(".") + "."
     metinler = [kanca_ses, "Antalya cebinde, 30 saniyede günün 3 haberi."]
     for s in secilen:
         metinler.append(s["seslendirme"].strip())
