@@ -830,7 +830,10 @@
   "04158cab48cff992": "2026-12-26T17:01:58.829038+00:00",
   "c4a4fc5724a60bc9": "2026-12-26T17:01:58.829038+00:00",
   "7f38daa497d7a385": "2026-12-26T17:01:58.829038+00:00",
-  "a6d94dc4eb9ee5ef": "2026-12-26T17:01:58.829038+00:00"
+  "a6d94dc4eb9ee5ef": "2026-12-26T17:01:58.829038+00:00",
+  "d4f2b0ded266595a": "2026-12-26T17:31:34.469828+00:00",
+  "ecbadf95c8ab2b4d": "2026-12-26T17:31:34.469828+00:00",
+  "be30b9906daaa6c5": "2026-12-26T17:31:34.469828+00:00"
  },
  "paylasilan": [
   {
@@ -1109,6 +1112,12 @@
    "baslik": "Manavgat'ta yaylaya gideceklere yaban hayvanı uyarısı",
    "kaynak": "Antalya Ekspres",
    "orijinal": "Antalya'da kurtlar mahalleye indi"
+  },
+  {
+   "zaman": "2026-12-26T20:31:23.241202+03:00",
+   "baslik": "Kepez Altıayak'ta saat 15.00'te depo yangını çıktı",
+   "kaynak": "Yeni Alanya",
+   "orijinal": "Kepez'de depo yangını: İşçiler çelik kapıları sırtlarında taşıdı"
   }
  ],
  "fotolar": [
@@ -1150,6 +1159,7 @@
   "pixabay-6326400",
   "pixabay-432770",
   "pixabay-2915449",
-  "pixabay-2106894"
+  "pixabay-2106894",
+  "pixabay-2263406"
  ]
 }
