@@ -812,7 +812,17 @@
   "7644f6fcd7dc95ae": "2026-12-26T06:01:36.646734+00:00",
   "6001727c44b6e5c5": "2026-12-26T06:01:36.646734+00:00",
   "27bf5d518b9b280c": "2026-12-26T06:01:36.646734+00:00",
-  "c09332892a8a505f": "2026-12-26T06:01:36.646734+00:00"
+  "c09332892a8a505f": "2026-12-26T06:01:36.646734+00:00",
+  "4c0eae317ba685d0": "2026-12-26T07:01:41.269518+00:00",
+  "219600dfe583ee1d": "2026-12-26T07:01:41.269518+00:00",
+  "c73cc4949785db8e": "2026-12-26T07:01:41.269518+00:00",
+  "a49962cf2d328b29": "2026-12-26T07:01:41.269518+00:00",
+  "db55b1045b5a7e57": "2026-12-26T07:01:41.269518+00:00",
+  "9840455ac2b37e4d": "2026-12-26T07:01:41.269518+00:00",
+  "0d0073218fde983e": "2026-12-26T07:01:41.269518+00:00",
+  "19e0903085e87b7f": "2026-12-26T07:01:41.269518+00:00",
+  "3ef812e3a37cfeab": "2026-12-26T07:01:41.269518+00:00",
+  "17907538505ee7e1": "2026-12-26T07:01:41.269518+00:00"
  },
  "paylasilan": [
   {
@@ -1061,6 +1071,12 @@
    "baslik": "Antalya–Cidde tarifeli seferleri 14 Ocak 2027'de başlıyor",
    "kaynak": "Saray Medya",
    "orijinal": "Antalya–Cidde tarifeli seferleri 14 Ocak 2027'de başlıyor"
+  },
+  {
+   "zaman": "2026-12-26T10:01:36.934075+03:00",
+   "baslik": "Meteoroloji'den Antalya İçin 26 Aralık Uyarısı: Kuvvetli Sağanak ve Karla Karışı",
+   "kaynak": "Akdeniz Gerçek",
+   "orijinal": "Meteoroloji'den Antalya İçin 26 Aralık Uyarısı: Kuvvetli Sağanak ve Karla Karışık Yağmur"
   }
  ],
  "fotolar": [
@@ -1097,6 +1113,7 @@
   "pixabay-7276345",
   "pixabay-474792",
   "pixabay-1850119",
-  "ov-c6ed2d9c-75c8-4566-991d-3ab0211ffa68"
+  "ov-c6ed2d9c-75c8-4566-991d-3ab0211ffa68",
+  "pixabay-5298312"
  ]
 }
