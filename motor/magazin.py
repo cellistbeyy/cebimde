@@ -22,6 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hikaye  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
+import kapilar  # noqa: E402
+import etkinlik_tarih  # noqa: E402
+import gecmis  # noqa: E402
 from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, DURUM, TR, etiket, kaynak_adi, kimlik, metni_al  # noqa: E402
 from haber import durum_oku as haber_durum_oku, durum_yaz as haber_durum_yaz  # noqa: E402
@@ -173,18 +176,6 @@ def instagram_dogrula(kullanici, metin):
 AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"]
 
 
-def etkinlik_gecmis(tarih_metni):
-    """Metinde geçen ilk ay adına bakar. Ay bugünden 6+ ay geride kalmışsa geçmiş sayılır (ör. Aralık'ta 'Ekim')."""
-    if not tarih_metni:
-        return False
-    m = re.search(r"(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)", tarih_metni.lower())
-    if not m:
-        return False
-    ay = AYLAR.index(m.group(1)) + 1
-    bu_ay = datetime.now(timezone.utc).month
-    return (ay - bu_ay) % 12 > 6
-
-
 def main():
     CIKTI.mkdir(exist_ok=True)
     sonuc_yolu = CIKTI / "son-magazin.json"
@@ -231,6 +222,9 @@ def main():
         if not metin or len(metin) < 300:
             print("Metin alınamadı:", h["baslik"])
             continue
+        gecerli_kaynak, neden_kaynak = kapilar.yayinci_kapisi(adres)
+        if not gecerli_kaynak:   # kaynak listede değil: paylaşım engellenmez, yalnızca not düşülür
+            print("Kaynak listede değil, yine de paylaşılıyor:", neden_kaynak)
         icerik = yaz(h, metin)
         if not icerik.get("uygun"):
             print("Uygun bulunmadı:", h["baslik"])
@@ -242,9 +236,21 @@ def main():
         # Tarih her etkinlikte zorunlu. Mekân ise ya yazılmış olmalı ya da metinde açık açık
         # büyük açık hava alanı geçmeli (sahne kurulan meydan/sahil gibi).
         acik_mekan = any(m.lower() in metin.lower() for m in BUYUK_ACIK_ALANLAR)
-        if etkinlik_mi and etkinlik_gecmis(etk_on.get("tarih", "")):
-            print("Etkinlik tarihi geçmiş, atlandı:", h["baslik"])
-            continue
+        if etkinlik_mi:
+            simdi_tr = datetime.now(TR)
+            d_e, n_e = etkinlik_tarih.kontrol_metin(etk_on.get("tarih", ""), simdi_tr.date(),
+                                                    saat=etk_on.get("saat") or "", simdi_saat=simdi_tr.strftime("%H:%M"))
+            if d_e == "gecmis":
+                print("Etkinlik geçmiş, atlandı:", h["baslik"], "-", n_e)
+                continue
+            if d_e == "belirsiz":   # tarih/saat okunamıyor: yayınlanmaz, incelemeye düşer
+                gecmis.incelemeye_al("magazin", h["baslik"], h.get("kaynak", ""), h.get("link", ""),
+                                     neden=f"tarih/saat belirsiz: {n_e}")
+                print("Etkinlik tarihi belirsiz, incelemeye alındı:", h["baslik"])
+                continue
+            if not etkinlik_tarih.antalya_bagi(metin, etk_on.get("mekan", "")):
+                print("Antalya bağlantısı yok, atlandı:", h["baslik"])
+                continue
         if etkinlik_mi and not (etk_on.get("tarih") and (etk_on.get("mekan") or acik_mekan)):
             print("Etkinlik bilgisi eksik (tarih/mekân), atlandı:", h["baslik"])
             continue

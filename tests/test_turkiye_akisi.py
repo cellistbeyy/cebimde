@@ -52,7 +52,7 @@ class TurkiyeAkisiTest(unittest.TestCase):
             mock.patch.object(turkiye, "datetime", Sabit),
             mock.patch.object(turkiye, "topla", return_value=self.haberler),
             mock.patch.object(turkiye, "sec", return_value={"secim": 0, "puan": 9, "ayni_olay": [1]}),
-            mock.patch.object(turkiye, "metni_al", return_value=("https://ornek.com/1", "x" * 400)),
+            mock.patch.object(turkiye, "metni_al", return_value=("https://www.aa.com.tr/haber/1", "Antalya'da deprem: 4,1 büyüklüğünde sarsıntı meydana geldi. " * 8)),
             mock.patch.object(turkiye, "yaz", return_value={"uygun": True, "baslik": self.BASLIK, "ozet": "Özet"}),
             mock.patch.object(turkiye.hikaye, "olustur", return_value="https://raw/x-hikaye.jpg"),
             mock.patch.object(turkiye, "haber_karti_v2"),

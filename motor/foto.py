@@ -6,8 +6,11 @@ Sıra:
 3. Openverse (anahtarsız) - Wikimedia/Flickr'daki ticari kullanıma açık CC görseller
 Haber sitelerinin kendi fotoğrafları telif nedeniyle KULLANILMAZ.
 """
+import json
 import os
+import re
 import tempfile
+from pathlib import Path
 
 import requests
 
@@ -90,14 +93,88 @@ def _openverse(sorgu, kullanilan):
                "kredi": f"Görsel: {g.get('creator') or 'bilinmiyor'} / {g.get('source', 'Openverse')} ({lisans})"}
 
 
-def foto_bul(sorgular, kullanilan=(), kontrol=None, en_fazla_kontrol=5):
+KURUM_LISTE = Path(__file__).resolve().parent / "kurum_fotolari.json"
+COMMONS_API = "https://commons.wikimedia.org/w/api.php"
+
+
+def lisans_izinli(lisans):
+    """Yeniden kullanıma izin veren lisanslar: CC0, kamu malı, CC BY ve CC BY-SA.
+    NC (ticari olmayan) ve ND (türetilemez) lisanslar reddedilir; bilinmeyen lisans da reddedilir."""
+    if not isinstance(lisans, str) or not lisans.strip():
+        return False
+    s = lisans.strip().lower()
+    if any(t in s for t in ("-nc", " nc", "-nd", " nd")):
+        return False
+    return s.startswith(("cc0", "public domain", "pdm", "cc by"))
+
+
+def _kurum(sorgu, kullanilan):
+    """Kurum/organizatör görselleri: yalnızca manifestoda izni yazılı olanlar, etiketle eşleşirse."""
+    try:
+        kayitlar = json.loads(KURUM_LISTE.read_text(encoding="utf-8")).get("kayitlar", [])
+    except (OSError, ValueError):
+        return
+    kelimeler = {k for k in sorgu.lower().split() if len(k) > 2}
+    for k in kayitlar:
+        if not k.get("izin") or k.get("id") in kullanilan or not k.get("url"):
+            continue
+        if kelimeler & {e.lower() for e in k.get("etiketler", [])}:
+            yield {"id": k["id"], "url": k["url"], "kredi": k.get("kredi") or f"Kaynak: {k.get('kurum', 'kurum')}"}
+
+
+def _commons(sorgu, kullanilan):
+    """Wikimedia Commons: lisansı izinli, fotoğraf (jpg/png) sonuçları. Kredi: fotoğrafçı + lisans."""
+    r = requests.get(COMMONS_API, headers=UA, timeout=20, params={
+        "action": "query", "generator": "search", "gsrsearch": f"{sorgu} filetype:bitmap",
+        "gsrnamespace": 6, "gsrlimit": 15, "prop": "imageinfo", "iiprop": "url|extmetadata|mime|size",
+        "iiurlwidth": 1280, "format": "json"})
+    r.raise_for_status()
+    sayfalar = (r.json().get("query") or {}).get("pages") or {}
+    for p in sorted(sayfalar.values(), key=lambda x: x.get("index", 0)):
+        bilgi = (p.get("imageinfo") or [{}])[0]
+        gid = f"cm-{p.get('pageid')}"
+        if gid in kullanilan or bilgi.get("mime") not in ("image/jpeg", "image/png"):
+            continue
+        meta = bilgi.get("extmetadata") or {}
+        lisans = (meta.get("LicenseShortName") or {}).get("value", "")
+        if not lisans_izinli(lisans):
+            continue
+        if (bilgi.get("width") or 0) < 1000 and (bilgi.get("thumbwidth") or 1280) < 1000:
+            continue
+        yazar = re.sub(r"<[^>]+>", "", (meta.get("Artist") or {}).get("value", "")).strip() or "bilinmiyor"
+        url = bilgi.get("thumburl") or bilgi.get("url")
+        if not url:
+            continue
+        yield {"id": gid, "url": url,
+               "kredi": f"Görsel: {yazar} / Wikimedia Commons ({lisans}) — {bilgi.get('descriptionurl', '')}"}
+
+
+def ahash(yol):
+    """8x8 ortalama hash (64 bit). Aynı görselin farklı kaynaktan gelen kopyalarını yakalamak için.
+    Bozuk ya da görsel olmayan dosyada hata verir; çağıran aday olarak atlar."""
+    from PIL import Image
+    im = Image.open(yol).convert("L").resize((8, 8), Image.LANCZOS)
+    px = list(im.get_flattened_data()) if hasattr(im, "get_flattened_data") else list(im.getdata())
+    ort = sum(px) / len(px)
+    return sum(1 << i for i, p in enumerate(px) if p >= ort)
+
+
+HASH_ESIK = 5   # 64 bitten en fazla bu kadar fark: aynı görsel sayılır (sezgisel)
+
+
+def benzer_mi(a, b, esik=HASH_ESIK):
+    return bin(a ^ b).count("1") <= esik
+
+
+def foto_bul(sorgular, kullanilan=(), kontrol=None, en_fazla_kontrol=5, kullanilan_hash=None):
     """sorgular: en özelden genele İngilizce arama kelimeleri listesi.
     kontrol(yol) -> (uygun_mu, neden): verilirse her aday fotoğraf indirildikten sonra
     yapay zekâya gösterilir; uygun bulunmayan atlanır."""
     kullanilan = set(kullanilan)
+    hashler = list(kullanilan_hash or [])   # daha önce kullanılan görsellerin içerik hash'leri
     denenen = 0
     for sorgu in sorgular:
-        for kaynak in (_pixabay, _pexels, _openverse):
+        for kaynak in (_kurum, _commons, _openverse):   # temsili stok (Pixabay/Pexels) kaldırıldı
             try:
                 adaylar = list(kaynak(sorgu, kullanilan) or [])[:3]
             except Exception as e:  # bir kaynak çökerse diğerini dene
@@ -106,7 +183,12 @@ def foto_bul(sorgular, kullanilan=(), kontrol=None, en_fazla_kontrol=5):
             for aday in adaylar:
                 try:
                     yol = _indir(aday["url"])
-                except Exception:
+                    h = ahash(yol)
+                except Exception:   # indirilemeyen ya da bozuk/görsel olmayan dosya
+                    continue
+                if any(benzer_mi(h, x) for x in hashler):   # farklı kaynaktan aynı görsel
+                    print(f"Tekrar eden görsel atlandı ({sorgu}): {aday['id']}")
+                    kullanilan.add(aday["id"])
                     continue
                 if kontrol:
                     if denenen >= en_fazla_kontrol:
@@ -123,7 +205,7 @@ def foto_bul(sorgular, kullanilan=(), kontrol=None, en_fazla_kontrol=5):
                         kullanilan.add(aday["id"])
                         continue
                 print(f"Foto bulundu ({sorgu}):", aday["kredi"])
-                return {"id": aday["id"], "yol": yol, "kredi": aday["kredi"]}
+                return {"id": aday["id"], "yol": yol, "kredi": aday["kredi"], "hash": h}
     print("Uygun foto bulunamadı, fotoğrafsız tasarım kullanılacak")
     return None
 

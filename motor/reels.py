@@ -20,6 +20,7 @@ import reels_video  # noqa: E402
 import gecmis  # noqa: E402
 import gunluk  # noqa: E402
 import kanca  # noqa: E402
+import kapilar  # noqa: E402
 from ses import SesYok, seslendir  # noqa: E402
 from tasarim import SLOGAN_UST, SLOGAN_ALT  # noqa: E402
 
@@ -114,7 +115,7 @@ def main():
     if len(haberler) < 3:
         print("Yeterli haber yok.")
         return
-    secilen, kullanilan_foto = [], []
+    secilen, kullanilan_foto, kullanilan_hash = [], [], []   # hash: kaynaktan bağımsız tekrar kontrolü
     for no in sec(haberler):
         if len(secilen) == 3:
             break
@@ -127,15 +128,22 @@ def main():
         adres, metin = metni_al(h["link"])
         if not metin or len(metin) < 300:
             continue
+        gecerli_kaynak, neden_kaynak = kapilar.yayinci_kapisi(adres)
+        if not gecerli_kaynak:   # kaynak listede değil: paylaşım engellenmez, yalnızca not düşülür
+            print("Kaynak listede değil, yine de kullanılıyor:", neden_kaynak)
         icerik = yaz(h, metin)
         if not icerik.get("uygun") or not icerik.get("seslendirme"):
             continue
         if any(benzer(icerik["baslik"], x["baslik"]) or benzer(icerik["baslik"], x["orijinal"]) for x in secilen):
             print("Aynı olay, atlandı:", icerik["baslik"])
             continue
-        icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:70]
-        if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
-            icerik["baslik"] = h["baslik"][:70]
+        icerik, secim = kapilar.baslik_sec(icerik, lambda: yaz(h, metin), metin, maxlen=70)
+        if secim is None:   # başlık kalite kapısını geçemedi: incelemeye düşer
+            gecmis.incelemeye_al("reel", h["baslik"], h.get("kaynak", ""), h.get("link", ""),
+                                 neden="başlık kalite kapısını geçemedi")
+            print("Başlık uygun değil, incelemeye alındı:", h["baslik"])
+            continue
+        icerik["baslik"] = secim[:70]
         rez = gecmis.rezerve("reel", icerik["baslik"], h["kaynak"], link=h.get("link", ""),
                              ek_basliklar=[h["baslik"]], basliklar=[icerik["baslik"], h["baslik"]])
         if not rez:
@@ -144,10 +152,12 @@ def main():
         sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
         fotolar = []
         for _ in range(3):   # her haberde 3 görsel (3 haberde 9 görsel)
-            foto = foto_bul(sorgular, kullanilan_foto, kontrol=gorsel_kontrolcusu(icerik["baslik"], "ciddi"), en_fazla_kontrol=4)
+            foto = foto_bul(sorgular, kullanilan_foto, kontrol=gorsel_kontrolcusu(icerik["baslik"], "ciddi"),
+                            en_fazla_kontrol=4, kullanilan_hash=kullanilan_hash)
             if not foto:
                 break
             kullanilan_foto.append(foto["id"])
+            kullanilan_hash.append(foto["hash"])
             fotolar.append(foto)
         foto = fotolar[0] if fotolar else None
         secilen.append({**icerik, "kaynak": h["kaynak"], "adres": adres, "foto": foto, "fotolar": fotolar,
@@ -194,8 +204,14 @@ def main():
         print("Gemini sesi şu an alınamadı, video bekletiliyor:", e)
         return
     dosya = f"reels-{simdi.strftime('%Y%m%d-%H%M')}.mp4"
-    sure = reels_video.uret(tarih, secilen, [[f["yol"] for f in s["fotolar"]] for s in secilen],
-                            ses, metinler, CIKTI / dosya, ekran_kancasi=ekran_kancasi)
+    try:
+        sure = reels_video.uret(tarih, secilen, [[f["yol"] for f in s["fotolar"]] for s in secilen],
+                                ses, metinler, CIKTI / dosya, ekran_kancasi=ekran_kancasi)
+    except Exception as e:   # bozuk video/ses: yayın yok; rezervasyonlar hemen serbest kalsın
+        print("Video üretilemedi, yayınlanmadı:", e)
+        for s in secilen:
+            gecmis.durum_guncelle(s["rezerv_id"], "failed", not_=f"video üretilemedi: {type(e).__name__}")
+        return
 
     satirlar = [f"Antalya'da bugün: " + "; ".join(x["baslik"] for x in secilen) + ".", ""]
     satirlar += [f"Antalya haberleri, {tarih}:"]

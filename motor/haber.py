@@ -26,6 +26,8 @@ from tasarim import haber_karti_v2  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
 import gecmis  # noqa: E402
+import kaynak_guven  # noqa: E402
+import konum  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
 CIKTI, DURUM = KOK / "cikti", KOK / "durum"
@@ -42,9 +44,7 @@ YAYIN_SAATLERI = (8, 23)  # 08:00 - 22:59 arası paylaşım
 EN_DUSUK_PUAN = 6
 KATEGORILER = ["Gündem", "Trafik", "Ulaşım", "Hava", "Ekonomi", "Turizm", "Eğitim", "Sağlık",
                "Etkinlik", "Spor", "Belediye", "Asayiş", "Kültür"]
-ILCELER = ["Akseki", "Aksu", "Alanya", "Demre", "Döşemealtı", "Elmalı", "Finike", "Gazipaşa",
-           "Gündoğmuş", "İbradı", "Kaş", "Kemer", "Kepez", "Konyaaltı", "Korkuteli", "Kumluca",
-           "Manavgat", "Muratpaşa", "Serik"]
+from konum import ILCELER  # noqa: E402  (tek kaynak: konum.py)
 
 
 def kaynak_adi(ad, eleman=None):
@@ -293,13 +293,35 @@ def main():
         if not metin or len(metin) < 300:
             print("Metin alınamadı, atlandı:", h["baslik"])
             continue
+        durum_kaynak, kategori_kaynak = kaynak_guven.degerlendir(adres)
+        if durum_kaynak != "guvenilir":   # kaynak listede değil: paylaşım engellenmez, yalnızca not düşülür
+            print("Kaynak listede değil, yine de paylaşılıyor:", adres or h["kaynak"])
         icerik = yaz(h, metin)
         if not icerik.get("uygun"):
             print("Uygun bulunmadı, atlandı:", h["baslik"])
             continue
-        icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:80]
-        if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
-            icerik["baslik"] = h["baslik"][:80]
+        # Başlık kalite kapısı: kesik, abartılı, yazım/Türkçe karakter hatalı, tekrarlı, kaynakta
+        # olmayan rakamlı ya da öznesiz başlıklar reddedilir. Hiçbiri geçmezse bir kez yeniden üretilir.
+        secim = kanca.en_iyi_gecerli(icerik.get("basliklar"), icerik.get("baslik", ""), kaynak_metin=metin)
+        if secim is None:
+            print("Başlık kalite kapısını geçemedi, yeniden üretiliyor:", h["baslik"])
+            yeni = yaz(h, metin)
+            if yeni.get("uygun"):
+                icerik = yeni
+                secim = kanca.en_iyi_gecerli(icerik.get("basliklar"), icerik.get("baslik", ""), kaynak_metin=metin)
+        if secim is None:
+            gecmis.incelemeye_al("haber", h["baslik"], h["kaynak"], h.get("link", ""),
+                                 neden="başlık kalite kapısını geçemedi")
+            print("Başlık uygun değil, incelemeye alındı:", h["baslik"])
+            continue
+        icerik["baslik"] = secim
+        gecerli_ilce, neden_ilce = konum.ilce_dogrula(icerik.get("ilce"), f"{metin} {h['baslik']}")
+        if not gecerli_ilce:   # ilçe iddiası kaynakta yoksa ilçesiz de yayınlanmaz; incelemeye düşer
+            gecmis.incelemeye_al("haber", h["baslik"], h["kaynak"], h.get("link", ""),
+                                 neden=f"ilçe doğrulanamadı: {neden_ilce}")
+            print("İlçe doğrulanamadı, incelemeye alındı:", neden_ilce)
+            continue
+        icerik["ilce"] = konum.kanonik(icerik.get("ilce")) or ""   # ilçesiz haber: hashtag eklenmez
         # Yayın öncesi son kontrol: üretim sırasında başka bir bot aynı olayı yayınlamış olabilir
         kayit = gecmis.rezerve("haber", icerik["baslik"], h["kaynak"], link=h.get("link", ""),
                                ek_basliklar=[h["baslik"]], basliklar=[icerik["baslik"], h["baslik"]])

@@ -28,7 +28,7 @@ KOK = Path(__file__).resolve().parent.parent
 DURUM = KOK / "durum"
 KAYIT_KLASOR = DURUM / "kayitlar"
 PENCERE_SAAT = 72
-DURUMLAR = ("reserved", "pending", "published", "failed")
+DURUMLAR = ("reserved", "pending", "published", "failed", "inceleme")
 RESERVE_DAKIKA = 25   # rezerve edilip gönderilmeyen kayıt bu süre sonra etkisizleşir
 ENGELLEYEN = ("pending", "published", "legacy")
 
@@ -284,6 +284,25 @@ def _ayni_olay_mi(basliklar, k, link):
     return _eslesme(basliklar, k, link) == "ayni"
 
 
+def incelemeye_al(bicim, baslik, kaynak="", link="", neden="", kok=None):
+    """Yayınlanmayacak, insan incelemesi bekleyen kayıt (ENGELLEYEN'de değil: diğer haberleri engellemez)."""
+    import gityaz
+    kok = kok or KOK
+    olay_kimligi = kimlik_uret(bicim, baslik)
+    deneme = f"{olay_kimligi}-{uuid.uuid4().hex[:12]}"
+    yol = KAYIT_KLASOR / f"{deneme}.json"
+    simdi = _simdi().isoformat(timespec="seconds")
+    kayit = {"id": deneme, "olay": olay_kimligi, "format": bicim, "zaman": simdi, "son_kalp": simdi,
+             "baslik": baslik, "orijinal": "", "kaynak": kaynak, "link": link or "",
+             "durum": "inceleme", "instagram_id": None, "not": f"yayın durduruldu, {neden}"}
+    _yaz(yol, kayit)
+    try:
+        gityaz.push_et([yol], f"cebimde-bot: incelemeye alındı {deneme}", kok=kok)
+    except RuntimeError as e:
+        print(f"inceleme kaydı gönderilemedi (yayın yine yapılmaz): {e}", file=sys.stderr)
+    return kayit
+
+
 def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, kok=None):
     """Yayın öncesi rezervasyon. Her deneme KENDİ benzersiz dosyasında (kimlik-deneme) yazılır ve
     uzak depoya gönderilir. Aynı olayı uzak geçmişte daha önce rezerve eden canlı bir kayıt varsa
@@ -336,7 +355,16 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
             gityaz.push_et([yol], f"cebimde-bot: çakışma {deneme}", kok=kok)
             return None
     if incelemeler:
-        durum_guncelle(deneme, "reserved", not_="eşleşme incelemesi gerekli: " + ", ".join(incelemeler)[:200])
+        # Düşük güvenli eşleşme: otomatik yayın yok. Kayıt "inceleme" olur; ENGELLEYEN'de olmadığı
+        # için diğer olayları engellemez, ama bu deneme yayınlanmaz.
+        not_ = "yayın durduruldu, eşleşme incelemesi gerekli: " + ", ".join(incelemeler)[:200]
+        durum_guncelle(deneme, "inceleme", not_=not_)
+        print(f"rezerve INCELEME: {deneme} ({not_})", file=sys.stderr)
+        try:
+            gityaz.push_et([yol], f"cebimde-bot: incelemeye alındı {deneme}", kok=kok)
+        except RuntimeError as e:
+            print(f"inceleme kaydı gönderilemedi (yayın yine yapılmaz): {e}", file=sys.stderr)
+        return None
     try:
         kalp_baslat(deneme, kok=kok)
     except Exception as e:
