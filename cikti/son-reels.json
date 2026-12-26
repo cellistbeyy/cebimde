@@ -1,1 +1,117 @@
-{"paylas": false}
+{
+  "paylas": true,
+  "tur": "reel",
+  "gunluk": "reels",
+  "gecmis_idler": [
+    "3c33de9490c30cbc-6d738cf22768",
+    "bb1624a4e90e71de-18abe30b4ab1",
+    "4fb50bc615aa8a66-72b7ce048e13"
+  ],
+  "dosya": "cikti/reels-20261226-2146.mp4",
+  "sure": 26.1,
+  "caption": "Antalya'da bugün: Antalya'ya iki yeni hızlı tren hattı geliyor; Antalya'da Rusya tarafından aranan şüpheli yakalandı; Konyaaltı'nda 6. Ultra Maraton başladı.\n\nAntalya haberleri, 26 Aralık Cumartesi:\n1. Antalya'ya iki yeni hızlı tren hattı geliyor\n2. Antalya'da Rusya tarafından aranan şüpheli yakalandı\n3. Konyaaltı'nda 6. Ultra Maraton başladı (Konyaaltı)\n\nKaynaklar: Akdenizmanset, Avrupa Gazete, Gün Haber\nTemsili görseller: jordipicart / wordpress (CC CC0)\nMüzik: \"Just Breaking\" - David Fesliyan (FesliyanStudios.com)\n\nHer akşam Antalya'nın günü 30 saniyede burada. Takip et 📍\n\n#antalya #antalyahaber #antalyacebimde #konyaalti",
+  "haberler": [
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "ZAMAN",
+          "metin": "Hızlı tren projesi 2 yılda hayata geçiyor"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Antalya'ya iki yeni hızlı tren hattı geliyor"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya'da hızlı tren etütleri tamamlandı"
+        }
+      ],
+      "baslik": "Antalya'ya iki yeni hızlı tren hattı geliyor",
+      "seslendirme": "Antalya'ya iki yeni hızlı tren hattı geliyor. Projelerden biri iki yıl içinde hayata geçecek.",
+      "kategori": "Ulaşım",
+      "ilce": "",
+      "vurgu": {
+        "deger": "iki yıl",
+        "etiket": "proje süresi"
+      },
+      "gorsel": [
+        "modern high speed train",
+        "railway station platform",
+        "train tracks blur"
+      ],
+      "kaynak": "Akdenizmanset",
+      "adres": "https://www.akdenizmanset.com.tr/cavusoglu-antalyaya-hizli-tren-mujdesini-verdi-iki-yilda-hayata-gececek",
+      "orijinal": "Çavuşoğlu Antalya'ya hızlı tren müjdesini verdi: İki yılda hayata geçecek",
+      "rezerv_id": "3c33de9490c30cbc-6d738cf22768"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "YER + OLAY",
+          "metin": "Antalya'da Rusya tarafından aranan şüpheli yakalandı"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Uluslararası aranan Sergey Magin Antalya'da yakalandı"
+        },
+        {
+          "formul": "İLK KEZ / REKOR",
+          "metin": "İki suçtan aranan şüpheli Antalya'da ele geçirildi"
+        }
+      ],
+      "baslik": "Antalya'da Rusya tarafından aranan şüpheli yakalandı",
+      "seslendirme": "Rusya'nın uluslararası düzeyde aradığı Sergey Magin Antalya'da yakalandı. Şüphelinin iki ayrı suçtan arandığı açıklandı.",
+      "kategori": "Asayiş",
+      "ilce": "",
+      "vurgu": {
+        "deger": "iki ayrı suçtan",
+        "etiket": "aranma sebebi"
+      },
+      "gorsel": [
+        "police station exterior building",
+        "turkish police car lights",
+        "urban street night blur"
+      ],
+      "kaynak": "Avrupa Gazete",
+      "adres": "https://www.avrupagazete.co.uk/icisleri-bakanligi-rusya-tarafindan-uluslararasi-seviyede-aranan-sergey-magin-antalyada-yakalandi",
+      "orijinal": "İçişleri Bakanlığı: Rusya tarafından uluslararası seviyede aranan Sergey Magin Antalya'da yakalandı",
+      "rezerv_id": "bb1624a4e90e71de-18abe30b4ab1"
+    },
+    {
+      "uygun": true,
+      "basliklar": [
+        {
+          "formul": "RAKAM",
+          "metin": "38 ülkeden bin 700 sporcu koşuyor"
+        },
+        {
+          "formul": "YER + OLAY",
+          "metin": "Konyaaltı'nda 6. Ultra Maraton başladı"
+        },
+        {
+          "formul": "DOĞRUDAN ETKİ",
+          "metin": "Atletler 22, 33 ve 57 kilometrede ter döktü"
+        }
+      ],
+      "baslik": "Konyaaltı'nda 6. Ultra Maraton başladı",
+      "seslendirme": "Altıncı Uluslararası Antalya Ultra Maratonu'na otuz sekiz ülkeden bin yedi yüz sporcu katıldı. Atletler yirmi iki, otuz üç ve elli yedi kilometrelik parkurlarda yarıştı.",
+      "kategori": "Spor",
+      "ilce": "Konyaaltı",
+      "vurgu": {
+        "deger": "38 ülkeden 1700 sporcu",
+        "etiket": "katılımcı sayısı"
+      },
+      "gorsel": [
+        "running marathon start line",
+        "athletes running mountain trail",
+        "nature running race turkey"
+      ],
+      "kaynak": "Gün Haber",
+      "adres": "https://www.gunhaber.com.tr/haber/6-uluslararasi-antalya-ultra-maraton-da-renkli-goruntuler/579937/",
+      "orijinal": "6. Uluslararası Antalya Ultra Maraton’da renkli görüntüler",
+      "rezerv_id": "4fb50bc615aa8a66-72b7ce048e13"
+    }
+  ]
+}
