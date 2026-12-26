@@ -90,11 +90,29 @@ def _openverse(sorgu, kullanilan):
                "kredi": f"Görsel: {g.get('creator') or 'bilinmiyor'} / {g.get('source', 'Openverse')} ({lisans})"}
 
 
-def foto_bul(sorgular, kullanilan=(), kontrol=None, en_fazla_kontrol=5):
+def ahash(yol):
+    """8x8 ortalama hash (64 bit). Aynı görselin farklı kaynaktan gelen kopyalarını yakalamak için.
+    Bozuk ya da görsel olmayan dosyada hata verir; çağıran aday olarak atlar."""
+    from PIL import Image
+    im = Image.open(yol).convert("L").resize((8, 8), Image.LANCZOS)
+    px = list(im.get_flattened_data()) if hasattr(im, "get_flattened_data") else list(im.getdata())
+    ort = sum(px) / len(px)
+    return sum(1 << i for i, p in enumerate(px) if p >= ort)
+
+
+HASH_ESIK = 5   # 64 bitten en fazla bu kadar fark: aynı görsel sayılır (sezgisel)
+
+
+def benzer_mi(a, b, esik=HASH_ESIK):
+    return bin(a ^ b).count("1") <= esik
+
+
+def foto_bul(sorgular, kullanilan=(), kontrol=None, en_fazla_kontrol=5, kullanilan_hash=None):
     """sorgular: en özelden genele İngilizce arama kelimeleri listesi.
     kontrol(yol) -> (uygun_mu, neden): verilirse her aday fotoğraf indirildikten sonra
     yapay zekâya gösterilir; uygun bulunmayan atlanır."""
     kullanilan = set(kullanilan)
+    hashler = list(kullanilan_hash or [])   # daha önce kullanılan görsellerin içerik hash'leri
     denenen = 0
     for sorgu in sorgular:
         for kaynak in (_pixabay, _pexels, _openverse):
@@ -106,7 +124,12 @@ def foto_bul(sorgular, kullanilan=(), kontrol=None, en_fazla_kontrol=5):
             for aday in adaylar:
                 try:
                     yol = _indir(aday["url"])
-                except Exception:
+                    h = ahash(yol)
+                except Exception:   # indirilemeyen ya da bozuk/görsel olmayan dosya
+                    continue
+                if any(benzer_mi(h, x) for x in hashler):   # farklı kaynaktan aynı görsel
+                    print(f"Tekrar eden görsel atlandı ({sorgu}): {aday['id']}")
+                    kullanilan.add(aday["id"])
                     continue
                 if kontrol:
                     if denenen >= en_fazla_kontrol:
@@ -123,7 +146,7 @@ def foto_bul(sorgular, kullanilan=(), kontrol=None, en_fazla_kontrol=5):
                         kullanilan.add(aday["id"])
                         continue
                 print(f"Foto bulundu ({sorgu}):", aday["kredi"])
-                return {"id": aday["id"], "yol": yol, "kredi": aday["kredi"]}
+                return {"id": aday["id"], "yol": yol, "kredi": aday["kredi"], "hash": h}
     print("Uygun foto bulunamadı, fotoğrafsız tasarım kullanılacak")
     return None
 

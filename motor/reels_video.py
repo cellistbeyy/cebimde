@@ -1,4 +1,5 @@
 """'Günün 3 Haberi' dikey Reels videosunu (1080x1920, 30 fps) çizer ve seslendirmeyle birleştirir."""
+import json
 import math
 import subprocess
 import wave
@@ -111,7 +112,12 @@ def pin_katmani(ilce):
 # şeridi) ve sağdaki ~230 px (beğeni/yorum düğmeleri) arayüzün altında kalır. Yazılar bu kutunun içinde.
 SZ_UST, SZ_ALT, SZ_SOL, SZ_SAG = 240, 1470, 70, VW - 120
 SZ_GEN = SZ_SAG - SZ_SOL
-VURUS = 3.8   # her ~4 sn'de görüntü değişir (izleyici sabit karede kaçıyor)
+GORSEL_DEGISIM_SN = 3.0   # görüntü yaklaşık her 3 sn'de değişir (izleyici sabit karede kaçıyor)
+
+
+def gorsel_sayisi(sure):
+    """Haber süresine göre görsel vuruşu sayısı: ~3 sn'de bir değişim, en az 3 vuruş."""
+    return max(3, round(sure / GORSEL_DEGISIM_SN))
 
 
 def kapla(img, gen, yuk):
@@ -301,7 +307,7 @@ class Haber:
 
     def _arka(self, t):
         # her ~3 sn'de bir görsel değişir (haber süresi 9 sn'den uzunsa görsel sayısı artar)
-        n = max(3, round(self.sure / 3))
+        n = gorsel_sayisi(self.sure)
         VURUS = self.sure / n
         vurus = min(n - 1, int(t // VURUS))
         img = self.gorseller[vurus % len(self.gorseller)]
@@ -412,6 +418,8 @@ def ses_birlestir(parcalar, cikis):
     for yol, _ in parcalar:
         with wave.open(yol) as w:
             x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32)
+        if x.size == 0:
+            raise ValueError("boş ses parçası (seslendirme üretilemedi)")
         # baştaki/sondaki çok sessiz kısımları kırp (nefes/tıslama)
         esik = 0.02 * max(1.0, np.abs(x).max())
         dolu = np.where(np.abs(x) > esik)[0]
@@ -435,12 +443,63 @@ def ses_birlestir(parcalar, cikis):
     return [len(tum[2 * k]) / 24000 for k in range(len(parcalar))]
 
 
+def kare_bos_mu(img, esik=2.0):
+    """Neredeyse tek renk (boş) kare mi? Parlaklık sapması çok düşükse boş sayılır."""
+    from PIL import ImageStat
+    return ImageStat.Stat(img.convert("L")).stddev[0] < esik
+
+
+def ses_gecerli(sureler, min_sn=0.5):
+    """Her seslendirme parçası gerçekten dolu olmalı; boş ya da çok kısa parça videoyu bozar."""
+    if not sureler:
+        return False, "ses parçası yok"
+    for i, s in enumerate(sureler):
+        if s < min_sn:
+            return False, f"{i + 1}. ses parçası boş ya da çok kısa ({s:.2f} sn)"
+    return True, "ok"
+
+
+def probe_ayikla(metin, beklenen):
+    """ffprobe JSON çıktısından: video ve ses akışı var mı, süre beklenene yakın mı."""
+    try:
+        veri = json.loads(metin)
+    except (TypeError, ValueError):
+        return False, "ffprobe çıktısı okunamadı"
+    akislar = veri.get("streams", [])
+    if not any(a.get("codec_type") == "video" for a in akislar):
+        return False, "video akışı yok"
+    if not any(a.get("codec_type") == "audio" for a in akislar):
+        return False, "ses akışı yok"
+    try:
+        sure = float((veri.get("format") or {}).get("duration") or 0)
+    except (TypeError, ValueError):
+        return False, "süre okunamadı"
+    tol = max(1.0, 0.05 * beklenen)
+    if abs(sure - beklenen) > tol:
+        return False, f"süre uyuşmuyor: {sure:.1f} sn, beklenen {beklenen:.1f} sn"
+    return True, "ok"
+
+
+def video_dogrula(yol, beklenen):
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", str(yol)],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as e:
+        return False, f"ffprobe çalışmadı: {e}"
+    if r.returncode != 0:
+        return False, "ffprobe hata verdi (video bozuk olabilir)"
+    return probe_ayikla(r.stdout, beklenen)
+
+
 def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_kancasi=""):
     cikis = Path(cikis)
     sessiz = cikis.with_suffix(".sessiz.mp4")
     ses = cikis.with_suffix(".wav")
     muzik_yolu = cikis.with_suffix(".muzik.wav")
     sureler = ses_birlestir(ses_parcalari, str(ses))   # temizlenmiş gerçek süreler
+    ok, neden = ses_gecerli(sureler)
+    if not ok:
+        raise RuntimeError(f"ses üretilemedi: {neden}")
     kapak = [f[0] if isinstance(f, (list, tuple)) and f else (f if not isinstance(f, (list, tuple)) else None)
              for f in fotolar]
     sahneler = [Giris(tarih, sureler[0] + PAD, haberler, kapak, ekran_kancasi or "Antalya'da bugün")]
@@ -452,10 +511,18 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
                           "-s", f"{VW}x{VH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
                           "-crf", "24", "-pix_fmt", "yuv420p", str(sessiz)], stdin=subprocess.PIPE)
     kare_sayisi = 0
+    bos_ust_uste = 0
     for s in sahneler:
         n = int(round(s.sure * FPS))
         for i in range(n):
-            p.stdin.write(s.kare(i / FPS).convert("RGB").tobytes())
+            img = s.kare(i / FPS).convert("RGB")
+            if kare_sayisi % 5 == 0:   # her 5 karede bir örnek: 0,5 sn üst üste boş kare = bozuk video
+                bos_ust_uste = bos_ust_uste + 5 if kare_bos_mu(img) else 0
+                if bos_ust_uste >= 15:
+                    p.stdin.close()
+                    p.wait()
+                    raise RuntimeError("boş kare tespit edildi (0,5 sn üst üste tek renk)")
+            p.stdin.write(img.tobytes())
             kare_sayisi += 1
     p.stdin.close()
     p.wait()
@@ -483,5 +550,8 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
                     "-movflags", "+faststart", str(cikis)], check=True)
     for gecici in (sessiz, ses, muzik_yolu):
         gecici.unlink(missing_ok=True)
+    ok, neden = video_dogrula(cikis, kare_sayisi / FPS)   # bozuk ya da sessiz video yayınlanmaz
+    if not ok:
+        raise RuntimeError(f"video doğrulanamadı: {neden}")
     print(f"Video hazır: {cikis} ({kare_sayisi / FPS:.1f} sn)")
     return kare_sayisi / FPS
