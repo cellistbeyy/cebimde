@@ -26,6 +26,7 @@ from tasarim import haber_karti_v2  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
 import gecmis  # noqa: E402
+import kaynak_guven  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
 CIKTI, DURUM = KOK / "cikti", KOK / "durum"
@@ -292,6 +293,12 @@ def main():
         durum["gorulen"][h["id"]] = damga
         if not metin or len(metin) < 300:
             print("Metin alınamadı, atlandı:", h["baslik"])
+            continue
+        durum_kaynak, kategori_kaynak = kaynak_guven.degerlendir(adres)
+        if durum_kaynak != "guvenilir":   # listede olmayan kaynak otomatik yayınlanmaz; incelemeye düşer
+            gecmis.incelemeye_al("haber", h["baslik"], h["kaynak"], h.get("link", ""),
+                                 neden=f"kaynak {durum_kaynak}: {adres or 'adres çözülemedi'}")
+            print("Kaynak listede değil, incelemeye alındı:", adres or h["kaynak"])
             continue
         icerik = yaz(h, metin)
         if not icerik.get("uygun"):

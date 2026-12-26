@@ -1,0 +1,20 @@
+{
+  "_aciklama": "Güvenilir kaynak listesi. Yeni alan adı eklemek için ilgili kategoriye satır ekleyin (ör. \"aa.com.tr\"). Listede olmayan kaynak otomatik yayınlanmaz, incelemeye düşer.",
+  "resmi": [
+    "antalyaeo.org.tr",
+    "antalya.bel.tr",
+    "antalya.gov.tr",
+    "afad.gov.tr",
+    "meteoroloji.gov.tr",
+    "aedas.com.tr"
+  ],
+  "haber": [
+    "aa.com.tr",
+    "trthaber.com",
+    "hurriyet.com.tr",
+    "sabah.com.tr",
+    "ntv.com.tr",
+    "dha.com.tr",
+    "iha.com.tr"
+  ]
+}
