@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hikaye  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
+import kapilar  # noqa: E402
 import etkinlik_tarih  # noqa: E402
 import gecmis  # noqa: E402
 from gemini import json_uret  # noqa: E402
@@ -220,6 +221,11 @@ def main():
         durum["gorulen"][h["id"]] = damga
         if not metin or len(metin) < 300:
             print("Metin alınamadı:", h["baslik"])
+            continue
+        gecerli_kaynak, neden_kaynak = kapilar.yayinci_kapisi(adres)
+        if not gecerli_kaynak:   # yayıncı doğrulanamadı: yayınlanmaz, incelemeye düşer
+            gecmis.incelemeye_al("magazin", h["baslik"], h.get("kaynak", ""), h.get("link", ""), neden=neden_kaynak)
+            print("Kaynak doğrulanamadı, incelemeye alındı:", neden_kaynak)
             continue
         icerik = yaz(h, metin)
         if not icerik.get("uygun"):

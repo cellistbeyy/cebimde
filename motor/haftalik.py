@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gunluk  # noqa: E402
 import etkinlik_tarih  # noqa: E402
 import gecmis  # noqa: E402
+import kapilar  # noqa: E402
 import hikaye  # noqa: E402
 from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, TR, kaynak_adi  # noqa: E402
@@ -126,6 +127,12 @@ def main():
             continue
         if not etkinlik_tarih.antalya_bagi(e["ad"], e.get("yer", "")):
             print("Antalya bağlantısı yok, atlandı:", e["ad"])
+            continue
+        gecerli_kaynak, neden_kaynak = kapilar.yayinci_kapisi(e.get("link"))
+        if not gecerli_kaynak:   # etkinliğin kaynağı listede değil ya da yok: incelemeye düşer
+            gecmis.incelemeye_al("haftalik", e["ad"], str(e.get("kaynak") or ""), str(e.get("link") or ""),
+                                 neden=neden_kaynak)
+            print("Kaynak doğrulanamadı, incelemeye alındı:", e["ad"])
             continue
         e["_t"] = t
         etk.append(e)

@@ -20,6 +20,7 @@ import hikaye  # noqa: E402
 from gemini import json_uret  # noqa: E402
 from haber import CIKTI, DEPO, DURUM, TR, kaynak_adi, kimlik, metni_al  # noqa: E402
 import gecmis  # noqa: E402
+import kapilar  # noqa: E402
 import olay  # noqa: E402
 from tasarim import haber_karti_v2  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
@@ -205,13 +206,33 @@ def main():
         if not onizleme:
             durum_yaz(durum)
         return
-    _, metin = metni_al(h["link"])
+    adres, metin = metni_al(h["link"])
+    gecerli_kaynak, neden_kaynak = kapilar.yayinci_kapisi(adres)
+    if not gecerli_kaynak:   # yayıncı doğrulanamadı: yayınlanmaz, incelemeye düşer
+        if not onizleme:
+            gecmis.incelemeye_al("turkiye", h["baslik"], h.get("kaynak", ""), h.get("link", ""),
+                                 neden=neden_kaynak)
+        print("Kaynak doğrulanamadı, incelemeye alındı:", neden_kaynak)
+        if not onizleme:
+            durum_yaz(durum)
+        return
     icerik = yaz(h, metin, [h["baslik"]] + [x["baslik"] for x in ayni][:5])
     if not icerik.get("uygun", True) or not icerik.get("baslik"):
         print("Metin doğrulamadı, paylaşılmıyor.")
         if not onizleme:
             durum_yaz(durum)
         return
+    icerik, secim = kapilar.baslik_sec(icerik, lambda: yaz(h, metin, [h["baslik"]] + [x["baslik"] for x in ayni][:5]),
+                                       metin, maxlen=95)
+    if secim is None:   # başlık kalite kapısını geçemedi: incelemeye düşer
+        if not onizleme:
+            gecmis.incelemeye_al("turkiye", h["baslik"], h.get("kaynak", ""), h.get("link", ""),
+                                 neden="başlık kalite kapısını geçemedi")
+        print("Başlık uygun değil, incelemeye alındı:", h["baslik"])
+        if not onizleme:
+            durum_yaz(durum)
+        return
+    icerik["baslik"] = secim
     baslik = icerik["baslik"][:95]
     kayit = gecmis.rezerve("turkiye", baslik, h.get("kaynak", ""),
                            link=h.get("link", ""), ek_basliklar=[h["baslik"]], basliklar=[baslik, h["baslik"]])

@@ -20,6 +20,7 @@ import reels_video  # noqa: E402
 import gecmis  # noqa: E402
 import gunluk  # noqa: E402
 import kanca  # noqa: E402
+import kapilar  # noqa: E402
 from ses import SesYok, seslendir  # noqa: E402
 from tasarim import SLOGAN_UST, SLOGAN_ALT  # noqa: E402
 
@@ -127,15 +128,24 @@ def main():
         adres, metin = metni_al(h["link"])
         if not metin or len(metin) < 300:
             continue
+        gecerli_kaynak, neden_kaynak = kapilar.yayinci_kapisi(adres)
+        if not gecerli_kaynak:   # yayıncı doğrulanamadı: video'ya girmez, incelemeye düşer
+            gecmis.incelemeye_al("reel", h["baslik"], h.get("kaynak", ""), h.get("link", ""), neden=neden_kaynak)
+            print("Kaynak doğrulanamadı, incelemeye alındı:", neden_kaynak)
+            continue
         icerik = yaz(h, metin)
         if not icerik.get("uygun") or not icerik.get("seslendirme"):
             continue
         if any(benzer(icerik["baslik"], x["baslik"]) or benzer(icerik["baslik"], x["orijinal"]) for x in secilen):
             print("Aynı olay, atlandı:", icerik["baslik"])
             continue
-        icerik["baslik"] = kanca.en_iyi(icerik.get("basliklar"), icerik.get("baslik", ""))[:70]
-        if not kanca.anlamli(icerik["baslik"]):   # öznesiz/eksik başlık çıkarsa haberin kendi başlığını kullan
-            icerik["baslik"] = h["baslik"][:70]
+        icerik, secim = kapilar.baslik_sec(icerik, lambda: yaz(h, metin), metin, maxlen=70)
+        if secim is None:   # başlık kalite kapısını geçemedi: incelemeye düşer
+            gecmis.incelemeye_al("reel", h["baslik"], h.get("kaynak", ""), h.get("link", ""),
+                                 neden="başlık kalite kapısını geçemedi")
+            print("Başlık uygun değil, incelemeye alındı:", h["baslik"])
+            continue
+        icerik["baslik"] = secim[:70]
         rez = gecmis.rezerve("reel", icerik["baslik"], h["kaynak"], link=h.get("link", ""),
                              ek_basliklar=[h["baslik"]], basliklar=[icerik["baslik"], h["baslik"]])
         if not rez:
