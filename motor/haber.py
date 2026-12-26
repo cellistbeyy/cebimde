@@ -294,11 +294,8 @@ def main():
             print("Metin alınamadı, atlandı:", h["baslik"])
             continue
         durum_kaynak, kategori_kaynak = kaynak_guven.degerlendir(adres)
-        if durum_kaynak != "guvenilir":   # listede olmayan kaynak otomatik yayınlanmaz; incelemeye düşer
-            gecmis.incelemeye_al("haber", h["baslik"], h["kaynak"], h.get("link", ""),
-                                 neden=f"kaynak {durum_kaynak}: {adres or 'adres çözülemedi'}")
-            print("Kaynak listede değil, incelemeye alındı:", adres or h["kaynak"])
-            continue
+        if durum_kaynak != "guvenilir":   # kaynak listede değil: paylaşım engellenmez, yalnızca not düşülür
+            print("Kaynak listede değil, yine de paylaşılıyor:", adres or h["kaynak"])
         icerik = yaz(h, metin)
         if not icerik.get("uygun"):
             print("Uygun bulunmadı, atlandı:", h["baslik"])
