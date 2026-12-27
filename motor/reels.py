@@ -10,6 +10,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from PIL import Image
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elektrik import AYLAR, GUNLER  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
@@ -22,6 +24,19 @@ import gunluk  # noqa: E402
 import kanca  # noqa: E402
 from ses import SesYok, seslendir  # noqa: E402
 from tasarim import SLOGAN_UST, SLOGAN_ALT  # noqa: E402
+
+
+# Paylaşım kutusundaki aç/kapa düğmesi. Sayfa yükleme servisiyle küçük bir JPEG yazar:
+# yatay (genişlik > yükseklik) = açık, dikey ya da dosya yok = kapalı. Yalnız Reels'i etkiler.
+ANAHTAR = Path(__file__).resolve().parent.parent / "cikti" / "manuel" / "reels-00000000" / "haber-0.jpg"
+
+
+def otomatik_acik():
+    try:
+        with Image.open(ANAHTAR) as im:
+            return im.width > im.height
+    except OSError:
+        return False
 
 
 def topla():
@@ -97,6 +112,9 @@ def main():
     sonuc_yolu = CIKTI / "son-reels.json"
     sonuc_yolu.write_text(json.dumps({"paylas": False}), encoding="utf-8")
     simdi = datetime.now(TR)
+    if not otomatik_acik():
+        print("Otomatik Reels kapalı (Paylaşım kutusundan açılabilir).")
+        return
     if gunluk.yapildi("reels"):
         print("Bugün zaten paylaşıldı, atlanıyor.")
         return

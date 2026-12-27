@@ -27,6 +27,7 @@ class OtomatikReels(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             kok = Path(d)
             yamalar = [
+                mock.patch.object(reels, "otomatik_acik", return_value=True),
                 mock.patch.object(reels, "CIKTI", kok), mock.patch.object(reels.gunluk, "yapildi", return_value=False),
                 mock.patch.object(reels, "topla", return_value=haberler),
                 mock.patch.object(reels.gecmis, "tekrar_bul", return_value=None),
@@ -56,6 +57,20 @@ class OtomatikReels(unittest.TestCase):
                 self.assertEqual([h["baslik"] for h in liste["haberler"]], [h["baslik"] for h in cagri["secilen"]])
                 (reels_panel.klasor(simdi) / "haber-0.jpg").write_bytes(b"x")
                 self.assertFalse(reels_panel.otomatikten(simdi))   # yükleme başladıysa liste değişmez
+
+    def test_anahtar_kapaliyken_haber_toplanmaz(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            anahtar = Path(d) / "haber-0.jpg"
+            with mock.patch.object(reels, "ANAHTAR", anahtar), mock.patch.object(reels, "CIKTI", Path(d)), \
+                    mock.patch.object(reels, "topla") as topla:
+                self.assertFalse(reels.otomatik_acik())   # dosya yok = kapalı
+                Image.new("RGB", (8, 16)).save(anahtar)
+                reels.main()
+                topla.assert_not_called()
+                self.assertFalse(json.loads((Path(d) / "son-reels.json").read_text())["paylas"])
+                Image.new("RGB", (16, 8)).save(anahtar)
+                self.assertTrue(reels.otomatik_acik())
 
 
 if __name__ == "__main__":

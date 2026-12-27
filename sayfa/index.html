@@ -64,6 +64,11 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
 #rp input[type=password]{width:100%;margin-top:12px;font:400 16px Inter,sans-serif;border:1px solid #cfdde4;border-radius:12px;padding:12px}
 #rp-gonder{width:100%;margin-top:12px;min-height:52px}
 #rp-gonder:disabled{opacity:.45}
+.anahtar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.anahtar b{display:block;font-size:15px}
+.anahtar small{display:block;color:var(--gri);font-size:13px}
+#rp-anahtar{flex:0 0 auto;min-width:104px;background:#cfd8dc;color:var(--ink)}
+#rp-anahtar.acik{background:var(--ok);color:#fff}
 .durum{margin-top:12px;padding:10px 12px;border-radius:12px;background:#e3eff4;font-size:14px;font-weight:600}
 .durum.hata{background:#fdecec;color:#a11818}
 .durum.tamam{background:#e7f6ec;color:#11662f}
@@ -434,7 +439,52 @@ async function reelsOku() {
   return null;
 }
 
+// ---------- Otomatik Reels aç/kapa (yalnız Reels; diğer gönderiler etkilenmez) ----------
+const ANAHTAR_KLASOR = "00000000";
+
+async function anahtarDurumu() {
+  const r = await fetch(`${API}/reels-${ANAHTAR_KLASOR}/haber-0.jpg?ref=main&t=${Date.now()}`, {cache: "no-store"});
+  if (r.status === 404) return false;
+  if (!r.ok) throw new Error(r.status);
+  const d = await r.json();
+  const resim = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${d.content.replace(/\s/g, "")}`)).blob());
+  return resim.width > resim.height;
+}
+
+function anahtarKarti() {
+  const a = rp.otomatik;
+  return `<div class="kart"><div class="anahtar"><div><b>Otomatik Reels paylaşımı: ${a === undefined ? "…" : a ? "AÇIK" : "KAPALI"}</b>
+    <small>${a ? "Her akşam 19:00'da Instagram'a kendiliğinden gider." : "Reels kendiliğinden paylaşılmaz. Diğer gönderiler etkilenmez."}</small></div>
+    <button id="rp-anahtar" class="${a ? "acik" : ""}"${a === undefined || rp.anahtarMesgul ? " disabled" : ""}>${rp.anahtarMesgul ? "…" : a ? "Kapat" : "Aç"}</button></div></div>`;
+}
+
+async function anahtarCevir() {
+  const sifre = ($("rp-sifre")?.value || anahtarOku() || prompt("Yükleme şifresi") || "").trim();
+  if (!sifre) return;
+  const yeni = !rp.otomatik;
+  rp.anahtarMesgul = true; reelsCiz();
+  try {
+    const t = document.createElement("canvas"); t.width = yeni ? 16 : 8; t.height = yeni ? 8 : 16;
+    t.getContext("2d").fillRect(0, 0, t.width, t.height);
+    const r = await fetch(YUKLEME, {method: "POST",
+      headers: {"Content-Type": "application/json", "X-Anahtar": encodeURIComponent(sifre)},
+      body: JSON.stringify({tarih: ANAHTAR_KLASOR, sira: 0, icerik: t.toDataURL("image/jpeg").split(",")[1]})});
+    const c = await r.json().catch(() => ({}));
+    if (!r.ok || !c.tamam) throw new Error(c.hata || "Değiştirilemedi");
+    try { localStorage.setItem("yuklemeAnahtari", sifre); } catch {}
+    rp.otomatik = yeni;
+    bildir(yeni ? "Otomatik Reels açıldı" : "Otomatik Reels kapatıldı");
+  } catch (e) {
+    bildir(e.message === "Failed to fetch" ? "Bağlantı kurulamadı, tekrar dene" : e.message);
+  } finally {
+    rp.anahtarMesgul = false; reelsCiz();
+  }
+}
+
 async function reelsYukle() {
+  if (!rp.anahtarMesgul) {
+    try { rp.otomatik = await anahtarDurumu(); reelsCiz(); } catch { /* bilinmiyorsa düğme kapalı kalır */ }
+  }
   if (rp.mesgul) return;
   try {
     const y = await reelsOku();
@@ -459,7 +509,7 @@ function reelsCiz() {
   const kutu = $("rp");
   kutu.hidden = !$("ilan").hidden;
   if (!rp.veri) {
-    kutu.innerHTML = `<div class="kart"><h2>🎬 Bugünün Reels'i</h2><p class="alt">Günün 3 haberi saat 19:00'da burada olacak.</p></div>`;
+    kutu.innerHTML = anahtarKarti() + `<div class="kart"><h2>🎬 Bugünün Reels'i</h2><p class="alt">Günün 3 haberi saat 19:00'da burada olacak.</p></div>`;
     return;
   }
   const h = rp.veri.haberler;
@@ -469,7 +519,7 @@ function reelsCiz() {
   const yeni = Object.keys(rp.secilen).length;
   const m = reelsMesaji();
   const sifre = $("rp-sifre")?.value ?? anahtarOku();
-  kutu.innerHTML = `<div class="kart"><h2>🎬 Bugünün Reels'i</h2>
+  kutu.innerHTML = anahtarKarti() + `<div class="kart"><h2>🎬 Bugünün Reels'i</h2>
     <p class="alt">4 fotoğraf seç, sonra gönder. Dikey fotoğraflar en iyi sonucu verir.</p>
     ${adimlar.map((a, i) => {
       const src = rp.secilen[i]?.onizle || rp.mevcut[i];
@@ -542,7 +592,10 @@ document.addEventListener("change", async e => {
     reelsCiz();
   } catch { bildir("Bu fotoğraf açılamadı, başka bir tane seç"); }
 });
-document.addEventListener("click", e => { if (e.target.closest("#rp-gonder")) reelsGonder(); });
+document.addEventListener("click", e => {
+  if (e.target.closest("#rp-gonder")) reelsGonder();
+  if (e.target.closest("#rp-anahtar")) anahtarCevir();
+});
 
 yukle();
 reelsYukle();
