@@ -53,10 +53,15 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
 #rp .kart{padding:16px}
 #rp h2{font:700 20px/1.2 Poppins,sans-serif;margin:0}
 #rp .alt{color:var(--gri);font-size:14px;margin:4px 0 0}
-.adim{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin-top:12px;padding:10px;border:2px dashed #c3d6de;border-radius:16px;cursor:pointer}
+.adim{margin-top:12px;padding:10px;border:2px dashed #c3d6de;border-radius:16px}
 .adim.dolu{border-style:solid;border-color:var(--ok)}
 .adim.kapak{background:#fff4ec}
-.kutu{width:96px;height:128px;border-radius:12px;background:#e3eff4 center/cover;display:flex;align-items:center;justify-content:center;font-size:28px}
+.resimler{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.kutu{position:relative;width:76px;height:112px;border-radius:12px;background:#e3eff4 center/cover}
+.kutu i{position:absolute;left:4px;bottom:4px;background:rgba(14,40,72,.8);color:#fff;font:700 12px Inter;font-style:normal;border-radius:8px;padding:1px 7px}
+#rp .sil{position:absolute;top:0;right:0;width:34px;height:34px;min-height:0;padding:0;border-radius:0 12px 0 12px;background:rgba(14,40,72,.8);color:#fff}
+.arti{width:76px;height:112px;border-radius:12px;background:#e3eff4;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 30px/1 Inter;color:var(--koyu);cursor:pointer}
+.arti small{margin:6px 0 0;font:600 12px Inter}
 .adim b{display:block;font-size:13px;color:var(--tur2)}
 .adim span{display:block;font-weight:600;line-height:1.35}
 .adim small{display:block;color:var(--gri);margin-top:4px}
@@ -421,7 +426,8 @@ document.addEventListener("click", async e => {
 // ---------- Bugünün Reels'i ----------
 const YUKLEME = "https://cebimde-yukle.ceyhunakca10.workers.dev/";
 const API = `https://api.github.com/repos/${DEPO}/contents/cikti/manuel`;
-const rp = {tarih: "", veri: null, mevcut: {}, secilen: {}, durum: null, mesgul: false, bekleme: 0};
+const EN_FAZLA = 6, KARE_G = 1242, KARE_Y = 2208;
+const rp = {tarih: "", veri: null, mevcut: {}, eski: {}, parca: {}, secilen: {}, durum: null, mesgul: false, bekleme: 0};
 const anahtarOku = () => { try { return localStorage.getItem("yuklemeAnahtari") || ""; } catch { return ""; } };
 const gunKodu = geri => new Date(Date.now() - geri * 864e5).toLocaleDateString("sv-SE", {timeZone: "Europe/Istanbul"}).replace(/-/g, "");
 
@@ -491,6 +497,12 @@ async function reelsYukle() {
     if (rp.mesgul) return;
     if (y) {
       if (y.tarih !== rp.tarih) rp.secilen = {};
+      for (const i of Object.keys(y.mevcut)) {
+        rp.parca[y.mevcut[i]] ||= await parcala(y.mevcut[i]);
+        y.eski = {...y.eski, [i]: rp.parca[y.mevcut[i]]};
+      }
+      y.eski ||= {};
+      if (rp.mesgul) return;
       Object.assign(rp, y);
     } else rp.veri = null;
     reelsCiz();
@@ -515,18 +527,20 @@ function reelsCiz() {
   const h = rp.veri.haberler;
   const adimlar = [{ust: "KAPAK (HOOK) FOTOĞRAFI", yazi: rp.veri.kanca, alt: "Videonun ilk karesi. En çarpıcı fotoğrafı seç."},
     ...h.map((x, i) => ({ust: `${i + 1}. HABER`, yazi: x.baslik, alt: `${x.kaynak}${x.ilce ? " · " + x.ilce : ""}`}))];
-  const dolu = [0, 1, 2, 3].filter(i => rp.secilen[i] || rp.mevcut[i]).length;
-  const yeni = Object.keys(rp.secilen).length;
+  const dolu = [0, 1, 2, 3].filter(i => fotolar(i).length).length;
+  const yeni = Object.values(rp.secilen).filter(x => x.length).length;
   const m = reelsMesaji();
   const sifre = $("rp-sifre")?.value ?? anahtarOku();
   kutu.innerHTML = anahtarKarti() + `<div class="kart"><h2>🎬 Bugünün Reels'i</h2>
-    <p class="alt">4 fotoğraf seç, sonra gönder. Dikey fotoğraflar en iyi sonucu verir.</p>
+    <p class="alt">Kapağa 1, her habere istediğin kadar fotoğraf ekle (en fazla ${EN_FAZLA}). Haberin süresi fotoğraflara eşit bölünür; 2-3 tanesi en iyisi.</p>
     ${adimlar.map((a, i) => {
-      const src = rp.secilen[i]?.onizle || rp.mevcut[i];
-      return `<label class="adim${src ? " dolu" : ""}${i ? "" : " kapak"}">
-        <div class="kutu" ${src ? `style="background-image:url('${esc(src)}')"` : ""}>${src ? "" : "📷"}</div>
-        <div><b>${a.ust}</b><span>${esc(a.yazi)}</span><small>${esc(a.alt)}</small><small>${src ? "✓ Değiştirmek için dokun" : "Fotoğraf seçmek için dokun"}</small></div>
-        <input type="file" accept="image/*" data-sira="${i}"></label>`;
+      const liste = fotolar(i), arti = i ? liste.length < EN_FAZLA : true;
+      return `<div class="adim${liste.length ? " dolu" : ""}${i ? "" : " kapak"}">
+        <b>${a.ust}</b><span>${esc(a.yazi)}</span><small>${esc(a.alt)}</small>
+        <div class="resimler">
+          ${liste.map((src, n) => `<div class="kutu" style="background-image:url('${esc(src)}')">${i ? `<i>${n + 1}</i>` : ""}<button class="sil" data-sira="${i}" data-n="${n}" aria-label="Fotoğrafı kaldır">✕</button></div>`).join("")}
+          ${arti ? `<label class="arti">${!i && liste.length ? "⟳" : "+"}<small>${!i && liste.length ? "Değiştir" : "Fotoğraf"}</small><input type="file" accept="image/*" data-sira="${i}"${i ? " multiple" : ""}></label>` : ""}
+        </div></div>`;
     }).join("")}
     <input type="password" id="rp-sifre" placeholder="Yükleme şifresi (bir kez yazman yeter)" autocomplete="current-password" value="${esc(sifre)}">
     <button class="ana" id="rp-gonder" ${dolu < 4 || rp.mesgul || (!yeni && m && m[0] !== "hata") ? "disabled" : ""}>${dolu < 4 ? `Fotoğraflar: ${dolu}/4` : "Gönder ve Reels'i oluştur"}</button>
@@ -543,33 +557,70 @@ async function kucult(dosya) {
   return c.toDataURL("image/jpeg", 0.86);
 }
 
+const fotolar = i => rp.secilen[i] ?? rp.eski[i] ?? [];
+
+function resimYukle(src) {
+  return new Promise((tamam, hata) => {
+    const r = new Image(); r.crossOrigin = "anonymous";
+    r.onload = () => tamam(r); r.onerror = hata; r.src = src;
+  });
+}
+
+// Alanı doldurarak çizer (videodaki kırpma ile aynı: yatayda orta, dikeyde üste yakın)
+function kirpCiz(c, resim, y) {
+  const o = Math.max(KARE_G / resim.width, KARE_Y / resim.height), g = KARE_G / o, h = KARE_Y / o;
+  c.drawImage(resim, (resim.width - g) / 2, (resim.height - h) / 3, g, h, 0, y, KARE_G, KARE_Y);
+}
+
+async function birlestir(liste) {
+  // Bir haberin fotoğrafları tek dosyada alt alta gider; bot bunları yeniden ayırır
+  if (liste.length === 1 && liste[0].startsWith("data:")) return liste[0];
+  const t = document.createElement("canvas"); t.width = KARE_G; t.height = KARE_Y * liste.length;
+  const c = t.getContext("2d");
+  for (let n = 0; n < liste.length; n++) kirpCiz(c, await resimYukle(liste[n]), n * KARE_Y);
+  return t.toDataURL("image/jpeg", 0.82);
+}
+
+async function parcala(url) {
+  try {
+    const r = await resimYukle(url);
+    const adet = r.height / KARE_Y;
+    if (r.width !== KARE_G || !Number.isInteger(adet) || adet < 2) return [url];
+    return Array.from({length: adet}, (_, n) => {
+      const t = document.createElement("canvas"); t.width = KARE_G; t.height = KARE_Y;
+      t.getContext("2d").drawImage(r, 0, n * KARE_Y, KARE_G, KARE_Y, 0, 0, KARE_G, KARE_Y);
+      return t.toDataURL("image/jpeg", 0.9);
+    });
+  } catch { return [url]; }
+}
+
 async function reelsGonder() {
   const sifre = $("rp-sifre").value.trim();
   if (!sifre) return bildir("Yükleme şifresini yaz");
-  // Hiç yeni seçim yoksa (hata sonrası tekrar) kapağı yeniden göndermek üretimi tetikler
   rp.mesgul = true;
   const dugme = $("rp-gonder");
   dugme.disabled = true;
   try {
     let liste = Object.keys(rp.secilen).map(Number);
     if (!liste.length) {
-      const b = await (await fetch(rp.mevcut[0])).blob();
-      let veriUrl = await kucult(b);
-      const c = await createImageBitmap(await (await fetch(veriUrl)).blob());
-      const t = document.createElement("canvas"); t.width = c.width; t.height = c.height;
-      t.getContext("2d").drawImage(c, 0, 0);
-      rp.secilen[0] = {onizle: rp.mevcut[0], veri: t.toDataURL("image/jpeg", 0.8 + Math.random() * 0.05)};
+      // Hata sonrası tekrar: kapağı yeniden kodlayıp göndermek üretimi tetikler
+      const r = await resimYukle(rp.mevcut[0]);
+      const t = document.createElement("canvas"); t.width = r.width; t.height = r.height;
+      t.getContext("2d").drawImage(r, 0, 0);
+      rp.secilen[0] = [t.toDataURL("image/jpeg", 0.8 + Math.random() * 0.05)];
       liste = [0];
     }
     for (let n = 0; n < liste.length; n++) {
       const i = liste[n];
       dugme.textContent = `Gönderiliyor… ${n + 1}/${liste.length}`;
+      const veri = await birlestir(rp.secilen[i]);
       const r = await fetch(YUKLEME, {method: "POST",
         headers: {"Content-Type": "application/json", "X-Anahtar": encodeURIComponent(sifre)},
-        body: JSON.stringify({tarih: rp.tarih, sira: i, icerik: rp.secilen[i].veri.split(",")[1]})});
+        body: JSON.stringify({tarih: rp.tarih, sira: i, icerik: veri.split(",")[1]})});
       const c = await r.json().catch(() => ({}));
       if (!r.ok || !c.tamam) throw new Error(c.hata || "Gönderilemedi");
-      rp.mevcut[i] = rp.secilen[i].onizle;
+      rp.mevcut[i] = veri;
+      rp.eski[i] = rp.secilen[i];
       delete rp.secilen[i];
     }
     try { localStorage.setItem("yuklemeAnahtari", sifre); } catch {}
@@ -577,7 +628,7 @@ async function reelsGonder() {
     rp.bekleme = Date.now();
     bildir("Fotoğraflar gönderildi");
   } catch (e) {
-    bildir(e.message === "Failed to fetch" ? "Bağlantı kurulamadı, tekrar dene" : e.message);
+    bildir(e.message === "Failed to fetch" ? "Bağlantı kurulamadı, tekrar dene" : e.message || "Gönderilemedi, tekrar dene");
   } finally {
     rp.mesgul = false;
     reelsCiz();
@@ -585,14 +636,24 @@ async function reelsGonder() {
 }
 
 document.addEventListener("change", async e => {
-  const g = e.target.closest("#rp input[type=file]"); if (!g || !g.files[0]) return;
-  try {
-    const veri = await kucult(g.files[0]);
-    rp.secilen[g.dataset.sira] = {veri, onizle: veri};
-    reelsCiz();
-  } catch { bildir("Bu fotoğraf açılamadı, başka bir tane seç"); }
+  const g = e.target.closest("#rp input[type=file]"); if (!g || !g.files.length) return;
+  const i = Number(g.dataset.sira), dosyalar = [...g.files];
+  const liste = i ? [...fotolar(i)] : [];
+  if (liste.length + dosyalar.length > EN_FAZLA) bildir(`Bir habere en fazla ${EN_FAZLA} fotoğraf`);
+  for (const d of dosyalar.slice(0, i ? EN_FAZLA - liste.length : 1)) {
+    try { liste.push(await kucult(d)); }
+    catch { bildir("Bir fotoğraf açılamadı, başka bir tane seç"); }
+  }
+  if (liste.length) rp.secilen[i] = liste;
+  reelsCiz();
 });
 document.addEventListener("click", e => {
+  const s = e.target.closest("#rp .sil");
+  if (s) {
+    const i = Number(s.dataset.sira);
+    rp.secilen[i] = fotolar(i).filter((_, n) => n !== Number(s.dataset.n));
+    return reelsCiz();
+  }
   if (e.target.closest("#rp-gonder")) reelsGonder();
   if (e.target.closest("#rp-anahtar")) anahtarCevir();
 });
