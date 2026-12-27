@@ -88,3 +88,16 @@ class KaynakSirasi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OpenverseHizSiniri(unittest.TestCase):
+    def test_429_sonrasi_tekrar_denenir(self):
+        ilk = mock.Mock(status_code=429)
+        ikinci = mock.Mock(status_code=200)
+        ikinci.json.return_value = {"results": []}
+        with mock.patch.object(foto.requests, "get", side_effect=[ilk, ikinci]) as get, \
+             mock.patch.object(foto.time, "sleep") as sleep:
+            sonuc = list(foto._openverse("antalya", set()))
+        self.assertEqual(sonuc, [])
+        self.assertEqual(get.call_count, 2)
+        sleep.assert_called_once()

@@ -10,6 +10,7 @@ import json
 import os
 import re
 import tempfile
+import time
 from pathlib import Path
 
 import requests
@@ -70,10 +71,16 @@ def _pixabay(sorgu, kullanilan):
 
 
 def _openverse(sorgu, kullanilan):
-    r = requests.get("https://api.openverse.org/v1/images/", headers=UA, timeout=20, params={
-        "q": sorgu, "license_type": "commercial", "mature": "false",
-        "size": "large", "page_size": 20, "extension": "jpg"})
-    r.raise_for_status()
+    # 429 (hız sınırı): kısa bekleyip en fazla 3 kez dene
+    for deneme in range(3):
+        r = requests.get("https://api.openverse.org/v1/images/", headers=UA, timeout=20, params={
+            "q": sorgu, "license_type": "commercial", "mature": "false",
+            "size": "large", "page_size": 20, "extension": "jpg"})
+        if r.status_code == 429 and deneme < 2:
+            time.sleep(4 * (deneme + 1))
+            continue
+        r.raise_for_status()
+        break
     for g in r.json().get("results", []):
         gid = f"ov-{g['id']}"
         if gid in kullanilan or (g.get("width") or 0) < 1000:

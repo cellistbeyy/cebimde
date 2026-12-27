@@ -149,7 +149,7 @@ def main():
         if not rez:
             print("Rezervasyon alınamadı, atlandı:", icerik["baslik"])
             continue
-        sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city"]
+        sorgular = [q for q in (icerik.get("gorsel") or []) if isinstance(q, str) and q.strip()] + ["Antalya city", "Antalya landscape"]
         fotolar = []
         for _ in range(3):   # her haberde 3 görsel (3 haberde 9 görsel)
             foto = foto_bul(sorgular, kullanilan_foto, kontrol=gorsel_kontrolcusu(icerik["baslik"], "ciddi"),
