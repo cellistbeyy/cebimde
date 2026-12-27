@@ -1,0 +1,112 @@
+{
+ "tarih": "20261227",
+ "hazirlandi": "2026-12-27T19:09:49+03:00",
+ "kanca": "Antalya'dan kalkan 3 uçağa yıldırım isabet etti",
+ "haberler": [
+  {
+   "uygun": true,
+   "basliklar": [
+    {
+     "formul": "DOĞRUDAN ETKİ",
+     "metin": "Korkuteli, Kaş ve Elmalı'da yollar açılıyor"
+    },
+    {
+     "formul": "YER + OLAY",
+     "metin": "Antalya'nın yükseklerinde kar temizliği"
+    },
+    {
+     "formul": "ZAMAN",
+     "metin": "Kar yağışının ardından ekipler sahada"
+    }
+   ],
+   "baslik": "Korkuteli, Kaş ve Elmalı'da yollar açılıyor",
+   "seslendirme": "Antalya'nın yüksek kesimlerinde kar yağışının ardından yol açma çalışmaları başladı. Ekipler Korkuteli, Kaş ve Elmalı mahallelerinde temizlik yapıyor.",
+   "kategori": "Belediye",
+   "ilce": "Korkuteli",
+   "vurgu": {
+    "deger": "3 ilçede",
+    "etiket": "kar temizliği yapılan yerler"
+   },
+   "gorsel": [
+    "snow plow truck road",
+    "winter road cleaning turkey",
+    "snowy mountain road turkey"
+   ],
+   "kaynak": "Hibya",
+   "adres": "https://hibya.com/antalyanin-yuksek-kesimlerinde-karla-mucadele-calismasi-1136405",
+   "orijinal": "Antalya'nın yüksek kesimlerinde karla mücadele çalışması",
+   "rezerv_id": "46da03cdcf5e9d7d-f508c8ae1d5d",
+   "temsili": false
+  },
+  {
+   "uygun": true,
+   "basliklar": [
+    {
+     "formul": "RAKAM",
+     "metin": "Serik'te 22 tarım işçisi mahsur kaldı"
+    },
+    {
+     "formul": "DOĞRUDAN ETKİ",
+     "metin": "Antalya'da sağanak evleri ve yolları vurdu"
+    },
+    {
+     "formul": "YER + OLAY",
+     "metin": "Muratpaşa'da toprak kayması: 2 bina tahliye edildi"
+    }
+   ],
+   "baslik": "Serik'te 22 tarım işçisi mahsur kaldı",
+   "seslendirme": "Antalya'da sağanak ve fırtına hayatı felç etti, yedi ilçede su taşkınları yaşandı. Serik'te bir evde mahsur kalan yirmi iki işçi kurtarıldı.",
+   "kategori": "Gündem",
+   "ilce": "Serik",
+   "vurgu": {
+    "deger": "22 tarım işçisi",
+    "etiket": "kurtarılan kişi sayısı"
+   },
+   "gorsel": [
+    "Antalya flood streets rain",
+    "heavy rain weather damage",
+    "emergency response street water"
+   ],
+   "kaynak": "Diken",
+   "adres": "https://www.diken.com.tr/antalyayi-saganak-vurdu-mahsur-kalan-22-kisi-kurtarildi/",
+   "orijinal": "Antalya'yı sağanak vurdu: Mahsur kalan 22 kişi kurtarıldı",
+   "rezerv_id": "33762591cfb83b6c-f613ab6b20fa",
+   "temsili": false
+  },
+  {
+   "uygun": true,
+   "basliklar": [
+    {
+     "formul": "RAKAM",
+     "metin": "Antalya'dan kalkan 3 uçağa yıldırım isabet etti"
+    },
+    {
+     "formul": "DOĞRUDAN ETKİ",
+     "metin": "Yıldırım isabet eden 3 uçak başka şehre indi"
+    },
+    {
+     "formul": "ZAMAN",
+     "metin": "Fırtınada Antalya'dan kalkan uçaklar yön değiştirdi"
+    }
+   ],
+   "baslik": "Antalya'dan kalkan 3 uçağa yıldırım isabet etti",
+   "seslendirme": "Antalya'dan kalkan üç yolcu uçağına yıldırım isabet etti. Uçaklar güvenli şekilde İzmir ve İstanbul'a indi.",
+   "kategori": "Ulaşım",
+   "ilce": "Muratpaşa",
+   "vurgu": {
+    "deger": "3 uçak",
+    "etiket": "yıldırım isabet eden uçak"
+   },
+   "gorsel": [
+    "airplane struck by lightning",
+    "commercial airplane flying storm",
+    "airport runway in rain"
+   ],
+   "kaynak": "12punto",
+   "adres": "https://12punto.com.tr/turkiye/antalyadan-kalkan-3-yolcu-ucagina-yildirim-rotalar-izmir-ve-istanbula-cevrildi-173614",
+   "orijinal": "Antalya'dan kalkan 3 yolcu uçağına yıldırım: Rotalar İzmir ve İstanbul'a çevrildi",
+   "rezerv_id": "7b2259159a9483ad-40aa922e985b",
+   "temsili": false
+  }
+ ]
+}
