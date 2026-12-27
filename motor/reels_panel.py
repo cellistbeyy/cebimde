@@ -1,5 +1,5 @@
-"""Panelden Reels: bot günün 3 haberini hazırlar, fotoğrafları kullanıcı yükler, bot videoyu üretir.
-Instagram'a hiçbir şey göndermez; video ve açıklama Paylaşım kutusuna (cikti/manuel) düşer.
+"""Panelden Reels (otomatik Reels'e ek seçenek): fotoğrafları kullanıcı yükler, bot videoyu üretir.
+Bu modül Instagram'a hiçbir şey göndermez; video ve açıklama Paylaşım kutusuna (cikti/manuel) düşer.
 
 Her çalıştırma aynı işi yapar (zamanlayıcı ve fotoğraf yüklemesi aynı komutu çağırır):
   1. 19:00'dan sonra bugünün listesi yoksa hazırlar  -> cikti/manuel/reels-YYYYMMDD/haberler.json
@@ -103,6 +103,19 @@ def hazirla(simdi):
     return True
 
 
+def otomatikten(simdi):
+    """Otomatik Reels bugün üretildiyse panele aynı 3 haberi koyar (fotoğraf yüklenmişse dokunmaz)."""
+    son = _oku_json(CIKTI / "son-reels.json")
+    k = klasor(simdi)
+    if (not son.get("paylas") or not str(son.get("dosya", "")).startswith(f"cikti/reels-{simdi:%Y%m%d}-")
+            or len(son.get("haberler", [])) != 3 or list(k.glob("haber-*.jpg"))):
+        return False
+    haberler = [{**h, "temsili": False} for h in son["haberler"]]
+    _yaz_json(k / "haberler.json", {"tarih": f"{simdi:%Y%m%d}", "hazirlandi": simdi.isoformat(timespec="seconds"),
+                                    "kanca": haberler[-1]["baslik"], "haberler": haberler})
+    return True
+
+
 def bekleyen_klasor(simdi):
     """Fotoğraf bekleyen en yeni liste: bugün, yoksa dün (gece yarısından sonra yükleme)."""
     for gun in (simdi, simdi - timedelta(days=1)):
@@ -188,7 +201,7 @@ def uret(simdi):
 
 def main():
     simdi = datetime.now(TR)
-    hazirla(simdi)
+    otomatikten(simdi) or hazirla(simdi)
     uret(simdi)
 
 

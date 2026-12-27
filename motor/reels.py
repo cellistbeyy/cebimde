@@ -158,35 +158,13 @@ def main():
         return
 
     tarih = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
-    ozet = "\n".join(f"- {x['baslik']} | vurgu: {(x.get('vurgu') or {}).get('deger', '')}" for x in secilen)
-    try:
-        istem = (
-            "Bu 3 Antalya haberinden 'Günün 3 Haberi' Reels videosunun AÇILIŞ KANCASINI yaz.\n"
-            "Video ilk 2 saniyede izleyiciyi tutmalı. Selam, 'bu videoda', 'merhaba' YOK.\n"
-            "En çarpıcı somut bilgiyle (sayı, yer) doğrudan aç; sadece haberlerde olan bilgiyi kullan, abartma.\n"
-            "YALNIZCA İLK habere (listedeki 1. habere) odaklan; diğerlerini sayma. Kanca bitince doğrudan o haber okunacak. Tek cümle.\n"
-            + kanca.KURALLAR + "\nHaberler:\n" + ozet + "\n"
-            'JSON: {"ses": "spikerin ilk cümlesi, en fazla 8 kelime, rakamları okunuşuyla", '
-            '"ekran": "ekrandaki dev yazı, en fazla 6 kelime, rakamlar rakamla"}')
-        kk = json_uret(istem, sicaklik=0.5)
-        if isinstance(kk, list):
-            kk = kk[0] if kk and isinstance(kk[0], dict) else {}
-    except Exception as e:
-        print("Kanca üretilemedi:", e)
-        kk = {}
-    ekran_kancasi = (kk.get("ekran") or secilen[0]["baslik"])[:60]
-    ses_kanca = (kk.get("ses") or "").strip()
-    # Kanca uzun ya da birden fazla cümleyse (haberleri baştan sayıyorsa) kullanma
-    ilk = re.split(r"(?<=[.!?])\s+", ses_kanca)[0] if ses_kanca else ""
-    ses_kanca = ilk if 3 <= len(ilk.split()) <= 10 else ""
-    print("Kanca:", ekran_kancasi, "|", ses_kanca)
-    # Giriş cümlesi yok: kanca ilk saniyede, ardından doğrudan 1. haber
-    metinler = [ses_kanca or secilen[0]["baslik"].rstrip(".") + "."]
-    # Haberler sayılmadan, aralarında geçiş cümlesi olmadan sıralanır
-    metinler[0] = f"Antalya cebinde, 30 saniyede günün 3 haberi. {metinler[0]}"
-    for s in secilen:
-        metinler.append(s["seslendirme"].strip())
+    # En etkili haber sona; açılışta onun başlığı (merak uyandırır). Sıra: kanca -> tanıtım -> haberler -> slogan
+    secilen = reels_video.etkili_sona(secilen)
+    ekran_kancasi = secilen[-1]["baslik"][:60]
+    metinler = [secilen[-1]["baslik"].rstrip(".!?") + ".", "Antalya cebinde, 30 saniyede günün 3 haberi."]
+    metinler += [x["seslendirme"].strip() for x in secilen]
     metinler += [f"{SLOGAN_UST} {SLOGAN_ALT} Takip et."]
+    print("Kanca:", ekran_kancasi)
     try:
         ses = seslendir(metinler)
     except SesYok as e:

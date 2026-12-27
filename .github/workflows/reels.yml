@@ -1,7 +1,7 @@
 name: Gunun 3 haberi (Reels)
 
-# 19:00'da haber listesi hazirlanir; fotograflar panelden yuklenince video uretilir.
-# Instagram'a otomatik gonderim YOK: video ve aciklama Paylasim kutusuna duser.
+# 19:00'da otomatik Reels uretilip paylasilir; ayni 3 haber panele de yazilir.
+# Panelden fotograf yuklenirse ikinci bir video uretilir; o Instagram'a GONDERILMEZ.
 on:
   schedule:
     - cron: "0 16 * * *"   # 19:00 (TR)
@@ -11,7 +11,10 @@ on:
   workflow_dispatch:
     inputs:
       paylas:
-        description: "Kullanilmiyor (tetik.py uyumlulugu icin)"
+        description: "Instagram'a gonderilsin mi? (1 = evet, 0 = sadece hazirla)"
+        default: "1"
+      zorla:
+        description: "Bugun zaten paylasildiysa yine de paylas (1 = evet)"
         default: "0"
 
 permissions:
@@ -28,7 +31,7 @@ env:
 jobs:
   reels:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Diger fotograflarin yuklenmesini bekle
         if: github.event_name == 'push'
@@ -42,15 +45,42 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: sudo apt-get install -y -qq ffmpeg > /dev/null
-      - name: Haberleri hazirla / videoyu uret
+      - name: Otomatik Reels (haberleri sec, seslendir, videoyu uret)
+        if: github.event_name != 'push'
         env:
           GEMINI_KEY: ${{ secrets.GEMINI_KEY || secrets.GEMINI }}
-        run: python motor/reels_panel.py
-      - name: Sonucu depoya kaydet
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY || secrets.PIXABAY }}
+          PEXELS_KEY: ${{ secrets.PEXELS_KEY || secrets.PEXELS }}
+          SES_MOTORU: ${{ vars.SES_MOTORU || 'gemini' }}
+          ZORLA: ${{ inputs.zorla || '0' }}
+        run: python motor/reels.py
+      - name: Otomatik videoyu depoya kaydet
+        if: github.event_name != 'push'
         run: |
           git config user.name "cebimde-bot"
           git config user.email "cebimde-bot@users.noreply.github.com"
           git add cikti
+          git commit -m "Reels $(date +%F-%H%M)" || echo "degisiklik yok"
+          python motor/gityaz.py push
+          echo "COMMIT_SHA=$(git rev-parse HEAD)" >> $GITHUB_ENV
+      - name: Make uzerinden Reels olarak gonder
+        if: github.event_name != 'push'
+        env:
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_REELS_WEBHOOK_URL }}
+          MAKE_API_KEY: ${{ secrets.MAKE_API_KEY }}
+          PAYLAS: ${{ github.event_name == 'schedule' && (vars.REELS_PAYLAS == '0' && '0' || '1') || inputs.paylas }}
+        run: python motor/paylas.py cikti/son-reels.json
+      - name: Panel (liste / yuklenen fotograflarla video)
+        if: ${{ !cancelled() }}
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY || secrets.GEMINI }}
+        run: python motor/reels_panel.py
+      - name: Panel sonucunu depoya kaydet
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "cebimde-bot"
+          git config user.email "cebimde-bot@users.noreply.github.com"
+          git add cikti/manuel cikti/reels-*.mp4
           git diff --cached --quiet && exit 0
           git commit -m "Reels paneli $(date +%F-%H%M)"
           python motor/gityaz.py push
