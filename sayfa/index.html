@@ -49,6 +49,24 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
 .kaydir{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 14px 0}
 .kaydir img{flex:0 0 78%;scroll-snap-align:center;border-radius:16px;background:#dde8ee}
 .bar button.on-ilan{background:#fff;color:var(--koyu)}
+#rp{max-width:640px;margin:0 auto;padding:14px 12px 0}
+#rp .kart{padding:16px}
+#rp h2{font:700 20px/1.2 Poppins,sans-serif;margin:0}
+#rp .alt{color:var(--gri);font-size:14px;margin:4px 0 0}
+.adim{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin-top:12px;padding:10px;border:2px dashed #c3d6de;border-radius:16px;cursor:pointer}
+.adim.dolu{border-style:solid;border-color:var(--ok)}
+.adim.kapak{background:#fff4ec}
+.kutu{width:96px;height:128px;border-radius:12px;background:#e3eff4 center/cover;display:flex;align-items:center;justify-content:center;font-size:28px}
+.adim b{display:block;font-size:13px;color:var(--tur2)}
+.adim span{display:block;font-weight:600;line-height:1.35}
+.adim small{display:block;color:var(--gri);margin-top:4px}
+.adim input{display:none}
+#rp input[type=password]{width:100%;margin-top:12px;font:400 16px Inter,sans-serif;border:1px solid #cfdde4;border-radius:12px;padding:12px}
+#rp-gonder{width:100%;margin-top:12px;min-height:52px}
+#rp-gonder:disabled{opacity:.45}
+.durum{margin-top:12px;padding:10px 12px;border-radius:12px;background:#e3eff4;font-size:14px;font-weight:600}
+.durum.hata{background:#fdecec;color:#a11818}
+.durum.tamam{background:#e7f6ec;color:#11662f}
 </style>
 </head>
 <body>
@@ -62,6 +80,7 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
     <button id="f-ilan">+ İlan oluştur</button>
   </div>
 </header>
+<section id="rp" hidden></section>
 <main id="liste"><p class="bos">Gönderiler yükleniyor…</p></main>
 <main id="ilan" hidden>
   <div class="kart form">
@@ -356,6 +375,7 @@ async function ilanHazirla() {
 }
 function ilanModu(acik) {
   $("ilan").hidden = !acik; $("liste").hidden = acik;
+  $("rp").hidden = acik || !$("rp").innerHTML;
   $("f-ilan").classList.toggle("on-ilan", acik);
   if (acik) $("ozet").textContent = "Yeni ilan hazırla";
 }
@@ -366,7 +386,7 @@ $("i-uret").addEventListener("click", ilanHazirla);
 
 document.addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
-  if (t.id === "yenile") return yukle();
+  if (t.id === "yenile") { yukle(); return reelsYukle(); }
   if (t.id === "f-ilan") return ilanModu($("ilan").hidden);
   if (t.id === "f-bekleyen" || t.id === "f-hepsi") {
     filtre = t.id === "f-hepsi" ? "hepsi" : "bekleyen";
@@ -393,8 +413,142 @@ document.addEventListener("click", async e => {
   }
 });
 
+// ---------- Bugünün Reels'i ----------
+const YUKLEME = "https://cebimde-yukle.ceyhunakca10.workers.dev/";
+const API = `https://api.github.com/repos/${DEPO}/contents/cikti/manuel`;
+const rp = {tarih: "", veri: null, mevcut: {}, secilen: {}, durum: null, mesgul: false, bekleme: 0};
+const anahtarOku = () => { try { return localStorage.getItem("yuklemeAnahtari") || ""; } catch { return ""; } };
+const gunKodu = geri => new Date(Date.now() - geri * 864e5).toLocaleDateString("sv-SE", {timeZone: "Europe/Istanbul"}).replace(/-/g, "");
+
+async function reelsOku() {
+  for (const tarih of [gunKodu(0), gunKodu(1)]) {
+    const r = await fetch(`${API}/reels-${tarih}?ref=main&t=${Date.now()}`, {cache: "no-store"});
+    if (r.status === 404) continue;
+    if (!r.ok) throw new Error(r.status);
+    const dosyalar = Object.fromEntries((await r.json()).map(d => [d.name, d]));
+    if (!dosyalar["haberler.json"]) continue;
+    const al = async ad => dosyalar[ad] ? (await fetch(`${dosyalar[ad].download_url}?t=${dosyalar[ad].sha}`)).json() : null;
+    return {tarih, veri: await al("haberler.json"), durum: await al("durum.json"),
+      mevcut: Object.fromEntries([0, 1, 2, 3].filter(i => dosyalar[`haber-${i}.jpg`]).map(i => [i, `${dosyalar[`haber-${i}.jpg`].download_url}?t=${dosyalar[`haber-${i}.jpg`].sha}`]))};
+  }
+  return null;
+}
+
+async function reelsYukle() {
+  if (rp.mesgul) return;
+  try {
+    const y = await reelsOku();
+    if (rp.mesgul) return;
+    if (y) {
+      if (y.tarih !== rp.tarih) rp.secilen = {};
+      Object.assign(rp, y);
+    } else rp.veri = null;
+    reelsCiz();
+    if (rp.durum && rp.bekleme && rp.durum.imza !== rp.eskiImza) { rp.bekleme = 0; reelsCiz(); yukle(); }
+  } catch { /* bağlantı yoksa mevcut ekran kalır */ }
+}
+
+function reelsMesaji() {
+  if (rp.bekleme && Date.now() - rp.bekleme < 15 * 60000) return ["", "⏳ Reels hazırlanıyor. Yaklaşık 5 dakika sürer, hazır olunca aşağıda çıkacak."];
+  if (rp.durum?.durum === "hazir") return ["tamam", "✅ Reels hazır. Aşağıdaki listeden indirip paylaş. Fotoğraf değiştirirsen yeniden üretilir."];
+  if (rp.durum?.durum === "hata") return ["hata", rp.durum.mesaj];
+  return null;
+}
+
+function reelsCiz() {
+  const kutu = $("rp");
+  kutu.hidden = !$("ilan").hidden;
+  if (!rp.veri) {
+    kutu.innerHTML = `<div class="kart"><h2>🎬 Bugünün Reels'i</h2><p class="alt">Günün 3 haberi saat 19:00'da burada olacak.</p></div>`;
+    return;
+  }
+  const h = rp.veri.haberler;
+  const adimlar = [{ust: "KAPAK (HOOK) FOTOĞRAFI", yazi: rp.veri.kanca, alt: "Videonun ilk karesi. En çarpıcı fotoğrafı seç."},
+    ...h.map((x, i) => ({ust: `${i + 1}. HABER`, yazi: x.baslik, alt: `${x.kaynak}${x.ilce ? " · " + x.ilce : ""}`}))];
+  const dolu = [0, 1, 2, 3].filter(i => rp.secilen[i] || rp.mevcut[i]).length;
+  const yeni = Object.keys(rp.secilen).length;
+  const m = reelsMesaji();
+  const sifre = $("rp-sifre")?.value ?? anahtarOku();
+  kutu.innerHTML = `<div class="kart"><h2>🎬 Bugünün Reels'i</h2>
+    <p class="alt">4 fotoğraf seç, sonra gönder. Dikey fotoğraflar en iyi sonucu verir.</p>
+    ${adimlar.map((a, i) => {
+      const src = rp.secilen[i]?.onizle || rp.mevcut[i];
+      return `<label class="adim${src ? " dolu" : ""}${i ? "" : " kapak"}">
+        <div class="kutu" ${src ? `style="background-image:url('${esc(src)}')"` : ""}>${src ? "" : "📷"}</div>
+        <div><b>${a.ust}</b><span>${esc(a.yazi)}</span><small>${esc(a.alt)}</small><small>${src ? "✓ Değiştirmek için dokun" : "Fotoğraf seçmek için dokun"}</small></div>
+        <input type="file" accept="image/*" data-sira="${i}"></label>`;
+    }).join("")}
+    <input type="password" id="rp-sifre" placeholder="Yükleme şifresi (bir kez yazman yeter)" autocomplete="current-password" value="${esc(sifre)}">
+    <button class="ana" id="rp-gonder" ${dolu < 4 || rp.mesgul || (!yeni && m && m[0] !== "hata") ? "disabled" : ""}>${dolu < 4 ? `Fotoğraflar: ${dolu}/4` : "Gönder ve Reels'i oluştur"}</button>
+    ${m ? `<div class="durum ${m[0]}">${esc(m[1])}</div>` : ""}</div>`;
+}
+
+async function kucult(dosya) {
+  // Telefon fotoğrafını küçültür (yön bilgisi korunur), JPEG yapar
+  const resim = await createImageBitmap(dosya, {imageOrientation: "from-image"});
+  const oran = Math.min(1, 2000 / Math.max(resim.width, resim.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(resim.width * oran); c.height = Math.round(resim.height * oran);
+  c.getContext("2d").drawImage(resim, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.86);
+}
+
+async function reelsGonder() {
+  const sifre = $("rp-sifre").value.trim();
+  if (!sifre) return bildir("Yükleme şifresini yaz");
+  // Hiç yeni seçim yoksa (hata sonrası tekrar) kapağı yeniden göndermek üretimi tetikler
+  rp.mesgul = true;
+  const dugme = $("rp-gonder");
+  dugme.disabled = true;
+  try {
+    let liste = Object.keys(rp.secilen).map(Number);
+    if (!liste.length) {
+      const b = await (await fetch(rp.mevcut[0])).blob();
+      let veriUrl = await kucult(b);
+      const c = await createImageBitmap(await (await fetch(veriUrl)).blob());
+      const t = document.createElement("canvas"); t.width = c.width; t.height = c.height;
+      t.getContext("2d").drawImage(c, 0, 0);
+      rp.secilen[0] = {onizle: rp.mevcut[0], veri: t.toDataURL("image/jpeg", 0.8 + Math.random() * 0.05)};
+      liste = [0];
+    }
+    for (let n = 0; n < liste.length; n++) {
+      const i = liste[n];
+      dugme.textContent = `Gönderiliyor… ${n + 1}/${liste.length}`;
+      const r = await fetch(YUKLEME, {method: "POST",
+        headers: {"Content-Type": "application/json", "X-Anahtar": encodeURIComponent(sifre)},
+        body: JSON.stringify({tarih: rp.tarih, sira: i, icerik: rp.secilen[i].veri.split(",")[1]})});
+      const c = await r.json().catch(() => ({}));
+      if (!r.ok || !c.tamam) throw new Error(c.hata || "Gönderilemedi");
+      rp.mevcut[i] = rp.secilen[i].onizle;
+      delete rp.secilen[i];
+    }
+    try { localStorage.setItem("yuklemeAnahtari", sifre); } catch {}
+    rp.eskiImza = rp.durum?.imza;
+    rp.bekleme = Date.now();
+    bildir("Fotoğraflar gönderildi");
+  } catch (e) {
+    bildir(e.message === "Failed to fetch" ? "Bağlantı kurulamadı, tekrar dene" : e.message);
+  } finally {
+    rp.mesgul = false;
+    reelsCiz();
+  }
+}
+
+document.addEventListener("change", async e => {
+  const g = e.target.closest("#rp input[type=file]"); if (!g || !g.files[0]) return;
+  try {
+    const veri = await kucult(g.files[0]);
+    rp.secilen[g.dataset.sira] = {veri, onizle: veri};
+    reelsCiz();
+  } catch { bildir("Bu fotoğraf açılamadı, başka bir tane seç"); }
+});
+document.addEventListener("click", e => { if (e.target.closest("#rp-gonder")) reelsGonder(); });
+
 yukle();
+reelsYukle();
 setInterval(yukle, 180000);
+// Video beklenirken dakikada bir bakılır (GitHub'ın saatlik istek sınırını aşmamak için)
+setInterval(() => { if (rp.bekleme) reelsYukle(); }, 60000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
