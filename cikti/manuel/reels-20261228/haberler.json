@@ -1,0 +1,49 @@
+{
+ "tarih": "20261228",
+ "hazirlandi": "2026-12-28T19:02:08+03:00",
+ "kanca": "29 Aralık'ta Antalya'da elektrik kesintisi",
+ "haberler": [
+  {
+   "baslik": "Kepez'de minik güreşçilere yeni salon",
+   "seslendirme": "Kepez'deki Şehit Metin Darbaş Ortaokulunda yeni güreş salonu açıldı. Başpehlivanlar törende öğrencilerle buluştu.",
+   "kategori": "Eğitim",
+   "ilce": "Kepez",
+   "vurgu": {
+    "deger": "Şehit Metin Darbaş",
+    "etiket": "yeni salon açılan okul"
+   },
+   "kaynak": "Akdeniz Gazetesi",
+   "adres": "https://www.akdenizgazetesi.com/antalyada-minik-gurescilerin-okuluna-gures-salonu-acildi",
+   "orijinal": "Antalya’da Minik Güreşçilerin Okuluna Güreş Salonu Açıldı",
+   "temsili": false
+  },
+  {
+   "baslik": "28 Aralık'ta binaya akın ettiler",
+   "seslendirme": "Yirmi sekiz Aralık'ta araçlarına haciz mesajı gelen yüzlerce kişi belediyeye akın etti. Hatanın teknik bir aksaklıktan kaynaklandığı açıklandı.",
+   "kategori": "Belediye",
+   "ilce": "Döşemealtı",
+   "vurgu": {
+    "deger": "28 Aralık 2026",
+    "etiket": "olay tarihi"
+   },
+   "kaynak": "Antalya Gündem Gazetesi",
+   "adres": "https://www.antalyagundem.com.tr/antalyada-haciz-mesaji-panigi-yuzlerce-vatandas-belediyeye-akin-etti",
+   "orijinal": "Antalya’da haciz mesajı paniği! Yüzlerce vatandaş belediyeye akın etti",
+   "temsili": false
+  },
+  {
+   "baslik": "29 Aralık'ta Antalya'da elektrik kesintisi",
+   "seslendirme": "Antalya'da dokuz ilçede bakım ve yatırım çalışmaları nedeniyle yirmi dokuz Aralık'ta elektrik kesintisi yapılacak. Kesintiler sabah saatlerinde başlayıp gün içinde farklı saatlerde sona erecek.",
+   "kategori": "Gündem",
+   "ilce": "Aksu",
+   "vurgu": {
+    "deger": "9 ilçede",
+    "etiket": "etkilenen bölge sayısı"
+   },
+   "kaynak": "Antalya Ekspres",
+   "adres": "https://www.antalyaekspres.com.tr/28-aralikta-elektrik-kesintisi-yapilacak-ilceler",
+   "orijinal": "28 Aralık’ta elektrik kesintisi yapılacak ilçeler",
+   "temsili": false
+  }
+ ]
+}
