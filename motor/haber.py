@@ -79,7 +79,7 @@ def durum_yaz(d):
     (DURUM / "haber.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def haberleri_topla(gorulen, saat=8, rss=None):
+def haberleri_topla(gorulen, saat=8, rss=None, adet=40):
     for deneme in range(3):
         r = requests.get(rss or RSS, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
         if r.status_code < 500:
@@ -108,7 +108,7 @@ def haberleri_topla(gorulen, saat=8, rss=None):
         haberler.append({"id": k, "baslik": baslik, "kaynak": kaynak, "link": item.findtext("link", ""),
                          "zaman": zaman.isoformat()})
     haberler.sort(key=lambda h: h["zaman"], reverse=True)
-    return haberler[:40]
+    return haberler[:adet]
 
 
 def sec(haberler, son_paylasilanlar):

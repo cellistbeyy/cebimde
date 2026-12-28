@@ -41,7 +41,7 @@ def otomatik_acik():
 
 def topla():
     # Günün özeti: son 8 saat yerine bütün gün (20 saat)
-    return haber.haberleri_topla({}, saat=20)
+    return haber.haberleri_topla({}, saat=20, adet=100)
 
 
 def _kelimeler(t):
@@ -54,14 +54,23 @@ def benzer(a, b):
     return bool(ka and kb) and len(ka & kb) / min(len(ka), len(kb)) >= 0.5
 
 
+def kaynak_sayisi(h, haberler):
+    """Aynı olayı kaç farklı kaynak yazmış (önem göstergesi)."""
+    return len({x["kaynak"] for x in haberler if x is h or benzer(h["baslik"], x["baslik"])})
+
+
 def sec(haberler):
-    liste = "\n".join(f"{i}. {h['baslik']} ({h['kaynak']})" for i, h in enumerate(haberler))
+    liste = "\n".join(f"{i}. {h['baslik']} ({h['kaynak']}; {kaynak_sayisi(h, haberler)} kaynak yazdı)"
+                      for i, h in enumerate(haberler))
     istem = f"""Sen "Antalya Cebimde" sayfasının editörüsün. Akşam yayınlanacak "Günün 3 Haberi" videosu için bugünün en önemli/en çok konuşulacak 3 Antalya haberini seç.
 Kurallar: Antalya'yı doğrudan ilgilendirsin; AYNI OLAYI anlatan farklı kaynaklardan başlıkları ASLA birlikte seçme; birbirinden farklı konular olsun (üçü de kaza olmasın); reklam, köşe yazısı, magazin dedikodusu olmasın; kanlı/şiddet ayrıntısı ön planda olan haberleri seçme.
+ÖNEM SIRASI (yukarıdaki önce gelir): 1) afet, fırtına, sel, yangın, deprem, büyük kaza 2) çok kişiyi etkileyen olay ve kararlar (su, ulaşım, yol, zam, ücret, okul, sağlık) 3) büyük yatırım, turizm, ekonomi gelişmesi 4) şehirde herkesin konuştuğu ilginç olay.
+"Kaç kaynak yazdı" sayısı yüksek olan daha önemlidir.
+SEÇME: açılış/tören, kurum ziyareti, başkanların kutlama ve demeçleri, küçük çaplı spor ve okul etkinliği, planlı elektrik kesintisi ve nöbetçi eczane duyurusu (bunların ayrı gönderisi var).
 Başlıklar:
 {liste}
 JSON: {{"secimler": [sayı, sayı, sayı, yedek, yedek, yedek, yedek]}}  (önem sırasıyla, 3 ana + 4 yedek)"""
-    cevap = json_uret(istem, hafif=True)
+    cevap = json_uret(istem)
     print("Seçim cevabı:", str(cevap)[:300])
     ham = cevap.get("secimler") or cevap.get("_liste") or next((v for v in cevap.values() if isinstance(v, list)), [])
     if not ham:   # hafif model boş döndüyse Groq'a sor
@@ -89,16 +98,19 @@ Kurallar:
 - Sıradan kişilerin adını yazma; suç haberlerinde "şüpheli", "iddiaya göre" kullan; kanlı ayrıntı verme.
 - Emin değilsen ya da reklamsa "uygun": false.
 {kanca.KURALLAR}
+Başlık tek başına anlaşılmalı: NE olduğunu ve neyle ilgili olduğunu söyle ("binaya akın ettiler" gibi belirsiz ifade YASAK; "Haciz mesajı alan yüzlerce kişi belediyeye koştu" gibi yaz). Başlığa tarihle başlama.
 Ekran başlığı için şu kalıplardan habere uyan 3 FARKLI aday yaz:
 {kanca.FORMULLER}
 Seslendirmede "Bugün", "Bu haberde" gibi dolgu girişler yok; doğrudan olayla başla.
 Başlık: {h['baslik']}
 Metin:
-{metin[:5000]}
+{metin[:9000]}
 JSON:
 {{"uygun": true/false,
  "basliklar": [{{"formul": "kalıp adı", "metin": "ekranda görünecek, en fazla 55 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
  "baslik": "adaylardan en iyisi",
+ "detay": "editör için 3-4 cümle: ne oldu, nerede, hangi kurum/bina, kaç kişi, neden; metinde yazan somut bilgiler, sayıları kendin sayma ya da tahmin etme",
+ "gorsel_fikri": "editörün kapak/fotoğraf hazırlaması için Türkçe 1-2 cümle: ekranda ne görünmeli (yer, nesne, sahne) ve üstüne hangi kısa yazı",
  "seslendirme": "spikerin okuyacağı 2 kısa cümle, toplam 12-16 kelime, en önemli bilgi ilk cümlede, konuşma dilinde akıcı Türkçe; rakamları okunuşlarıyla yaz (ör. 'on milyon lira')",
  "kategori": "{'/'.join(KATEGORILER)} içinden biri",
  "ilce": "{', '.join(ILCELER)} içinden biri ya da boş",

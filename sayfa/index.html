@@ -66,6 +66,7 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
 .adim span{display:block;font-weight:600;line-height:1.35}
 .adim small{display:block;color:var(--gri);margin-top:4px}
 .adim input{display:none}
+.adim .detay{display:block;margin:8px 0 0;font-size:14px;line-height:1.4}
 #rp input[type=password]{width:100%;margin-top:12px;font:400 16px Inter,sans-serif;border:1px solid #cfdde4;border-radius:12px;padding:12px}
 #rp-gonder{width:100%;margin-top:12px;min-height:52px}
 #rp-gonder:disabled{opacity:.45}
@@ -525,8 +526,8 @@ function reelsCiz() {
     return;
   }
   const h = rp.veri.haberler;
-  const adimlar = [{ust: "KAPAK (HOOK) FOTOĞRAFI", yazi: rp.veri.kanca, alt: "Videonun ilk karesi. En çarpıcı fotoğrafı seç."},
-    ...h.map((x, i) => ({ust: `${i + 1}. HABER`, yazi: x.baslik, alt: `${x.kaynak}${x.ilce ? " · " + x.ilce : ""}`}))];
+  const adimlar = [{ust: "KAPAK (HOOK) FOTOĞRAFI", yazi: rp.veri.kanca, alt: "Videonun ilk karesi. En çarpıcı fotoğrafı seç.", fikir: h[h.length - 1]?.gorsel_fikri},
+    ...h.map((x, i) => ({ust: `${i + 1}. HABER`, yazi: x.baslik, alt: `${x.kaynak}${x.ilce ? " · " + x.ilce : ""}`, detay: x.detay || x.seslendirme, fikir: x.gorsel_fikri, adres: x.adres}))];
   const dolu = [0, 1, 2, 3].filter(i => fotolar(i).length).length;
   const yeni = Object.values(rp.secilen).filter(x => x.length).length;
   const m = reelsMesaji();
@@ -537,6 +538,8 @@ function reelsCiz() {
       const liste = fotolar(i), arti = i ? liste.length < EN_FAZLA : true;
       return `<div class="adim${liste.length ? " dolu" : ""}${i ? "" : " kapak"}">
         <b>${a.ust}</b><span>${esc(a.yazi)}</span><small>${esc(a.alt)}</small>
+        ${a.detay ? `<p class="detay">${esc(a.detay)}</p>` : ""}${a.fikir ? `<p class="detay">💡 ${esc(a.fikir)}</p>` : ""}
+        ${/^https?:\/\//.test(a.adres || "") ? `<a class="detay" href="${esc(a.adres)}" target="_blank" rel="noopener">🔗 Haberin tamamını oku</a>` : ""}
         <div class="resimler">
           ${liste.map((src, n) => `<div class="kutu" style="background-image:url('${esc(src)}')">${i ? `<i>${n + 1}</i>` : ""}<button class="sil" data-sira="${i}" data-n="${n}" aria-label="Fotoğrafı kaldır">✕</button></div>`).join("")}
           ${arti ? `<label class="arti">${!i && liste.length ? "⟳" : "+"}<small>${!i && liste.length ? "Değiştir" : "Fotoğraf"}</small><input type="file" accept="image/*" data-sira="${i}"${i ? " multiple" : ""}></label>` : ""}

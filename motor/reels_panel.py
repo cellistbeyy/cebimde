@@ -15,7 +15,6 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gecmis  # noqa: E402
 import haber  # noqa: E402
 import kanca  # noqa: E402
 import reels  # noqa: E402
@@ -56,7 +55,7 @@ def haberleri_sec(simdi):
     """Günün en önemli 3 haberi; en etkili olan sonda (videodaki sıra ile aynı)."""
     dunku = onceki_basliklar(simdi)
     adaylar = [h for h in reels.topla()
-               if not gecmis.tekrar_bul(h["baslik"], link=h.get("link"))
+               if not re.search(r"elektrik kesinti|nöbetçi eczane", h["baslik"], re.I)
                and not any(reels.benzer(h["baslik"], d) for d in dunku)]
     print(f"{len(adaylar)} aday başlık")
     if len(adaylar) < 3:
@@ -81,11 +80,14 @@ def haberleri_sec(simdi):
         if any(reels.benzer(icerik["baslik"], x["baslik"]) for x in secilen):
             continue
         adaylar_b = [b.get("metin", "") for b in icerik.get("basliklar") or [] if isinstance(b, dict)]
-        baslik = kanca.en_iyi([b for b in adaylar_b if 0 < len(b) <= 70], icerik["baslik"])
+        uygunlar = [b for b in adaylar_b + [icerik["baslik"]] if 0 < len(b) <= 70 and kanca.anlamli(b)]
+        baslik = kanca.en_iyi(uygunlar) or h["baslik"]
         secilen.append({"baslik": (baslik or icerik["baslik"])[:70], "seslendirme": icerik["seslendirme"].strip(),
                         "kategori": icerik.get("kategori") or "", "ilce": icerik.get("ilce") or "",
                         "vurgu": icerik.get("vurgu") or {}, "kaynak": h["kaynak"], "adres": adres,
-                        "orijinal": h["baslik"], "temsili": False})
+                        "orijinal": h["baslik"], "temsili": False,
+                        "detay": str(icerik.get("detay") or "").strip(),
+                        "gorsel_fikri": str(icerik.get("gorsel_fikri") or "").strip()})
         print("Seçildi:", secilen[-1]["baslik"])
     return reels_video.etkili_sona(secilen) if len(secilen) == 3 else []
 
