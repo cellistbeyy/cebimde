@@ -1,1 +1,159 @@
-{"paylas": false, "neden": "bug\u00fcn zaten payla\u015f\u0131ld\u0131"}
+{
+  "tarih": "2026-12-28",
+  "kayit_sayisi": 10,
+  "kayitlar": [
+    {
+      "ilce": "Gündoğmuş",
+      "mahalleler": [
+        "Akyar",
+        "Balkaya",
+        "Bedan",
+        "Çamlıalan",
+        "Çayırözü",
+        "Çiçekoluk",
+        "Eskibağ",
+        "Güneyyaka",
+        "Kalecik",
+        "Karabul",
+        "Karadere",
+        "Karaköy",
+        "Kayabükü",
+        "Kozağacı",
+        "Köprülü",
+        "Narağacı",
+        "Ortaköy",
+        "Pembelik",
+        "Rasih Kaplan",
+        "Senir",
+        "Serinyaka",
+        "Umıtlı Yaylası",
+        "Yeniköy"
+      ],
+      "bas": "09:12",
+      "bit": "16:00",
+      "saat": "09:12 – 16:00"
+    },
+    {
+      "ilce": "Alanya",
+      "mahalleler": [
+        "Alacami",
+        "Aliefendi",
+        "Başköy",
+        "Beldibi",
+        "Beyreli",
+        "Çamlıca",
+        "Demirtaş",
+        "Fakırcalı",
+        "İsbatlı",
+        "İshaklı",
+        "Kargıcak",
+        "Kocaoğlanlı",
+        "Mahmutlar",
+        "Mahmutlar Yaylası",
+        "Sapadere",
+        "Sekili Yaylası",
+        "Şıhlar",
+        "Tırılar",
+        "Uğrak",
+        "Yaylakonak",
+        "Yeşilöz"
+      ],
+      "bas": "09:02",
+      "bit": "16:00",
+      "saat": "09:02 – 16:00"
+    },
+    {
+      "ilce": "Serik",
+      "mahalleler": [
+        "Akbaş",
+        "Akçaalan",
+        "Bucakköy",
+        "Deniztepesi",
+        "Karataş",
+        "Sarıabalı"
+      ],
+      "bas": "08:33",
+      "bit": "16:30",
+      "saat": "08:33 – 16:30"
+    },
+    {
+      "ilce": "Gazipaşa",
+      "mahalleler": [
+        "Gazi",
+        "Kahyalar",
+        "Karatepe",
+        "Şahinler"
+      ],
+      "bas": "09:14",
+      "bit": "15:30",
+      "saat": "09:14 – 15:30"
+    },
+    {
+      "ilce": "Kepez",
+      "mahalleler": [
+        "Altıayak",
+        "Gaziler",
+        "Sütçüler",
+        "Varsak Menderes"
+      ],
+      "bas": "09:03",
+      "bit": "16:00",
+      "saat": "09:03 – 16:00"
+    },
+    {
+      "ilce": "Aksu",
+      "mahalleler": [
+        "Kemerağzı",
+        "Kurşunlu",
+        "Topallı"
+      ],
+      "bas": "09:15",
+      "bit": "16:00",
+      "saat": "09:15 – 16:00"
+    },
+    {
+      "ilce": "Kumluca",
+      "mahalleler": [
+        "Erentepe",
+        "Mavikent"
+      ],
+      "bas": "09:20",
+      "bit": "16:00",
+      "saat": "09:20 – 16:00"
+    },
+    {
+      "ilce": "Kaş",
+      "mahalleler": [
+        "Gelemiş",
+        "Uğrar"
+      ],
+      "bas": "09:33",
+      "bit": "16:30",
+      "saat": "09:33 – 16:30"
+    },
+    {
+      "ilce": "Manavgat",
+      "mahalleler": [
+        "Sağırin"
+      ],
+      "bas": "09:33",
+      "bit": "16:30",
+      "saat": "09:33 – 16:30"
+    },
+    {
+      "ilce": "Kemer",
+      "mahalleler": [
+        "Tekirova"
+      ],
+      "bas": "09:04",
+      "bit": "13:00",
+      "saat": "09:04 – 13:00"
+    }
+  ],
+  "paylas": true,
+  "gunluk": "elektrik",
+  "dosya": "cikti/elektrik-2026-12-28.jpg",
+  "photo_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/elektrik-2026-12-28.jpg",
+  "story_url": "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/elektrik-2026-12-28-hikaye.jpg",
+  "caption": "⚡ Antalya elektrik kesintisi, 28 Aralık Pazartesi: Gündoğmuş, Alanya, Serik, Gazipaşa, Kepez, Aksu ve diğerleri. Saatler ve mahalleler aşağıda 👇\n📩 Mahallende kesinti varsa komşuna, ailene gönder; bilmeyen kalmasın.\n\nAEDAŞ'ın planlı bakım verisine göre bugün kesinti olan bölgeler ve elektriklerin geleceği saatler:\n\n📍 Gündoğmuş (09:12–16:00): Akyar, Balkaya, Bedan, Çamlıalan, Çayırözü, Çiçekoluk, Eskibağ, Güneyyaka, Kalecik, Karabul, Karadere, Karaköy, Kayabükü, Kozağacı, Köprülü, Narağacı, Ortaköy, Pembelik, Rasih Kaplan, Senir, Serinyaka, Umıtlı Yaylası, Yeniköy\n📍 Alanya (09:02–16:00): Alacami, Aliefendi, Başköy, Beldibi, Beyreli, Çamlıca, Demirtaş, Fakırcalı, İsbatlı, İshaklı, Kargıcak, Kocaoğlanlı, Mahmutlar, Mahmutlar Yaylası, Sapadere, Sekili Yaylası, Şıhlar, Tırılar, Uğrak, Yaylakonak, Yeşilöz\n📍 Serik (08:33–16:30): Akbaş, Akçaalan, Bucakköy, Deniztepesi, Karataş, Sarıabalı\n📍 Gazipaşa (09:14–15:30): Gazi, Kahyalar, Karatepe, Şahinler\n📍 Kepez (09:03–16:00): Altıayak, Gaziler, Sütçüler, Varsak Menderes\n📍 Aksu (09:15–16:00): Kemerağzı, Kurşunlu, Topallı\n📍 Kumluca (09:20–16:00): Erentepe, Mavikent\n📍 Kaş (09:33–16:30): Gelemiş, Uğrar\n📍 Manavgat (09:33–16:30): Sağırin\n📍 Kemer (09:04–13:00): Tekirova\n\nSaatler tahminidir, çalışma erken biterse elektrik daha önce gelebilir. Arıza bildirimi: ALO 186\n\n⏰ Her sabah güncel kesinti listesi burada. Kaçırmamak için takip et 📍\n\n#antalya #elektrikkesintisi #antalyaelektrikkesintisi #aedas #antalyacebimde"
+}
