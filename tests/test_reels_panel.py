@@ -28,9 +28,10 @@ class Panel(unittest.TestCase):
     def liste(self):
         p._yaz_json(self.klasor / "haberler.json", {"tarih": "20261227", "kanca": "Başlık 3", "haberler": HABERLER})
 
-    def foto(self, adet=4, veri=b"x"):
+    def foto(self, adet=4, ton=10):
+        from PIL import Image
         for i in range(adet):
-            (self.klasor / f"haber-{i}.jpg").write_bytes(veri + bytes([i]))
+            Image.new("RGB", (40, 60), (ton, i * 50, 0)).save(self.klasor / f"haber-{i}.jpg")
 
     def test_19dan_once_liste_hazirlanmaz(self):
         with mock.patch.object(p, "haberleri_sec") as sec:
@@ -61,7 +62,7 @@ class Panel(unittest.TestCase):
             kw = uret.call_args.kwargs
             self.assertTrue(kw["kapak_foto"].endswith("haber-0.jpg"))
             self.assertEqual([Path(f[0]).name for f in uret.call_args.args[2]], ["haber-1.jpg", "haber-2.jpg", "haber-3.jpg"])
-            self.foto(veri=b"y")
+            self.foto(ton=200)
             self.assertTrue(p.uret(AKSAM.replace(minute=30)))
         kayitlar = sorted((p.MANUEL).glob("*-reels.json"))
         self.assertEqual(len(kayitlar), 2)

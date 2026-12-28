@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -177,8 +178,10 @@ def uret(simdi):
     dosya = f"reels-{veri['tarih']}-{simdi:%H%M%S}.mp4"
     try:
         ses = seslendir(metinler)
-        reels_video.uret(tarih, haberler, [[str(y)] for y in yollar[1:]], ses, metinler, CIKTI / dosya,
-                         ekran_kancasi=veri["kanca"][:60], kapak_foto=str(yollar[0]))
+        with tempfile.TemporaryDirectory() as gecici:
+            fotolar = [reels_video.serit_ac(y, gecici) for y in yollar[1:]]
+            reels_video.uret(tarih, [{**h, "esit": True} for h in haberler], fotolar, ses, metinler, CIKTI / dosya,
+                             ekran_kancasi=veri["kanca"][:60], kapak_foto=reels_video.serit_ac(yollar[0], gecici)[0])
     except SesYok as e:
         print("Ses alınamadı:", e)
         _yaz_json(durum_yolu, {"imza": yeni, "durum": "hata",

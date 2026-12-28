@@ -113,12 +113,29 @@ def pin_katmani(ilce):
 # şeridi) ve sağdaki ~230 px (beğeni/yorum düğmeleri) arayüzün altında kalır. Yazılar bu kutunun içinde.
 SZ_UST, SZ_ALT, SZ_SOL, SZ_SAG = 240, 1470, 70, VW - 120
 SZ_GEN = SZ_SAG - SZ_SOL
+# Panelden bir habere birden fazla fotoğraf: tek dosyada alt alta dizilmiş kareler (1242x2208 x adet)
+KARE_G, KARE_Y = 1242, 2208
+GECIS_SN = 0.3
 GORSEL_DEGISIM_SN = 3.0   # görüntü yaklaşık her 3 sn'de değişir (izleyici sabit karede kaçıyor)
 
 
 def gorsel_sayisi(sure):
     """Haber süresine göre görsel vuruşu sayısı: ~3 sn'de bir değişim, en az 3 vuruş."""
     return max(3, round(sure / GORSEL_DEGISIM_SN))
+
+
+def serit_ac(yol, klasor):
+    """Panelden gelen şeridi ayrı fotoğraflara böler; tek fotoğrafsa yolu olduğu gibi döndürür."""
+    with Image.open(yol) as im:
+        adet = im.height // KARE_Y
+        if im.width != KARE_G or im.height % KARE_Y or adet < 2:
+            return [str(yol)]
+        parcalar = []
+        for i in range(adet):
+            hedef = Path(klasor) / f"{Path(yol).stem}-{i}.jpg"
+            im.crop((0, i * KARE_Y, KARE_G, (i + 1) * KARE_Y)).convert("RGB").save(hedef, quality=92)
+            parcalar.append(str(hedef))
+    return parcalar
 
 
 def kapla(img, gen, yuk):
@@ -218,6 +235,7 @@ class Giris:
 class Haber:
     def __init__(self, sira, toplam, h, fotolar, sure_sn, ses_metni):
         self.sure, self.sira, self.toplam, self.h = sure_sn, sira, toplam, h
+        self.esit = False
         fotolar = [x for x in (fotolar or []) if x]
         bw, bh = int(VW * 1.15), int(VH * 1.15)
         if fotolar:
@@ -228,7 +246,9 @@ class Haber:
                 im_ = ImageEnhance.Color(im_).enhance(1.18)
                 return Image.blend(im_, Image.new("RGB", (bw, bh), KIRMIZI), 0.05)
             self.gorseller = [_canli(x) for x in fotolar]
-            while len(self.gorseller) < 3:   # 3'ten az bulunduysa aynı görsel farklı hareketle tekrar
+            # kullanıcının seçtiği birden fazla fotoğraf: her biri bir kez, süre eşit bölünür
+            self.esit = bool(h.get("esit")) and len(fotolar) > 1
+            while not self.esit and len(self.gorseller) < 3:   # 3'ten az bulunduysa aynı görsel farklı hareketle tekrar
                 self.gorseller.append(self.gorseller[len(self.gorseller) % len(fotolar)])
         else:
             self.gorseller = [_bos_zemin(bw, bh)]
@@ -315,11 +335,22 @@ class Haber:
 
     def _arka(self, t):
         # her ~3 sn'de bir görsel değişir (haber süresi 9 sn'den uzunsa görsel sayısı artar)
-        n = gorsel_sayisi(self.sure)
+        n = len(self.gorseller) if self.esit else gorsel_sayisi(self.sure)
         VURUS = self.sure / n
         vurus = min(n - 1, int(t // VURUS))
+        gecen = t - vurus * VURUS
+        kare = self._hareket(vurus, gecen / VURUS)
+        if not self.esit:
+            return kare, gecen < 0.12 and vurus > 0
+        if vurus > 0 and gecen < GECIS_SN:   # yeni fotoğraf sağdan/soldan kayarak gelir
+            x = int(VW * (1 - yumusak(gecen / GECIS_SN)))
+            alt = self._hareket(vurus - 1, 1.0)
+            alt.paste(kare, (x if vurus % 2 else -x, 0))
+            return alt, False
+        return kare, False
+
+    def _hareket(self, vurus, yerel):
         img = self.gorseller[vurus % len(self.gorseller)]
-        yerel = (t - vurus * VURUS) / VURUS
         bw, bh = img.size
         # her vuruşta farklı hareket: yakınlaş / uzaklaş / yana kay
         if vurus % 3 == 0:
@@ -332,7 +363,7 @@ class Haber:
         x0 = (bw - cw) / 2 + dx * bw
         y0 = (bh - ch) / 2
         x0 = max(0, min(bw - cw, x0))
-        return img.resize((VW, VH), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch)), (t - vurus * VURUS) < 0.12 and vurus > 0
+        return img.resize((VW, VH), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
 
     def kare(self, t):
         arka, flas = self._arka(t)

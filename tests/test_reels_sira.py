@@ -33,3 +33,24 @@ class EtkiliSona(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CokluFoto(unittest.TestCase):
+    def test_serit_ayrilir_ve_sure_esit_bolunur(self):
+        import tempfile
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            serit = Path(d) / "haber-1.jpg"
+            Image.new("RGB", (reels_video.KARE_G, reels_video.KARE_Y * 4), (10, 90, 60)).save(serit)
+            parcalar = reels_video.serit_ac(serit, d)
+            self.assertEqual(len(parcalar), 4)
+            tek = Path(d) / "tek.jpg"
+            Image.new("RGB", (800, 1200)).save(tek)
+            self.assertEqual(reels_video.serit_ac(tek, d), [str(tek)])
+            h = reels_video.Haber(1, 3, {"baslik": "Deneme", "kaynak": "AA", "esit": True}, parcalar, 6.0, "Deneme cümlesi.")
+            self.assertEqual(len(h.gorseller), 4)
+            istenen = []
+            h._hareket = lambda vurus, yerel: (istenen.append(vurus), Image.new("RGB", (reels_video.VW, reels_video.VH)))[1]
+            for t in (0.5, 2.0, 3.5, 5.0):
+                h._arka(t)
+            self.assertEqual(istenen, [0, 1, 2, 3])
