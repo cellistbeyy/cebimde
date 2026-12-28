@@ -1,10 +1,10 @@
 name: Gunun 3 haberi (Reels)
 
-# 19:00'da otomatik Reels uretilip paylasilir; ayni 3 haber panele de yazilir.
+# 18:00'de otomatik Reels uretilip paylasilir; ayni 3 haber panele de yazilir.
 # Panelden fotograf yuklenirse ikinci bir video uretilir; o Instagram'a GONDERILMEZ.
 on:
   schedule:
-    - cron: "0 16 * * *"   # 19:00 (TR)
+    - cron: "0 15 * * *"   # 18:00 (TR)
   push:
     branches: [main]
     paths: ["cikti/manuel/reels-*/haber-*.jpg"]

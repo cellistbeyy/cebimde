@@ -69,7 +69,7 @@ Kurallar: Antalya'yı doğrudan ilgilendirsin; AYNI OLAYI anlatan farklı kaynak
 SEÇME: açılış/tören, kurum ziyareti, başkanların kutlama ve demeçleri, küçük çaplı spor ve okul etkinliği, planlı elektrik kesintisi ve nöbetçi eczane duyurusu (bunların ayrı gönderisi var).
 Başlıklar:
 {liste}
-JSON: {{"secimler": [sayı, sayı, sayı, yedek, yedek, yedek, yedek]}}  (önem sırasıyla, 3 ana + 4 yedek)"""
+JSON: {{"secimler": [sayı, sayı, sayı, yedek, yedek, yedek, yedek]}}  (KESİN önem sırasıyla: ilk sayı günün EN önemli haberi; 3 ana + 4 yedek)"""
     cevap = json_uret(istem)
     print("Seçim cevabı:", str(cevap)[:300])
     ham = cevap.get("secimler") or cevap.get("_liste") or next((v for v in cevap.values() if isinstance(v, list)), [])
@@ -188,8 +188,8 @@ def main():
         return
 
     tarih = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
-    # En etkili haber sona; açılışta onun başlığı (merak uyandırır). Sıra: kanca -> tanıtım -> haberler -> slogan
-    secilen = reels_video.etkili_sona(secilen)
+    # En önemli haber sona (seçim önem sırasıyla gelir); açılışta onun başlığı. Sıra: kanca -> tanıtım -> haberler -> slogan
+    secilen = secilen[::-1]
     ekran_kancasi = secilen[-1]["baslik"][:60]
     metinler = [secilen[-1]["baslik"].rstrip(".!?") + ".", "Antalya cebinde, 30 saniyede günün 3 haberi."]
     metinler += [x["seslendirme"].strip() for x in secilen]

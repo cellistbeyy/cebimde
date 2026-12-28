@@ -461,7 +461,7 @@ async function anahtarDurumu() {
 function anahtarKarti() {
   const a = rp.otomatik;
   return `<div class="kart"><div class="anahtar"><div><b>Otomatik Reels paylaşımı: ${a === undefined ? "…" : a ? "AÇIK" : "KAPALI"}</b>
-    <small>${a ? "Her akşam 19:00'da Instagram'a kendiliğinden gider." : "Reels kendiliğinden paylaşılmaz. Diğer gönderiler etkilenmez."}</small></div>
+    <small>${a ? "Her akşam 18:00'de Instagram'a kendiliğinden gider." : "Reels kendiliğinden paylaşılmaz. Diğer gönderiler etkilenmez."}</small></div>
     <button id="rp-anahtar" class="${a ? "acik" : ""}"${a === undefined || rp.anahtarMesgul ? " disabled" : ""}>${rp.anahtarMesgul ? "…" : a ? "Kapat" : "Aç"}</button></div></div>`;
 }
 
@@ -522,7 +522,7 @@ function reelsCiz() {
   const kutu = $("rp");
   kutu.hidden = !$("ilan").hidden;
   if (!rp.veri) {
-    kutu.innerHTML = anahtarKarti() + `<div class="kart"><h2>🎬 Bugünün Reels'i</h2><p class="alt">Günün 3 haberi saat 19:00'da burada olacak.</p></div>`;
+    kutu.innerHTML = anahtarKarti() + `<div class="kart"><h2>🎬 Bugünün Reels'i</h2><p class="alt">Günün 3 haberi saat 18:00'de burada olacak.</p></div>`;
     return;
   }
   const h = rp.veri.haberler;

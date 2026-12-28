@@ -2,7 +2,7 @@
 Bu modül Instagram'a hiçbir şey göndermez; video ve açıklama Paylaşım kutusuna (cikti/manuel) düşer.
 
 Her çalıştırma aynı işi yapar (zamanlayıcı ve fotoğraf yüklemesi aynı komutu çağırır):
-  1. 19:00'dan sonra bugünün listesi yoksa hazırlar  -> cikti/manuel/reels-YYYYMMDD/haberler.json
+  1. 18:00'den sonra bugünün listesi yoksa hazırlar  -> cikti/manuel/reels-YYYYMMDD/haberler.json
   2. 4 fotoğraf (haber-0 kapak, haber-1..3) tamamsa videoyu üretir -> cikti/manuel/<zaman>-reels.json
 """
 import hashlib
@@ -27,7 +27,7 @@ TR = haber.TR
 KOK = Path(__file__).resolve().parent.parent
 CIKTI = KOK / "cikti"
 MANUEL = CIKTI / "manuel"
-HAZIRLIK_SAATI = 19
+HAZIRLIK_SAATI = 18
 
 
 def _yaz_json(yol, veri):
@@ -52,7 +52,7 @@ def onceki_basliklar(simdi):
 
 
 def haberleri_sec(simdi):
-    """Günün en önemli 3 haberi; en etkili olan sonda (videodaki sıra ile aynı)."""
+    """Günün en önemli 3 haberi; en önemlisi sonda (videodaki sıra ile aynı, kanca ondan)."""
     dunku = onceki_basliklar(simdi)
     adaylar = [h for h in reels.topla()
                if not re.search(r"elektrik kesinti|nöbetçi eczane", h["baslik"], re.I)
@@ -89,7 +89,8 @@ def haberleri_sec(simdi):
                         "detay": str(icerik.get("detay") or "").strip(),
                         "gorsel_fikri": str(icerik.get("gorsel_fikri") or "").strip()})
         print("Seçildi:", secilen[-1]["baslik"])
-    return reels_video.etkili_sona(secilen) if len(secilen) == 3 else []
+    # seçim önem sırasıyla geliyor; ters çevrilir: en önemli haber en sonda
+    return secilen[::-1] if len(secilen) == 3 else []
 
 
 def hazirla(simdi):

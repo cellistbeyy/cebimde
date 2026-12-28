@@ -29,7 +29,7 @@ if (s == 7 and simdi.minute >= 30) or s == 8:     # ~07:30 sabah trafik; olmazsa
 if (s == 17 and simdi.minute >= 30) or s == 18:   # ~17:30 akşam trafik; olmazsa 19:00'a kadar tekrar
     calisacak.append("trafik.yml")
     ekstra["trafik.yml"] = ["-f", "mod=aksam"]
-if s in (19, 20, 21, 22):    # ~19:40 hedef; Gemini hata verirse sonraki turlarda tekrar dener
+if s in (18, 19, 20, 21, 22):    # ~18:00 hedef; Gemini hata verirse sonraki turlarda tekrar dener
     calisacak.append("reels.yml")
 
 print(f"Saat {simdi:%H:%M} (TR) -> {calisacak or 'çalışacak bot yok'}")

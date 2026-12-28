@@ -33,9 +33,9 @@ class Panel(unittest.TestCase):
         for i in range(adet):
             Image.new("RGB", (40, 60), (ton, i * 50, 0)).save(self.klasor / f"haber-{i}.jpg")
 
-    def test_19dan_once_liste_hazirlanmaz(self):
+    def test_18den_once_liste_hazirlanmaz(self):
         with mock.patch.object(p, "haberleri_sec") as sec:
-            self.assertFalse(p.hazirla(AKSAM.replace(hour=18)))
+            self.assertFalse(p.hazirla(AKSAM.replace(hour=17)))
             sec.assert_not_called()
 
     def test_liste_bir_kez_hazirlanir_kanca_son_haber(self):
