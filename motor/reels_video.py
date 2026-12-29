@@ -172,63 +172,118 @@ def kart(no, h, foto, gen=SZ_GEN, yuk=220):
 
 
 class Giris:
-    """İlk kare = kapak. 1. haberin fotoğrafı tam ekran, ortada dev kanca yazısı. 0. saniyeden tam görünür;
-    Reels kapağı da bu kare olur (profil ızgarasında boş kutu görünmez)."""
+    """İlk ekran (kanca). Kelimeler sesle birlikte tek tek vurur, fotoğraf her vuruşta yaklaşır, bantlar akar.
+    İlk karede yazının tamamı görünür (Reels kapağı / profil ızgarası boş kalmasın). Yazı alt yarıdadır: kapağın
+    üst kısmındaki görsel açık kalır."""
 
     def __init__(self, tarih, sure_sn, haberler, fotolar, ekran_kancasi):
         from PIL import ImageEnhance
         self.sure = sure_sn
-        bw, bh = int(VW * 1.12), int(VH * 1.12)
+        bw, bh = int(VW * 1.3), int(VH * 1.3)
         foto = fotolar[0] if fotolar else None
         if foto:
             z = kapla(Image.open(foto).convert("RGB"), bw, bh)
-            z = ImageEnhance.Color(ImageEnhance.Contrast(z).enhance(1.12)).enhance(1.2)
+            z = ImageEnhance.Color(ImageEnhance.Contrast(z).enhance(1.18)).enhance(1.3)
         else:
             z = _bos_zemin(bw, bh)
-        # okunurluk için ortası koyu, kenarlar fotoğraf
         g = Image.new("L", (1, bh))
-        for yy in range(bh):
-            t = yy / bh
-            g.putpixel((0, yy), int(255 * (0.22 + 0.30 * math.exp(-((t - 0.64) / 0.20) ** 2))))
-        kat = Image.new("RGB", (bw, bh), (12, 6, 10))
-        self.zemin = Image.composite(kat, z, g.resize((bw, bh)))
+        for yy in range(bh):   # yazının olduğu alt yarı koyu, üst açık
+            g.putpixel((0, yy), int(255 * (0.05 + 0.72 * min(1.0, max(0.0, (yy / bh - 0.45) / 0.2)))))
+        self.zemin = Image.composite(Image.new("RGB", (bw, bh), (24, 0, 6)), z, g.resize((bw, bh)))
+        # kelimeler: satırlara bölünür, her biri ayrı hazır görsel (düz ve vurgulu)
         d = ImageDraw.Draw(Image.new("L", (1, 1)))
-        etiket = f"GÜNÜN 3 HABERİ · {tarih}"
-        ef = f("Inter-Bold.otf", 34)
-        ew = yazi_genislik(d, etiket, ef) + 56
-        self.etiket = Image.new("RGBA", (int(ew), 70), (0, 0, 0, 0))
-        ImageDraw.Draw(self.etiket).rounded_rectangle((0, 0, ew - 1, 69), radius=35, fill=TURUNCU)
-        ImageDraw.Draw(self.etiket).text((ew / 2, 35), etiket, font=ef, fill=BEYAZ, anchor="mm")
         metin = tr_buyuk(ekran_kancasi)
-        for boyut in (128, 116, 104, 94, 84, 76):
+        for boyut in (138, 126, 114, 102, 90, 78):
             kf = f("Poppins-Bold.ttf", boyut)
-            sat = sar(d, metin, kf, SZ_GEN)
-            if len(sat) <= 4:
+            sat = sar(d, metin, kf, SZ_GEN - 60)
+            if len(sat) <= 4 and all(yazi_genislik(d, x, kf) <= SZ_GEN - 30 for x in sat):
                 break
-        self.kanca = katman_metin(sat[:4], kf, BEYAZ, int(boyut * 1.08), ortala=True)
-        self.sari = Image.new("RGBA", (200, 14), SARI + (255,))
-        self.ipucu = katman_metin(["Antalya'da bugün · 3 haber"], f("Inter-Bold.otf", 40), (255, 230, 120), 50, ortala=True)
+        sat = sat[:4]
+        yuk = int(boyut * 1.22)
+        ust = 1430 - yuk * len(sat)
+        bosluk = yazi_genislik(d, " ", kf)
+        self.kelimeler = []   # (merkez x, merkez y, düz, vurgulu)
+        for i, satir in enumerate(sat):
+            ks = satir.split()
+            en = [yazi_genislik(d, k, kf) for k in ks]
+            x = VW / 2 - (sum(en) + bosluk * (len(ks) - 1)) / 2
+            for k, w in zip(ks, en):
+                duz = Image.new("RGBA", (int(w) + 48, yuk + 8), (0, 0, 0, 0))
+                dd = ImageDraw.Draw(duz)
+                dd.text((duz.width / 2, duz.height / 2), k, font=kf, fill=BEYAZ, anchor="mm", stroke_width=6, stroke_fill=(20, 0, 4))
+                vur = Image.new("RGBA", duz.size, (0, 0, 0, 0))
+                dv = ImageDraw.Draw(vur)
+                dv.rounded_rectangle((8, 6, duz.width - 9, duz.height - 7), radius=22, fill=SARI)
+                dv.text((vur.width / 2, vur.height / 2), k, font=kf, fill=(60, 0, 8), anchor="mm")
+                self.kelimeler.append((int(x + w / 2), int(ust + i * yuk + yuk / 2), duz, vur))
+                x += w + bosluk
+        # kelime zamanları: konuşma süresine harf sayısıyla dağıtılır
+        agirlik = [len(k) + 2 for k in metin.split()][:len(self.kelimeler)]
+        konusma, an = max(0.8, sure_sn - PAD - 0.15), 0.08
+        self.zamanlar = []
+        for w in agirlik:
+            self.zamanlar.append(an)
+            an += konusma * w / sum(agirlik)
+        self.ust_y = ust
+        # damga ve bantlar
+        ef = f("Poppins-Bold.ttf", 58)
+        etiket = "ANTALYA'DA BUGÜN"
+        ew = int(yazi_genislik(d, etiket, ef)) + 90
+        self.damga = Image.new("RGBA", (ew, 116), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(self.damga)
+        dd.rounded_rectangle((0, 0, ew - 1, 115), radius=20, fill=KIRMIZI, outline=BEYAZ, width=7)
+        dd.text((ew / 2, 60), etiket, font=ef, fill=BEYAZ, anchor="mm")
+        bf = f("Poppins-Bold.ttf", 42)
+        birim = f"GÜNÜN 3 HABERİ  •  {tr_buyuk(tarih)}  •  "
+        self.birim_g = int(yazi_genislik(d, birim, bf))
+        self.bant = Image.new("RGBA", (self.birim_g * 3 + VW, 84), SARI + (255,))
+        dd = ImageDraw.Draw(self.bant)
+        for k in range((self.bant.width // self.birim_g) + 1):
+            dd.text((k * self.birim_g, 44), birim, font=bf, fill=(60, 4, 12), anchor="lm")
 
     def kare(self, t):
         bw, bh = self.zemin.size
-        z = 1.0 + 0.06 * min(1.0, t / max(0.5, self.sure))
+        gecen = [z for z in self.zamanlar if z <= t]
+        son = gecen[-1] if gecen else 0.0
+        vurus = max(0.0, 1 - (t - son) / 0.16)   # her kelimede kısa darbe
+        ac = max(0.0, 1 - t / 0.35)              # açılışta hızlı geri çekilme
+        z = 1.04 + 0.12 * min(1.0, t / max(0.5, self.sure)) + 0.05 * vurus + 0.14 * ac
         cw, ch = bw / z, bh / z
-        x0, y0 = (bw - cw) / 2, (bh - ch) / 2
+        x0 = (bw - cw) / 2 + math.sin(t * 90) * 14 * vurus
+        y0 = (bh - ch) / 2 + math.cos(t * 110) * 14 * vurus
+        x0, y0 = max(0, min(bw - cw, x0)), max(0, min(bh - ch, y0))
         im = self.zemin.resize((VW, VH), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
-        cx = VW // 2
-        orta = int(VH * 0.64)
-        ky = orta - self.kanca.height // 2
-        im.paste(self.etiket, (cx - self.etiket.width // 2, ky - 120), self.etiket)
-        kk = self.kanca
-        if t < 0.4:   # açılış efekti: kanca büyüyerek ve belirerek gelir
-            k = t / 0.4
-            olcek = 1.25 - 0.25 * (1 - (1 - k) ** 2)
-            kk = self.kanca.resize((int(self.kanca.width * olcek), int(self.kanca.height * olcek)), Image.LANCZOS)
-            a = min(1.0, t / 0.18)
-            kk.putalpha(kk.getchannel("A").point(lambda v: int(v * a)))
-        im.paste(kk, (cx - kk.width // 2 + 10, ky + (self.kanca.height - kk.height) // 2), kk)
-        im.paste(self.sari, (cx - 100, ky + self.kanca.height + 10), self.sari)
-        im.paste(self.ipucu, (cx - self.ipucu.width // 2 + 10, ky + self.kanca.height + 50), self.ipucu)
+        d = ImageDraw.Draw(im, "RGBA")
+        # yanıp sönen kırmızı çerçeve
+        alfa = int(120 + 110 * abs(math.sin(t * 7)))
+        d.rectangle((0, 0, VW - 1, VH - 1), outline=(235, 20, 40, alfa), width=18)
+        # ışık süpürmesi
+        sx = int((t * 1500) % (VW * 2.4)) - 500
+        d.polygon([(sx, 0), (sx + 130, 0), (sx - 330, VH), (sx - 460, VH)], fill=(255, 255, 255, 26))
+        # damga: çarparak iner, nabız gibi atar
+        q = min(1.0, t / 0.22)
+        o = (2.2 - 1.2 * yumusak(q)) * (1 + 0.04 * math.sin(t * 11))
+        dm = self.damga.resize((int(self.damga.width * o), int(self.damga.height * o)), Image.BILINEAR)
+        dm = dm.rotate(4, resample=Image.BICUBIC, expand=True)
+        dy = self.ust_y - 100
+        im.paste(dm, (VW // 2 - dm.width // 2, dy - dm.height // 2), dm)
+        # kelimeler
+        aktif = len(gecen) - 1
+        for i, (x, y, duz, vur) in enumerate(self.kelimeler):
+            kat, olcek = duz, 1.0
+            if i == aktif and t < self.zamanlar[-1] + 0.6:
+                kat = vur
+                u = min(1.0, (t - self.zamanlar[i]) / 0.18)
+                olcek = 1.55 - 0.55 * yumusak(u) if t > 0.15 else 1.0
+            if olcek != 1.0:
+                kat = kat.resize((int(kat.width * olcek), int(kat.height * olcek)), Image.BILINEAR)
+            im.paste(kat, (x - kat.width // 2, y - kat.height // 2), kat)
+        # alt bant
+        x = int((t * 460) % self.birim_g)
+        parca = self.bant.crop((x, 0, x + VW + 160, 84)).rotate(-2.5, resample=Image.BICUBIC, expand=True)
+        im.paste(parca, (VW // 2 - parca.width // 2, 1545 - parca.height // 2), parca)
+        if t > 0.03 and t < 0.12:   # açılış parlaması (ilk kare temiz kalır)
+            im = Image.blend(im, Image.new("RGB", im.size, BEYAZ), 0.45)
         return im
 
 
@@ -721,7 +776,8 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
         sahneler.append(Haber(i + 1, len(haberler), h, fl, haber_sn[i] + PAD, ses_metinleri[i + 2]))
     sahneler.append(Kapanis(kapanis_sn + PAD + 0.3))
     t0, tanitim = sahneler[0].sure, sahneler[1]
-    efekt_ekle(ses, [(t0 - 0.2, "vinlama"), (t0 + 0.12, "vurus")]
+    efekt_ekle(ses, [(0.0, "vurus")] + [(z, "vurus") for z in sahneler[0].zamanlar[2::3]]
+               + [(t0 - 0.2, "vinlama"), (t0 + 0.12, "vurus")]
                + [(t0 + v - 0.18, "vinlama") for v in tanitim.vuruslar]
                + [(t0 + v + 0.08, "vurus") for v in tanitim.vuruslar]
                + [(t0 + tanitim.sure - tanitim.CIKIS_SN, "vinlama")])
