@@ -6,7 +6,7 @@ import subprocess
 import wave
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 from tasarim import KOK, TURKUAZ, KOYU, TURUNCU, BEYAZ, f, imza, sar, yazi_genislik, SLOGAN_UST, SLOGAN_ALT
 
@@ -630,9 +630,10 @@ class Haber:
 class Kapanis:
     """Bitiş ekranı: sayfa sahibinin verdiği katmanlar (assets/bitis), onun sıra ve zamanlamasıyla."""
     # ad: (merkez x, merkez y, ölçek, geliş anı, süre)
-    YER = {"logo": (540, 300, 0.94, 0.0, 0.5), "slogan": (540, 765, 0.98, 0.4, 0.7),
-           "buton": (548, 1290, 0.92, 1.0, 0.6), "bildirim": (540, 1510, 0.90, 2.0, 0.5)}
-    TIK = 2.3           # butona basılma anı
+    YER = {"logo": (540, 300, 0.94, 0.0, 0.25), "slogan": (540, 765, 0.98, 0.12, 0.3),
+           "buton": (548, 1295, 1.0, 0.32, 0.3), "bildirim": (540, 1545, 0.88, 0.62, 0.25)}
+    TIK = 0.9           # butona ilk basılma anı
+    TEKRAR = 0.8        # sonra bu aralıkla yeniden basılır
     ZIL = (102, 80)     # zil simgesinin bildirim katmanındaki yeri
 
     def __init__(self, sure_sn):
@@ -643,14 +644,20 @@ class Kapanis:
 
     def anlar(self):
         """Ses efektlerinin saniyeleri (sahne başına göre)."""
-        return [(0.0, "vinlama"), (0.4, "vinlama"), (1.0, "vurus"), (2.0, "vinlama"), (self.TIK, "vurus")]
+        tiklar = [(self.TIK + i * self.TEKRAR, "vurus") for i in range(int((self.sure - self.TIK) / self.TEKRAR) + 1)]
+        return [(0.0, "vinlama"), (0.12, "vinlama"), (0.32, "vurus"), (0.62, "vinlama")] + tiklar
 
     def kare(self, t):
         yak = 1.0 + 0.07 * min(1.0, t / max(self.sure, 0.1))   # zemin yavaşça yaklaşır
         g, y_ = VW / yak, VH / yak
         x0, y0 = (VW - g) / 2, (VH - y_) / 2
         im = self.zemin.resize((VW, VH), Image.BICUBIC, box=(x0, y0, x0 + g, y0 + y_)).convert("RGBA")
-        tik = max(0.0, 1 - abs(t - self.TIK) / 0.14)
+        # basıştan bu yana geçen süre (tekrarlı); basış anında buton ezilir
+        gecti = (t - self.TIK) % self.TEKRAR if t >= self.TIK - 0.1 else 9.0
+        tik = max(0.0, 1 - min(abs(t - self.TIK), gecti, self.TEKRAR - gecti if t > self.TIK else 9.0) / 0.12)
+        vurgu = yumusak((t - 0.32) / 0.3)          # buton gelince zemin hafif kararır: göz butona
+        if vurgu:
+            im.alpha_composite(Image.new("RGBA", im.size, (4, 14, 36, int(70 * vurgu))))
         for ad, (cx, cy, olcek, an, sure) in self.YER.items():
             if t < an:
                 continue
@@ -666,8 +673,11 @@ class Kapanis:
                 cy += 160 * (1 - p)
                 alfa = p
                 olcek *= (0.9 + 0.1 * p) * (1 + 0.012 * math.sin(gecen * 4.0))
-            elif ad == "buton":                                     # patlayarak gelir, nabız, tık
-                olcek *= (0.25 + 0.75 * yay) * (1 + 0.03 * math.sin(gecen * 6.0)) * (1 - 0.09 * tik)
+            elif ad == "buton":                                     # patlayarak gelir, güçlü nabız, tık
+                olcek *= (0.2 + 0.8 * yay) * (1 + 0.065 * abs(math.sin(gecen * 7.85))) * (1 - 0.11 * tik)
+                if t - an < 0.75:                                   # gelişte kısa sarsılma
+                    cx += 16 * math.sin((t - an) * 70) * max(0.0, 1 - (t - an) / 0.75)
+                self._isilti(im, cx, cy, t - an, gecen)
             else:
                 alfa = p
                 cy += 40 * (1 - p)
@@ -678,14 +688,57 @@ class Kapanis:
             sol, ust = int(cx - boy[0] / 2), int(cy - boy[1] / 2)
             kat.paste(s_, (sol, ust))
             im.alpha_composite(kat)
-            if ad == "buton" and self.TIK <= t < self.TIK + 0.5:    # tık halkası
-                self._halka(im, sol + boy[0] * 0.85, ust + boy[1] * 0.68, 30 + 190 * (t - self.TIK) / 0.5,
-                            1 - (t - self.TIK) / 0.5, (255, 255, 255))
+            if ad == "buton":
+                self._parlama(im, s_, sol, ust, gecen)
+                if t >= self.TIK and gecti < 0.45:                  # tık halkaları
+                    for gecik in (0.0, 0.1):
+                        v = (gecti - gecik) / 0.35
+                        if 0 <= v <= 1:
+                            self._halka(im, sol + boy[0] * 0.85, ust + boy[1] * 0.66, 30 + 210 * v, 1 - v,
+                                        (255, 255, 255))
             if ad == "bildirim" and u >= 0.6:                       # zil nabzı
                 v = ((t - an) % 0.6) / 0.6
                 self._halka(im, sol + self.ZIL[0] * olcek, ust + self.ZIL[1] * olcek, 34 + 56 * v, 1 - v,
                             (255, 176, 30))
         return im.convert("RGB")
+
+    def _isilti(self, im, cx, cy, yas, gecen):
+        """Butonun arkasında yanıp sönen turuncu-sarı hale, dışa yayılan çerçeveler ve ışın çizgileri."""
+        nabiz = abs(math.sin(gecen * 7.85))
+        hale = Image.new("RGBA", (VW // 4, VH // 4), (0, 0, 0, 0))
+        d = ImageDraw.Draw(hale)
+        x, y = cx / 4, (cy - 12) / 4
+        d.rounded_rectangle((x - 120, y - 40, x + 120, y + 40), radius=40, fill=(255, 170, 20, int(150 + 105 * nabiz)))
+        im.alpha_composite(hale.filter(ImageFilter.GaussianBlur(9 + 4 * nabiz)).resize((VW, VH), Image.BILINEAR))
+        kat = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(kat)
+        for i in range(2):                                          # yayılan çerçeveler
+            v = (yas / 0.8 + i * 0.5) % 1.0
+            gx, gy = 415 + 130 * v, 112 + 90 * v
+            d.rounded_rectangle((cx - gx, cy - 12 - gy, cx + gx, cy - 12 + gy), radius=int(gy),
+                                outline=(255, 214, 60, int(220 * (1 - v))), width=int(12 - 8 * v))
+        for aci in (-150, -120, -90, -60, -30, 30, 60, 90, 120, 150):   # ışın çizgileri
+            r = math.radians(aci)
+            uzak = 1.0 + 0.12 * nabiz
+            ax, ay = cx + 455 * math.cos(r) * uzak, cy - 12 + 185 * math.sin(r) * uzak
+            d.line((ax, ay, ax + 55 * math.cos(r), ay + 55 * math.sin(r)), fill=(255, 224, 80, 235), width=11)
+        im.alpha_composite(kat)
+
+    @staticmethod
+    def _parlama(im, buton, sol, ust, gecen):
+        """Butonun üstünden soldan sağa geçen ışık."""
+        v = (gecen % 0.9) / 0.45
+        if gecen <= 0 or v > 1:
+            return
+        serit = Image.new("L", buton.size, 0)
+        x = -150 + (buton.width + 300) * v
+        ImageDraw.Draw(serit).polygon([(x, 0), (x + 80, 0), (x - 20, buton.height), (x - 100, buton.height)], fill=150)
+        maske = ImageChops.multiply(serit.filter(ImageFilter.GaussianBlur(12)), buton.getchannel("A"))
+        isik = Image.new("RGBA", buton.size, (255, 255, 255, 0))
+        isik.putalpha(maske)
+        kat = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        kat.paste(isik, (sol, ust))
+        im.alpha_composite(kat)
 
     @staticmethod
     def _halka(im, cx, cy, r, guc, renk):
