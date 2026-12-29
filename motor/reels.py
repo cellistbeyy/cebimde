@@ -110,7 +110,7 @@ JSON:
  "basliklar": [{{"formul": "kalıp adı", "metin": "ekranda görünecek, en fazla 55 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
  "baslik": "adaylardan en iyisi",
  "detay": "editör için 3-4 cümle: ne oldu, nerede, hangi kurum/bina, kaç kişi, neden; metinde yazan somut bilgiler, sayıları kendin sayma ya da tahmin etme",
- "gorsel_fikri": "editörün kapak/fotoğraf hazırlaması için Türkçe 1-2 cümle: ekranda ne görünmeli (yer, nesne, sahne) ve üstüne hangi kısa yazı",
+ "gorsel_fikri": "editörün kapak/fotoğraf hazırlaması için Türkçe 1-2 cümle: fotoğrafta ne görünmeli (yer, nesne, sahne); fotoğrafın üstünde yazı olmayacak",
  "seslendirme": "spikerin okuyacağı 2 kısa cümle, toplam 12-16 kelime, en önemli bilgi ilk cümlede, konuşma dilinde akıcı Türkçe; rakamları okunuşlarıyla yaz (ör. 'on milyon lira')",
  "kategori": "{'/'.join(KATEGORILER)} içinden biri",
  "ilce": "{', '.join(ILCELER)} içinden biri ya da boş",

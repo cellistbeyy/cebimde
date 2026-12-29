@@ -526,7 +526,7 @@ function reelsCiz() {
     return;
   }
   const h = rp.veri.haberler;
-  const adimlar = [{ust: "KAPAK (HOOK) FOTOĞRAFI", yazi: rp.veri.kanca, alt: "Videonun ilk karesi. En çarpıcı fotoğrafı seç.", fikir: h[h.length - 1]?.gorsel_fikri},
+  const adimlar = [{ust: "KAPAK (HOOK) FOTOĞRAFI", yazi: rp.veri.kanca, alt: "Üstünde yazı OLMAYAN çarpıcı bir fotoğraf seç; yazıyı sistem ekler.", fikir: h[h.length - 1]?.gorsel_fikri},
     ...h.map((x, i) => ({ust: `${i + 1}. HABER`, yazi: x.baslik, alt: `${x.kaynak}${x.ilce ? " · " + x.ilce : ""}`, detay: x.detay || x.seslendirme, fikir: x.gorsel_fikri, adres: x.adres}))];
   const dolu = [0, 1, 2, 3].filter(i => fotolar(i).length).length;
   const yeni = Object.values(rp.secilen).filter(x => x.length).length;
