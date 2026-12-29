@@ -155,6 +155,14 @@ function ciz() {
   $("liste").innerHTML = liste.map((k, i) => {
     const z = new Date(k.zaman);
     const saat = isNaN(z) ? "" : z.toLocaleString("tr-TR", {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"});
+    if (k.hikayeler) return `<article class="kart${b[k.id] ? " bitti" : ""}" data-id="${esc(k.id)}">
+      <div class="ust"><span class="etiket">${esc(ETIKET[k.tur] || k.tur.startsWith("trafik") && "Kapalı yollar" || k.tur)} · ${k.hikayeler.length} hikâye</span><span class="zaman">${esc(saat)}</span></div>
+      <div class="kaydir">${k.hikayeler.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>
+      <div class="dugmeler">
+        <button class="ana tam" data-is="h-paylas">Hikâyelerin hepsini paylaş</button>
+        <button class="ikincil tam" data-is="h-indir">Hepsini indir</button>
+        <button class="bitir tam" data-is="bitti">${b[k.id] ? "Paylaşılmadı olarak işaretle" : "Paylaştım ✓"}</button>
+      </div></article>`;
     const medya = k.video ? `<video src="${esc(k.video)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(k.gorsel)}" alt="" loading="lazy">`;
     return `<article class="kart${b[k.id] ? " bitti" : ""}" data-id="${esc(k.id)}">
       <div class="ust"><span class="etiket">${esc(ETIKET[k.tur] || k.tur)}</span><span class="zaman">${esc(saat)}</span></div>
@@ -409,6 +417,15 @@ document.addEventListener("click", async e => {
   const k = kayitlar.find(x => x.id === kart.dataset.id); if (!k) return;
   const ad = k.id.replace(".json", k.video ? ".mp4" : ".jpg");
   const is = t.dataset.is;
+  if (is === "h-indir") for (const [n, u] of k.hikayeler.entries()) await indir(u, ad.replace(".jpg", `-${n + 1}.jpg`));
+  if (is === "h-paylas") {
+    bildir("Hazırlanıyor…");
+    try {
+      const fs = await Promise.all(k.hikayeler.map((u, n) => dosyaAl(u, ad.replace(".jpg", `-${n + 1}.jpg`))));
+      if (navigator.canShare && navigator.canShare({files: fs})) await navigator.share({files: fs});
+      else bildir("Telefon toplu paylaşamadı, Hepsini indir'e bas");
+    } catch (err) { if (err && err.name !== "AbortError") bildir("Paylaşılamadı, tekrar bas ya da Hepsini indir"); }
+  }
   if (is === "kopyala") kopyala(k);
   if (is === "indir") indir(k.video || k.gorsel, ad);
   if (is === "hikaye") indir(k.hikaye, ad.replace(".jpg", "-hikaye.jpg"));

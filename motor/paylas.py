@@ -30,7 +30,9 @@ def manuel_kaydet(veri, dosya, ek_yollar=()):
     simdi = datetime.now(ZoneInfo("Europe/Istanbul"))
     tur = Path(dosya).stem.replace("son-", "")
     kayit = {"zaman": simdi.isoformat(timespec="seconds"), "tur": tur, "caption": veri.get("caption", "")}
-    if veri.get("tur") == "reel":
+    if veri.get("sadece_hikaye"):
+        kayit["gorsel"], kayit["hikayeler"] = veri["hikayeler"][0], veri["hikayeler"]
+    elif veri.get("tur") == "reel":
         kayit["video"] = f"https://raw.githubusercontent.com/{depo}/main/{veri['dosya']}"
     else:
         kayit["gorsel"] = veri.get("photo_url")
@@ -110,6 +112,12 @@ def main(dosya="cikti/son-elektrik.json"):
         return
     if os.environ.get("PAYLAS") != "1":
         print("Deneme modu: gönderi hazır ama Instagram'a yollanmadı.")
+        return
+    if veri.get("sadece_hikaye"):   # elektrik, eczane, yollar: yalnız uygulamaya; sahibi hikâyede elle paylaşır
+        manuel_kaydet(veri, dosya)
+        if veri.get("gunluk"):
+            import gunluk
+            gunluk.isaretle(veri["gunluk"])
         return
     if mod() == "manuel":
         manuel_kaydet(veri, dosya)

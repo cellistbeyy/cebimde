@@ -2,7 +2,7 @@
 Antalya trafik gönderisi: TomTom'dan anlık trafik akışı (yollar yeşil/turuncu/kırmızı) ve olaylar
 (kaza, yol çalışması, kapalı yol) alınır; harita üstünde numaralı işaretlerle gösterilir.
 Kullanım: python motor/trafik.py [sabah|aksam]
-Çıktı: cikti/trafik-*.jpg ve cikti/son-trafik.json
+Çıktı: hikâye görselleri cikti/trafik-*-h*.jpg ve cikti/son-trafik.json
 """
 import io
 import json
@@ -19,8 +19,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gunluk  # noqa: E402
-import hikaye  # noqa: E402
-from tasarim import BEYAZ, GRI, KOK, KOYU, TURKUAZ, YAZI, W, H, f, sar  # noqa: E402
+import hikaye_sablon  # noqa: E402
+from tasarim import BEYAZ, KOK, f  # noqa: E402
 
 TR = ZoneInfo("Europe/Istanbul")
 CIKTI = KOK / "cikti"
@@ -191,8 +191,6 @@ def yol_adi(o):
 
 
 # ---------------------------------------------------------------- görsel
-SARI = (255, 196, 40)
-ZEMIN = (236, 246, 248)
 
 
 def _karo(url, params=None, headers=None):
@@ -270,12 +268,6 @@ def odak(o, w, h):
     return mlon, mlat, 12
 
 
-def yuvarlat(img, kutu, r, kaynak):
-    m = Image.new("L", kaynak.size, 0)
-    ImageDraw.Draw(m).rounded_rectangle((0, 0, kaynak.width - 1, kaynak.height - 1), radius=r, fill=255)
-    img.paste(kaynak, kutu[:2], m)
-
-
 def olay_haritasi(o, no, w, h):
     mlon, mlat, z = odak(o, w, h)
     harita, proj = harita_parca(mlon, mlat, z, w, h, yesil=False, dikey=0.42)
@@ -309,33 +301,8 @@ def olay_haritasi(o, no, w, h):
     return harita
 
 
-def sehir_haritasi(w, h):
-    z = 12
-    return harita_parca(30.715, 36.905, z, w, h)[0]
-
-
-def kart(mod, olaylar, cikis, simdi):
-    img = Image.new("RGB", (W, H), ZEMIN)
-    d = ImageDraw.Draw(img)
-    # üst bant: marka turkuazı
-    for y in range(250):
-        t = y / 250
-        d.line((0, y, W, y), fill=tuple(int(TURKUAZ[i] * (1 - t) + KOYU[i] * t) for i in range(3)))
-    d.rounded_rectangle((48, 40, 48 + 176, 86), radius=23, fill=SARI)
-    d.text((48 + 88, 63), "🚦 TRAFİK".replace("🚦 ", ""), font=f("Inter-Bold.otf", 27), fill=(30, 30, 30), anchor="mm")
-    baslik = "Bu yollara dikkat" if mod == "sabah" else "Şu an trafik nerede?"
-    d.text((48, 100), baslik, font=f("Poppins-Bold.ttf", 62), fill=BEYAZ)
-    d.text((48, 182), f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]} · saat {simdi:%H:%M}",
-           font=f("Inter-SemiBold.otf", 30), fill=(215, 245, 248))
-    yol = KOK / "assets" / "logo-07-yeni.png"
-    if yol.exists():
-        LG = 130
-        lg = Image.open(yol).convert("RGB").resize((LG, LG), Image.LANCZOS)
-        m = Image.new("L", (LG, LG), 0)
-        ImageDraw.Draw(m).ellipse((0, 0, LG - 1, LG - 1), fill=255)
-        d.ellipse((W - 48 - LG - 5, 55, W - 43, 60 + LG + 5), fill=BEYAZ)
-        img.paste(lg, (W - 48 - LG - 2, 58), m)
-
+def sec(olaylar, adet=8):
+    """En önemli olaylar (aynı yol iki kez girmez), semt bilgisiyle."""
     secili, tekil = [], set()
     for o in sorted(olaylar, key=onem, reverse=True):
         anahtar = frozenset((o["nereden"], o["nereye"]))
@@ -343,77 +310,10 @@ def kart(mod, olaylar, cikis, simdi):
             continue
         tekil.add(anahtar)
         secili.append(o)
-        if len(secili) == 3:
+        if len(secili) == adet:
             break
-
     for o in secili:
         o["semt"] = semt_bul(o)
-
-    def etiket(x, y, o, buyuk):
-        yazi = o["ad"].upper() + (f" · {o['gecikme'] // 60} DK" if o["gecikme"] >= 120 else "")
-        ft = f("Inter-Bold.otf", 26 if buyuk else 21)
-        gw = d.textlength(yazi, font=ft) + 40
-        d.rounded_rectangle((x, y, x + gw, y + (46 if buyuk else 38)), radius=23, fill=o["renk"])
-        d.text((x + 20, y + (23 if buyuk else 19)), yazi, font=ft, fill=BEYAZ, anchor="lm")
-
-    def satirlar(x, y, o, genislik, buyuk):
-        yf = f("Poppins-Bold.ttf", 44 if buyuk else 30)
-        ana = o["nereden"] or o["nereye"] or "Antalya"
-        for satir in sar(d, ana, yf, genislik)[:1]:
-            d.text((x, y), satir, font=yf, fill=YAZI)
-            y += 56 if buyuk else 38
-        alt = []
-        if o.get("semt"):
-            alt.append(o["semt"])
-        if o["nereye"] and o["nereye"] != ana:
-            alt.append(f"{o['nereye']} ile arası")
-        if alt:
-            ff = f("Inter-SemiBold.otf", 28 if buyuk else 22)
-            for satir in sar(d, " · ".join(alt), ff, genislik)[:1]:
-                d.text((x, y + 4), satir, font=ff, fill=GRI)
-
-    M = 40
-    if not secili:
-        harita = sehir_haritasi(W - 2 * M, 760)
-        yuvarlat(img, (M, 290), 32, harita)
-        d.rounded_rectangle((M, 1080, W - M, 1250), radius=32, fill=BEYAZ)
-        d.text((W / 2, 1140), "Ana yollarda sorun yok", font=f("Poppins-Bold.ttf", 50), fill=YAZI, anchor="mm")
-        d.text((W / 2, 1200), "Kaza, kapanma ya da yol çalışması bildirilmedi", font=f("Inter-SemiBold.otf", 28),
-               fill=GRI, anchor="mm")
-    else:
-        # ana olay: büyük yakın harita
-        ust_h = 500 if len(secili) > 1 else 760
-        d.rounded_rectangle((M, 280, W - M, 280 + ust_h + 140), radius=32, fill=BEYAZ)
-        harita = olay_haritasi(secili[0], 1, W - 2 * M, ust_h)
-        hm = Image.new("L", harita.size, 0)
-        ImageDraw.Draw(hm).rounded_rectangle((0, 0, harita.width - 1, harita.height + 40), radius=32, fill=255)
-        img.paste(harita, (M, 280), hm)
-        etiket(M + 28, 280 + ust_h - 66, secili[0], True)
-        satirlar(M + 30, 280 + ust_h + 18, secili[0], W - 2 * M - 60, True)
-        # diğerleri: küçük yakın haritalar
-        if len(secili) > 1:
-            y = 280 + ust_h + 160
-            kalan = secili[1:]
-            kw = (W - 2 * M - 20 * (len(kalan) - 1)) // len(kalan)
-            kh = H - 60 - y
-            for i, o in enumerate(kalan):
-                x = M + i * (kw + 20)
-                d.rounded_rectangle((x, y, x + kw, y + kh), radius=26, fill=BEYAZ)
-                mh = kh - 100
-                kh_img = olay_haritasi(o, i + 2, kw, mh)
-                km = Image.new("L", kh_img.size, 0)
-                ImageDraw.Draw(km).rounded_rectangle((0, 0, kw - 1, mh + 30), radius=26, fill=255)
-                img.paste(kh_img, (x, y), km)
-                etiket(x + 16, y + mh - 52, o, False)
-                yf = f("Poppins-Bold.ttf", 28)
-                ad = o["nereden"] or o["nereye"] or "Antalya"
-                d.text((x + 18, y + mh + 10), sar(d, ad, yf, kw - 36)[0], font=yf, fill=YAZI)
-                if o.get("semt"):
-                    d.text((x + 18, y + mh + 52), sar(d, o["semt"], f("Inter-SemiBold.otf", 22), kw - 36)[0],
-                           font=f("Inter-SemiBold.otf", 22), fill=GRI)
-    d.text((M, H - 30), "Kaynak: TomTom anlık trafik", font=f("Inter-Medium.otf", 22), fill=GRI, anchor="lm")
-    d.text((W - M, H - 30), "Takip et · @antalyacebimde", font=f("Inter-Bold.otf", 22), fill=KOYU, anchor="rm")
-    img.save(cikis, "JPEG", quality=93)
     return secili
 
 
@@ -433,29 +333,18 @@ def main():
     print(len(olaylar), "ana yol olayı")
     if mod == "sabah":
         olaylar = [o for o in olaylar if o["tur"] in (7, 8, 9, 1, 3, 11)] or olaylar
-    dosya = f"trafik-{mod}-{simdi:%Y%m%d-%H%M}.jpg"
-    secili = kart(mod, olaylar, CIKTI / dosya, simdi)
-    satirlar = [("🚦 Antalya'da yollar şu an" if mod == "aksam" else "🚧 Bugün Antalya yollarında neler var?")
-                + f" ({simdi:%H:%M})",
-                "📩 Yola çıkacak birine gönder, o yoldan girmesin.", ""]
-    for i, o in enumerate(secili, 1):
-        ek = f", {o['gecikme'] // 60} dk gecikme" if o["gecikme"] >= 120 else ""
-        yer = f" ({o['semt']})" if o.get("semt") else ""
-        satirlar.append(f"{i}️⃣ {o['ad']}{ek}: {yol_adi(o)}{yer}")
-        if o["aciklama"] and o["aciklama"].lower() not in (o["ad"].lower(), "kapalı"):
-            satirlar.append(f"   {o['aciklama'][:120]}")
-    if not secili:
-        satirlar.append("✅ Ana yollarda bildirilmiş kaza, kapanma ya da yol çalışması yok.")
-    satirlar += ["", "Haritada işaretli yerler kapalı ya da sorunlu yollar; turuncu ve kırmızı çizgiler yavaş ve sıkışık trafiği gösterir.",
-                 "Kaynak: TomTom anlık trafik verisi. Durum dakikalar içinde değişebilir.", "",
-                 "Her gün sabah ve akşam trafik durumu burada, takip et 📍", "",
-                 "#antalya #antalyatrafik #trafik #antalyahaber #antalyacebimde"]
-    cikis.write_text(json.dumps({
-        "paylas": True, "dosya": f"cikti/{dosya}", "caption": "\n".join(satirlar),
-        "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
-        "story_url": hikaye.olustur(CIKTI / dosya, "haber"), "gunluk": f"trafik-{mod}",
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("Trafik gönderisi hazır:", dosya, len(secili), "olay")
+    secili = sec(olaylar)
+    harita = None
+    if secili:
+        try:
+            harita = olay_haritasi(secili[0], 1, 994, 427)
+        except Exception as e:  # noqa: BLE001  harita olmasa da liste çıksın
+            print("Harita üretilemedi:", e)
+    tarih_yazi = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
+    kareler = hikaye_sablon.yollar(tarih_yazi, f"{simdi:%H:%M}", secili, harita)
+    veri = hikaye_sablon.teslim(kareler, CIKTI, f"trafik-{mod}-{simdi:%Y%m%d-%H%M}", DEPO, f"trafik-{mod}")
+    cikis.write_text(json.dumps(veri, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("Trafik hikâyeleri hazır:", len(veri["hikayeler"]), "görsel,", len(secili), "olay")
 
 
 if __name__ == "__main__":

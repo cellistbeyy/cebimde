@@ -1,13 +1,13 @@
 """
 Antalya Eczacı Odası'nın resmi sitesinden bu geceki nöbetçi eczaneleri çeker,
-gönderi görselini ve metnini üretir. Çıktı: cikti/eczane-YYYY-MM-DD.jpg ve cikti/son-eczane.json
+hikâye görsellerini üretir. Çıktı: cikti/eczane-YYYY-MM-DD-h*.jpg ve cikti/son-eczane.json
 """
 import html
 import json
 import os
 import re
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -15,10 +15,9 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aedas import tr_baslik, tr_buyuk  # noqa: E402
-from elektrik import AYLAR, GUNLER, hashtag  # noqa: E402
-import hikaye  # noqa: E402
+from elektrik import AYLAR, GUNLER  # noqa: E402
+import hikaye_sablon  # noqa: E402
 import gunluk  # noqa: E402
-from tasarim import eczane_gonderisi  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
 CIKTI = KOK / "cikti"
@@ -71,48 +70,13 @@ def kisa_adres(adres):
     return a[:90].rsplit(" ", 1)[0] + "…" if len(a) > 90 else a
 
 
-def metin_olustur(aralik, kayitlar):
-    satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}. Tüm ilçeler, telefon ve adresler aşağıda 👇", "🔖 Kaydet, gece lazım olur. 📩 Ailene, arkadaşına gönder.", ""]
-    for k in kayitlar:
-        satirlar.append(f"📍 {tr_buyuk(k['ilce'])}")
-        for e in k["eczaneler"]:
-            satirlar.append(f"• {e['ad']}" + (f" · {e['tel']}" if e['tel'] else "") + f"\n  {kisa_adres(e['adres'])}")
-        satirlar.append("")
-    satirlar += ["Gitmeden önce telefonla teyit etmeni öneririz.",
-                 "Kaynak: Antalya Eczacı Odası"]
-    etiketler = ["#antalya", "#nobetcieczane", "#antalyanobetcieczane", "#eczane", "#antalyacebimde"]
-    govde = "\n".join(satirlar)
-    son = "\n\n⏰ Her akşam güncel nöbetçi eczane listesi burada. Takip et, gece lazım olur 📍\n\n" + " ".join(etiketler)
-    if len(govde) + len(son) > 2150:
-        # Sığmazsa adresleri çıkar, her eczane tek satır
-        satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}. Tüm ilçeler ve telefonlar aşağıda 👇", "🔖 Kaydet, gece lazım olur. 📩 Ailene, arkadaşına gönder.", ""]
-        for k in kayitlar:
-            satirlar.append(f"📍 {tr_buyuk(k['ilce'])}")
-            satirlar += [f"• {e['ad']}" + (f" · {e['tel']}" if e["tel"] else "") for e in k["eczaneler"]]
-        satirlar += ["", "Adres ve konum için: antalyaeo.org.tr",
-                     "Gitmeden önce telefonla teyit etmeni öneririz."]
-        govde = "\n".join(satirlar)
-    if len(govde) + len(son) > 2150:
-        satirlar = [f"💊 Antalya nöbetçi eczaneler: {aralik}.", "🔖 Kaydet, gece lazım olur. 📩 Ailene, arkadaşına gönder.", ""]
-        for k in kayitlar:
-            satirlar.append(f"📍 {tr_buyuk(k['ilce'])}: " + " | ".join(f"{e['ad']} {e['tel']}" for e in k["eczaneler"]))
-        satirlar += ["", "Gitmeden önce telefonla teyit etmeni öneririz. Kaynak: Antalya Eczacı Odası"]
-        govde = "\n".join(satirlar)
-        if len(govde) + len(son) > 2150:
-            govde = govde[: 2150 - len(son) - 30].rsplit("|", 1)[0] + " … (tam liste: antalyaeo.org.tr)"
-    return govde + son
-
-
 def main():
     simdi = datetime.now(ZoneInfo("Europe/Istanbul"))
     if gunluk.yapildi("eczane"):
         (CIKTI / "son-eczane.json").write_text(json.dumps({"paylas": False, "neden": "bugün zaten paylaşıldı"}), encoding="utf-8")
         print("Bugün zaten paylaşıldı, atlanıyor.")
         return
-    yarin = simdi + timedelta(days=1)
     tarih_yazi = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
-    aralik = (f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]} akşamından "
-              f"{yarin.day} {AYLAR[yarin.month - 1]} {GUNLER[yarin.weekday()]} sabahına kadar")
     kayitlar = eczaneleri_getir()
     toplam = sum(len(k["eczaneler"]) for k in kayitlar)
     print(f"{len(kayitlar)} ilçede {toplam} nöbetçi eczane")
@@ -122,17 +86,12 @@ def main():
         sonuc.write_text(json.dumps({"paylas": False, "neden": "liste boş/eksik"}), encoding="utf-8")
         print("Liste eksik görünüyor, gönderi üretilmedi.")
         return
-    # Görselde merkez ilçeler önce
+    # Merkez ilçeler önce
     sirali = sorted(kayitlar, key=lambda k: MERKEZ.index(k["ilce"]) if k["ilce"] in MERKEZ else 99)
-    dosya = f"eczane-{simdi.strftime('%Y-%m-%d')}.jpg"
-    eczane_gonderisi(f"{simdi.day} {AYLAR[simdi.month - 1]} akşamı – {yarin.day} {AYLAR[yarin.month - 1]} sabahı", sirali, CIKTI / dosya)
-    sonuc.write_text(json.dumps({
-        "paylas": True, "gunluk": "eczane", "dosya": f"cikti/{dosya}",
-        "photo_url": f"https://raw.githubusercontent.com/{DEPO}/main/cikti/{dosya}",
-        "story_url": hikaye.olustur(CIKTI / dosya, "genel"),
-        "caption": metin_olustur(aralik, sirali), "kayitlar": sirali,
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("Görsel ve metin hazır:", dosya)
+    kareler = hikaye_sablon.eczane(tarih_yazi, simdi.year, sirali, kisa_adres)
+    veri = hikaye_sablon.teslim(kareler, CIKTI, f"eczane-{simdi:%Y-%m-%d}", DEPO, "eczane")
+    sonuc.write_text(json.dumps({**veri, "kayitlar": sirali}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("Hikâyeler hazır:", len(veri["hikayeler"]))
 
 
 if __name__ == "__main__":

@@ -66,80 +66,6 @@ def imza(img, x, y, plaka="07", yukseklik=64):
     d.text((ix + iw, ty), son, font=font, fill=BEYAZ, anchor="lm")
 
 
-def kesinti_gonderisi(baslik_tarih, kayitlar, cikis, plaka="07", tur="elektrik", ust=None, kaynak=None):
-    """
-    baslik_tarih: '21 Aralık Pazartesi'
-    kayitlar: [{'ilce': 'Kepez', 'mahalleler': ['Ahatlı', ...], 'saat': '09:00 – 16:00'}, ...]
-    """
-    img = Image.new("RGB", (W, H), TURKUAZ)
-    d = ImageDraw.Draw(img)
-    M = 64  # kenar boşluğu
-
-    # Üst başlık
-    if ust is None:
-        ust = "YARIN ELEKTRİK KESİNTİSİ" if tur == "elektrik" else "YARIN SU KESİNTİSİ"
-    if kaynak is None:
-        kaynak = "Kaynak: AEDAŞ" if tur == "elektrik" else "Kaynak: ASAT"
-    d.rounded_rectangle((M, 70, M + 250, 122), radius=26, fill=TURUNCU)
-    d.text((M + 125, 96), "BİLGİLENDİRME", font=f("Inter-Bold.otf", 24), fill=BEYAZ, anchor="mm")
-    d.text((M, 150), ust, font=f("Poppins-Bold.ttf", 66), fill=BEYAZ)
-    d.text((M, 240), baslik_tarih, font=f("Poppins-Medium.ttf", 44), fill=ACIK)
-
-    # Beyaz kart
-    kart_ust, kart_alt = 330, H - 150
-    d.rounded_rectangle((M - 16, kart_ust, W - M + 16, kart_alt), radius=36, fill=BEYAZ)
-
-    x0, x1 = M + 24, W - M - 24
-    y = kart_ust + 36
-    ilce_f = f("Poppins-Bold.ttf", 40)
-    saat_f = f("Inter-Bold.otf", 30)
-    mah_f = f("Inter-Regular.otf", 29)
-    sinir = kart_alt - 150
-    gosterilen = 0
-    for k in kayitlar:
-        mah = ", ".join(k["mahalleler"])
-        satirlar = sar(d, mah, mah_f, x1 - x0)
-        if len(satirlar) > 2:
-            satirlar = satirlar[:2]
-            satirlar[-1] = satirlar[-1].rstrip(",") + " …"
-        blok = 56 + len(satirlar) * 40 + 28
-        if y + blok > sinir:
-            break
-        d.text((x0, y), k["ilce"], font=ilce_f, fill=YAZI)
-        sw = yazi_genislik(d, k["saat"], saat_f) + 36
-        d.rounded_rectangle((x1 - sw, y + 4, x1, y + 50), radius=23, fill=ACIK)
-        d.text((x1 - sw / 2, y + 27), k["saat"], font=saat_f, fill=KOYU, anchor="mm")
-        y += 60
-        for s in satirlar:
-            d.text((x0, y), s, font=mah_f, fill=GRI)
-            y += 40
-        y += 14
-        d.line((x0, y, x1, y), fill=(220, 232, 235), width=2)
-        y += 20
-        gosterilen += 1
-
-    kalanlar = [k["ilce"] for k in kayitlar[gosterilen:]]
-    not_f = f("Inter-SemiBold.otf", 28)
-    if kalanlar:
-        satirlar = sar(d, "Ayrıca: " + ", ".join(kalanlar), not_f, x1 - x0)[:2]
-        satirlar.append("Tam mahalle listesi açıklamada")
-    else:
-        satirlar = ["Tam mahalle listesi açıklamada"]
-    ny = kart_alt - 40 - len(satirlar) * 40
-    for s in satirlar:
-        d.text((W / 2, ny), s, font=not_f, fill=TURKUAZ, anchor="mm")
-        ny += 40
-
-    # Alt şerit
-    imza(img, M, H - 112, plaka=plaka, yukseklik=64)
-    d.text((W - M, H - 92), "Her gün burada · Takip et", font=f("Inter-SemiBold.otf", 28), fill=BEYAZ, anchor="ra")
-    d.text((W - M, H - 52), kaynak, font=f("Inter-Regular.otf", 24), fill=ACIK, anchor="ra")
-
-    img.save(cikis, "JPEG", quality=90)
-    return cikis
-
-
-
 def haber_gonderisi(kategori, baslik, ozet, kaynak, cikis, plaka="07", son_dakika=False):
     """Haber kartı: üstte kategori ve büyük başlık, beyaz kartta özet."""
     img = Image.new("RGB", (W, H), TURKUAZ)
@@ -297,75 +223,6 @@ def haber_karti_fotolu(kategori, baslik, ozet, kaynak, cikis, foto=None, temsili
     return cikis
 
 
-def eczane_gonderisi(alt_baslik, kayitlar, cikis, plaka="07"):
-    """Nöbetçi eczane kartı. kayitlar: [{'ilce': 'Kepez', 'eczaneler': [{'ad','tel','adres'}]}]"""
-    ECZ_KIRMIZI = (214, 32, 48)
-    img = Image.new("RGB", (W, H), TURKUAZ)
-    d = ImageDraw.Draw(img)
-    M = 64
-    d.rounded_rectangle((M, 64, M + 56, 120), radius=14, fill=ECZ_KIRMIZI)
-    d.text((M + 28, 92), "E", font=f("Poppins-Bold.ttf", 38), fill=BEYAZ, anchor="mm")
-    etiket = "NÖBETÇİ ECZANELER"
-    ef = f("Inter-Bold.otf", 24)
-    ew = yazi_genislik(d, etiket, ef) + 44
-    d.rounded_rectangle((M + 72, 66, M + 72 + ew, 118), radius=26, fill=BEYAZ)
-    d.text((M + 72 + ew / 2, 92), etiket, font=ef, fill=ECZ_KIRMIZI, anchor="mm")
-    d.text((M, 136), "BU GECE AÇIK", font=f("Poppins-Bold.ttf", 62), fill=BEYAZ)
-    d.text((M, 218), alt_baslik, font=f("Poppins-Medium.ttf", 34), fill=ACIK)
-
-    kart_ust, kart_alt = 284, H - 140
-    d.rounded_rectangle((M - 16, kart_ust, W - M + 16, kart_alt), radius=36, fill=BEYAZ)
-    x0, x1 = M + 16, W - M - 16
-    ilce_f = f("Poppins-Bold.ttf", 30)
-    ad_f = f("Inter-SemiBold.otf", 27)
-    tel_f = f("Inter-Medium.otf", 26)
-    not_f = f("Inter-SemiBold.otf", 24)
-
-    # Önce altta kaç satırlık not gerektiğini kestirmek için yerleşimi iki kez dene
-    def yerlestir(ciz):
-        y = kart_ust + 26
-        gosterilen = 0
-        for k in kayitlar:
-            blok = 46 + len(k["eczaneler"]) * 37 + 12
-            kalan = [x["ilce"] for x in kayitlar[gosterilen + 1:]]
-            not_sat = len(sar(d, "Diğer ilçeler: " + ", ".join(kalan), not_f, x1 - x0)) + 1 if kalan else 1
-            if y + blok > kart_alt - 30 - not_sat * 34:
-                break
-            if ciz:
-                d.ellipse((x0, y + 13, x0 + 14, y + 27), fill=ECZ_KIRMIZI)
-                d.text((x0 + 24, y), k["ilce"], font=ilce_f, fill=YAZI)
-            y += 46
-            for e in k["eczaneler"]:
-                if ciz:
-                    ad = e["ad"]
-                    tw = yazi_genislik(d, e["tel"], tel_f) if e["tel"] else 0
-                    while yazi_genislik(d, ad, ad_f) > (x1 - x0 - 24) - tw - 20 and len(ad) > 4:
-                        ad = ad.rstrip("…")[:-1].rstrip() + "…"
-                    d.text((x0 + 24, y), ad, font=ad_f, fill=YAZI)
-                    if e["tel"]:
-                        d.text((x1, y + 1), e["tel"], font=tel_f, fill=GRI, anchor="ra")
-                y += 37
-            y += 12
-            gosterilen += 1
-        return gosterilen
-
-    gosterilen = yerlestir(ciz=True)
-    kalanlar = [k["ilce"] for k in kayitlar[gosterilen:]]
-    satirlar = sar(d, "Diğer ilçeler: " + ", ".join(kalanlar), not_f, x1 - x0) if kalanlar else []
-    satirlar.append("Adresler ve tüm liste açıklamada 👇".replace(" 👇", ""))
-    ny = kart_alt - 26 - len(satirlar) * 34 + 17
-    d.line((x0, ny - 30, x1, ny - 30), fill=(220, 232, 235), width=2)
-    for s_ in satirlar:
-        d.text((W / 2, ny), s_, font=not_f, fill=TURKUAZ, anchor="mm")
-        ny += 34
-
-    imza(img, M, H - 104, plaka=plaka, yukseklik=60)
-    d.text((W - M, H - 86), "Her akşam burada · Takip et", font=f("Inter-SemiBold.otf", 28), fill=BEYAZ, anchor="ra")
-    d.text((W - M, H - 48), "Kaynak: Antalya Eczacı Odası", font=f("Inter-Regular.otf", 24), fill=ACIK, anchor="ra")
-    img.save(cikis, "JPEG", quality=90)
-    return cikis
-
-
 MOR = (76, 29, 149)
 PEMBE = (219, 39, 119)
 KOYU_MOR = (40, 12, 78)
@@ -473,20 +330,6 @@ def magazin_karti(etiket, baslik, ozet, kaynak, cikis, unlu="", foto=None, plaka
 
 
 PEMBE_ACIK = (255, 170, 214)
-
-if __name__ == "__main__":
-    ornek = [
-        {"ilce": "Kepez", "mahalleler": ["Ahatlı", "Göksu", "Habibler", "Varsak Karşıyaka"], "saat": "09:00 – 16:00"},
-        {"ilce": "Muratpaşa", "mahalleler": ["Fener", "Güzeloba", "Yeşilbahçe"], "saat": "10:00 – 15:30"},
-        {"ilce": "Alanya", "mahalleler": ["Kestel", "Mahmutlar", "Oba", "Tosmur", "Cikcilli", "Avsallar", "Konaklı"], "saat": "08:30 – 16:30"},
-        {"ilce": "Konyaaltı", "mahalleler": ["Sarısu", "Liman"], "saat": "00:30 – 07:30"},
-        {"ilce": "Serik", "mahalleler": ["Belek", "Kadriye"], "saat": "09:30 – 18:00"},
-        {"ilce": "Manavgat", "mahalleler": ["Side", "Kızılağaç"], "saat": "09:00 – 16:00"},
-        {"ilce": "Kumluca", "mahalleler": ["Göksu"], "saat": "09:00 – 16:00"},
-    ]
-    kesinti_gonderisi("21 Aralık Pazartesi", ornek, KOK / "ornekler" / "ornek-kesinti.jpg")
-    print("tamam")
-
 
 def _buyuk(s):
     return s.replace("i", "İ").replace("ı", "I").upper()
