@@ -628,27 +628,81 @@ class Haber:
 
 
 class Kapanis:
+    """Sayfa sahibinin bitiş tasarımı (assets/bitis): öğeler sırayla, animasyonlu gelir."""
+    # (ad, geliş anı, hareket)
+    SIRA = [("logo", 0.05, "dus"), ("ust", 0.40, "sol"), ("bant", 0.65, "sag"), ("cebinde", 0.95, "pat"),
+            ("buton", 1.35, "alt"), ("bildirim", 1.65, "alt"), ("el", 2.00, "el")]
+    TIK = 2.45          # el butona basar
+
     def __init__(self, sure_sn):
         self.sure = sure_sn
-        self.zemin = gecis_zemin(TURKUAZ, KOYU)
-        self.logo = logo_daire(260)
-        self.yazi = katman_metin([SLOGAN_UST, SLOGAN_ALT], f("Poppins-Bold.ttf", 62), BEYAZ, 80, ortala=True)
-        self.kul = katman_metin(["@antalyacebimde"], f("Poppins-Bold.ttf", 52), TURUNCU, 62, golge=False)
-        self.alt = katman_metin(["Takip et: her akşam", "günün 3 haberi burada"], f("Inter-SemiBold.otf", 40),
-                                (225, 245, 248), 52, golge=False, ortala=True)
+        klasor = KOK / "assets" / "bitis"
+        yer = json.loads((klasor / "yer.json").read_text())
+        self.zemin = Image.open(klasor / "zemin.jpg").convert("RGB")
+        self.kat = {ad: (Image.open(klasor / f"{ad}.png").convert("RGBA"), yer[ad]) for ad, _, _ in self.SIRA}
+
+    def anlar(self):
+        """Ses efektlerinin saniyeleri (sahne başına göre)."""
+        return [(an, "vinlama") for ad, an, _ in self.SIRA if ad != "el"] + [(1.15, "vurus"), (self.TIK, "vurus")]
 
     def kare(self, t):
-        im = self.zemin.copy()
-        p = yumusak(t / 0.4)
-        olcek = 0.6 + 0.4 * p
-        lg = self.logo.resize((int(260 * olcek), int(260 * olcek)))
-        cx = VW // 2
-        im.paste(lg, (int(cx - lg.width / 2), int(640 - lg.height / 2)), lg)
-        a = yumusak((t - 0.2) / 0.4)
-        for k, y in ((self.yazi, 830), (self.kul, 1050), (self.alt, 1150)):
-            s_ = saydam(k, a)
-            im.paste(s_, (int(cx - k.width / 2), y + int(30 * (1 - a))), s_)
-        return im
+        yak = 1.0 + 0.07 * min(1.0, t / max(self.sure, 0.1))   # zemin yavaşça yaklaşır
+        g, y_ = int(VW / yak), int(VH / yak)
+        x0, y0 = (VW - g) // 2, (VH - y_) // 2
+        im = self.zemin.resize((VW, VH), Image.BILINEAR, box=(x0, y0, x0 + g, y0 + y_)).convert("RGBA")
+        tik = max(0.0, 1 - abs(t - self.TIK) / 0.14)            # 1 = tam basma anı
+        for ad, an, hareket in self.SIRA:
+            if t < an:
+                continue
+            k, (x, y) = self.kat[ad]
+            u = min(1.0, (t - an) / 0.42)
+            p = 1 - (1 - u) ** 3
+            yay = 1 + 2.6 * (u - 1) ** 3 + 1.6 * (u - 1) ** 2      # hafif taşıp oturur
+            cx, cy, olcek = x + k.width / 2, y + k.height / 2, 1.0
+            if hareket == "dus":
+                cy += -620 * (1 - yay)
+            elif hareket == "sol":
+                cx += -900 * (1 - yay)
+            elif hareket == "sag":
+                cx += 1000 * (1 - yay)
+            elif hareket == "alt":
+                cy += 700 * (1 - yay)
+            elif hareket == "pat":
+                olcek = 0.3 + 0.7 * yay
+            else:                                                   # el: sağ alttan gelir
+                cx += 260 * (1 - p)
+                cy += 320 * (1 - p)
+            if u >= 1:                                              # oturduktan sonra canlı kalsın
+                bekleme = t - an - 0.42
+                if ad == "logo":
+                    cy += 9 * math.sin(bekleme * 3.0)
+                elif ad == "buton":
+                    olcek = 1 + 0.035 * math.sin(bekleme * 6.0)
+                elif ad == "cebinde":
+                    olcek = 1 + 0.018 * math.sin(bekleme * 4.0)
+                elif ad == "el" and t > self.TIK + 0.3:
+                    d = max(0.0, math.sin((t - self.TIK) * 6.0))
+                    cx -= 14 * d
+                    cy -= 18 * d
+            if ad in ("buton", "el") and tik:
+                olcek *= 1 - 0.09 * tik
+                if ad == "el":
+                    cx, cy = cx - 34 * tik, cy - 40 * tik
+            s_ = k if abs(olcek - 1) < 0.002 else k.resize((max(1, int(k.width * olcek)), max(1, int(k.height * olcek))),
+                                                        Image.BILINEAR)
+            s_ = saydam(s_, min(1.0, u * 2.5))
+            kat = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            kat.paste(s_, (int(cx - s_.width / 2), int(cy - s_.height / 2)))
+            im.alpha_composite(kat)
+        if self.TIK <= t < self.TIK + 0.5:                          # tık halkası
+            u = (t - self.TIK) / 0.5
+            k, (x, y) = self.kat["buton"]
+            cx, cy, r = x + k.width * 0.82, y + k.height * 0.6, 30 + 190 * u
+            halka = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            ImageDraw.Draw(halka).ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 255, 255, int(230 * (1 - u))),
+                                          width=10)
+            im.alpha_composite(halka)
+        return im.convert("RGB")
 
 
 # ---------------------------------------------------------------- üretim
@@ -774,13 +828,15 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
     for i, h in enumerate(haberler):
         fl = fotolar[i] if isinstance(fotolar[i], (list, tuple)) else [fotolar[i]]
         sahneler.append(Haber(i + 1, len(haberler), h, fl, haber_sn[i] + PAD, ses_metinleri[i + 2]))
-    sahneler.append(Kapanis(kapanis_sn + PAD + 0.3))
+    sahneler.append(Kapanis(max(3.6, kapanis_sn + PAD + 0.3)))
     t0, tanitim = sahneler[0].sure, sahneler[1]
+    bitis_bas = sum(s.sure for s in sahneler[:-1])
     efekt_ekle(ses, [(0.0, "vurus")] + [(z, "vurus") for z in sahneler[0].zamanlar[2::3]]
                + [(t0 - 0.2, "vinlama"), (t0 + 0.12, "vurus")]
                + [(t0 + v - 0.18, "vinlama") for v in tanitim.vuruslar]
                + [(t0 + v + 0.08, "vurus") for v in tanitim.vuruslar]
-               + [(t0 + tanitim.sure - tanitim.CIKIS_SN, "vinlama")])
+               + [(t0 + tanitim.sure - tanitim.CIKIS_SN, "vinlama")]
+               + [(bitis_bas + an, tur) for an, tur in sahneler[-1].anlar()])
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{VW}x{VH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
                           "-crf", "24", "-pix_fmt", "yuv420p", str(sessiz)], stdin=subprocess.PIPE)
