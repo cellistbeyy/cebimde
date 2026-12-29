@@ -66,6 +66,7 @@ button,a.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:
 .adim span{display:block;font-weight:600;line-height:1.35}
 .adim small{display:block;color:var(--gri);margin-top:4px}
 .adim input{display:none}
+.adim .ses{display:block;margin:8px 0;padding:14px;border:2px dashed #c3d6de;border-radius:12px;text-align:center;font-weight:600}
 .adim .detay{display:block;margin:8px 0 0;font-size:14px;line-height:1.4}
 #rp input[type=password]{width:100%;margin-top:12px;font:400 16px Inter,sans-serif;border:1px solid #cfdde4;border-radius:12px;padding:12px}
 #rp-gonder{width:100%;margin-top:12px;min-height:52px}
@@ -497,7 +498,7 @@ async function reelsYukle() {
     const y = await reelsOku();
     if (rp.mesgul) return;
     if (y) {
-      if (y.tarih !== rp.tarih) rp.secilen = {};
+      if (y.tarih !== rp.tarih) { rp.secilen = {}; rp.ses = null; rp.sesDegisti = false; }
       for (const i of Object.keys(y.mevcut)) {
         rp.parca[y.mevcut[i]] ||= await parcala(y.mevcut[i]);
         y.eski = {...y.eski, [i]: rp.parca[y.mevcut[i]]};
@@ -545,8 +546,16 @@ function reelsCiz() {
           ${arti ? `<label class="arti">${!i && liste.length ? "⟳" : "+"}<small>${!i && liste.length ? "Değiştir" : "Fotoğraf"}</small><input type="file" accept="image/*" data-sira="${i}"${i ? " multiple" : ""}></label>` : ""}
         </div></div>`;
     }).join("")}
+    ${rp.veri.metin ? `<div class="adim${rp.ses ? " dolu" : ""}">
+      <b>SESLENDİRME (İSTEĞE BAĞLI)</b>
+      <p class="detay" style="white-space:pre-line">${esc(rp.veri.metin.join("\n\n"))}</p>
+      <button id="rp-kopyala">📋 Metni kopyala</button>
+      <label class="ses">🎙️ ${rp.ses ? esc(rp.ses.ad) + " (değiştirmek için dokun)" : "Ses dosyası yükle"}<input type="file" accept="audio/*" id="rp-ses"></label>
+      ${!rp.ses && !rp.sesDegisti && rp.durum?.ses ? `<p class="detay">✅ Son videoda senin yüklediğin ses kullanıldı.</p>` : ""}
+      ${rp.ses || (!rp.sesDegisti && rp.durum?.ses) ? `<button id="rp-ses-sil">✕ Sesi kaldır</button>` : ""}
+      <small>Ses yüklemezsen sistem kendi sesiyle okur.</small></div>` : ""}
     <input type="password" id="rp-sifre" placeholder="Yükleme şifresi (bir kez yazman yeter)" autocomplete="current-password" value="${esc(sifre)}">
-    <button class="ana" id="rp-gonder" ${dolu < 4 || rp.mesgul || (!yeni && m && m[0] !== "hata") ? "disabled" : ""}>${dolu < 4 ? `Fotoğraflar: ${dolu}/4` : "Gönder ve Reels'i oluştur"}</button>
+    <button class="ana" id="rp-gonder" ${dolu < 4 || rp.mesgul || (!yeni && !rp.sesDegisti && m && m[0] !== "hata") ? "disabled" : ""}>${dolu < 4 ? `Fotoğraflar: ${dolu}/4` : "Gönder ve Reels'i oluştur"}</button>
     ${m ? `<div class="durum ${m[0]}">${esc(m[1])}</div>` : ""}</div>`;
 }
 
@@ -604,6 +613,15 @@ async function reelsGonder() {
   const dugme = $("rp-gonder");
   dugme.disabled = true;
   try {
+    if (rp.sesDegisti) {   // ses fotoğraflardan önce gider: üretim fotoğraf gelince başlar
+      dugme.textContent = "Ses gönderiliyor…";
+      const r = await fetch(YUKLEME, {method: "POST",
+        headers: {"Content-Type": "application/json", "X-Anahtar": encodeURIComponent(sifre)},
+        body: JSON.stringify({tarih: rp.tarih, sira: "ses", icerik: rp.ses ? rp.ses.icerik : "a2FsZGly"})});
+      const c = await r.json().catch(() => ({}));
+      if (!r.ok || !c.tamam) throw new Error(c.hata === "Tarih ya da sıra geçersiz" ? "Yükleme servisi eski; Cloudflare'de güncellenmeli" : c.hata || "Ses gönderilemedi");
+      rp.sesDegisti = false;
+    }
     let liste = Object.keys(rp.secilen).map(Number);
     if (!liste.length) {
       // Hata sonrası tekrar: kapağı yeniden kodlayıp göndermek üretimi tetikler
@@ -638,6 +656,14 @@ async function reelsGonder() {
   }
 }
 
+document.addEventListener("change", e => {
+  const g = e.target.closest("#rp-ses"); if (!g || !g.files.length) return;
+  const d = g.files[0];
+  if (d.size > 5000000) return bildir("Ses dosyası 5 MB'tan küçük olmalı");
+  const o = new FileReader();
+  o.onload = () => { rp.ses = {ad: d.name, icerik: String(o.result).split(",")[1]}; rp.sesDegisti = true; reelsCiz(); };
+  o.readAsDataURL(d);
+});
 document.addEventListener("change", async e => {
   const g = e.target.closest("#rp input[type=file]"); if (!g || !g.files.length) return;
   const i = Number(g.dataset.sira), dosyalar = [...g.files];
@@ -659,6 +685,8 @@ document.addEventListener("click", e => {
   }
   if (e.target.closest("#rp-gonder")) reelsGonder();
   if (e.target.closest("#rp-anahtar")) anahtarCevir();
+  if (e.target.closest("#rp-ses-sil")) { rp.ses = null; rp.sesDegisti = true; reelsCiz(); }
+  if (e.target.closest("#rp-kopyala")) navigator.clipboard.writeText(rp.veri.metin.join("\n\n")).then(() => bildir("Metin kopyalandı"), () => bildir("Kopyalanamadı, metne basılı tutup seç"));
 });
 
 yukle();

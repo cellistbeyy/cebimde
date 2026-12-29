@@ -19,6 +19,7 @@ import haber  # noqa: E402
 import kanca  # noqa: E402
 import reels  # noqa: E402
 import reels_video  # noqa: E402
+import ses_bol  # noqa: E402
 from elektrik import AYLAR, GUNLER  # noqa: E402
 from ses import SesYok, seslendir  # noqa: E402
 from tasarim import SLOGAN_UST, SLOGAN_ALT  # noqa: E402
@@ -33,6 +34,19 @@ HAZIRLIK_SAATI = 18
 def _yaz_json(yol, veri):
     yol.parent.mkdir(parents=True, exist_ok=True)
     yol.write_text(json.dumps(veri, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def ses_dosyasi(k):
+    """Panelden yüklenen kayıt. Küçük dosya = "kayıt kaldırıldı" işareti."""
+    yol = k / "ses.mp3"
+    return yol if yol.exists() and yol.stat().st_size > 2000 else None
+
+
+def _liste_yaz(yol, simdi, haberler):
+    veri = {"tarih": f"{simdi:%Y%m%d}", "hazirlandi": simdi.isoformat(timespec="seconds"),
+            "kanca": haberler[-1]["baslik"], "haberler": haberler}
+    veri["metin"] = seslendirme_metinleri(veri)   # panelde kopyalanıp seslendirilir
+    _yaz_json(yol, veri)
 
 
 def _oku_json(yol):
@@ -102,8 +116,7 @@ def hazirla(simdi):
     if not secilen:
         print("3 uygun haber çıkmadı; sonraki turda tekrar denenecek.")
         return False
-    _yaz_json(yol, {"tarih": f"{simdi:%Y%m%d}", "hazirlandi": simdi.isoformat(timespec="seconds"),
-                    "kanca": secilen[-1]["baslik"], "haberler": secilen})
+    _liste_yaz(yol, simdi, secilen)
     return True
 
 
@@ -115,8 +128,7 @@ def otomatikten(simdi):
             or len(son.get("haberler", [])) != 3 or list(k.glob("haber-*.jpg"))):
         return False
     haberler = [{**h, "temsili": False} for h in son["haberler"]]
-    _yaz_json(k / "haberler.json", {"tarih": f"{simdi:%Y%m%d}", "hazirlandi": simdi.isoformat(timespec="seconds"),
-                                    "kanca": haberler[-1]["baslik"], "haberler": haberler})
+    _liste_yaz(k / "haberler.json", simdi, haberler)
     return True
 
 
@@ -168,7 +180,8 @@ def uret(simdi):
         print("Üretilecek bir şey yok (liste ya da 4 fotoğraf eksik).")
         return False
     durum_yolu = k / "durum.json"
-    yeni = imza(yollar)
+    kayit = ses_dosyasi(k)
+    yeni = imza(yollar + ([kayit] if kayit else []))
     onceki = _oku_json(durum_yolu)
     if onceki.get("imza") == yeni and onceki.get("durum") == "hazir":
         print("Bu fotoğraflarla video zaten hazır.")
@@ -180,7 +193,7 @@ def uret(simdi):
     metinler = seslendirme_metinleri(veri)
     dosya = f"reels-{veri['tarih']}-{simdi:%H%M%S}.mp4"
     try:
-        ses = seslendir(metinler)
+        ses = ses_bol.bol(kayit, metinler) if kayit else seslendir(metinler)
         with tempfile.TemporaryDirectory() as gecici:
             fotolar = [reels_video.serit_ac(y, gecici) for y in yollar[1:]]
             reels_video.uret(tarih, [{**h, "esit": True} for h in haberler], fotolar, ses, metinler, CIKTI / dosya,
@@ -190,17 +203,17 @@ def uret(simdi):
         _yaz_json(durum_yolu, {"imza": yeni, "durum": "hata",
                                "mesaj": "Seslendirme şu an alınamadı. Biraz sonra yeniden gönder."})
         return True
-    except Exception as e:   # bozuk fotoğraf / video: sayfada görünsün
+    except Exception as e:   # bozuk fotoğraf / ses / video: sayfada görünsün
         print("Video üretilemedi:", type(e).__name__, e)
         _yaz_json(durum_yolu, {"imza": yeni, "durum": "hata",
-                               "mesaj": "Video üretilemedi. Fotoğrafları kontrol edip yeniden gönder."})
+                               "mesaj": "Video üretilemedi. Fotoğrafları" + (" ve ses kaydını" if kayit else "") + " kontrol edip yeniden gönder."})
         return True
     depo = os.environ.get("GITHUB_REPOSITORY", "cellistbeyy/cebimde")
     _yaz_json(MANUEL / f"{simdi:%Y%m%d-%H%M%S}-reels.json", {
         "zaman": simdi.isoformat(timespec="seconds"), "tur": "reels",
-        "caption": aciklama(tarih, haberler),
+        "caption": aciklama(tarih, haberler) + ("\nSeslendirme: elevenlabs.io" if kayit else ""),
         "video": f"https://raw.githubusercontent.com/{depo}/main/cikti/{dosya}"})
-    _yaz_json(durum_yolu, {"imza": yeni, "durum": "hazir"})
+    _yaz_json(durum_yolu, {"imza": yeni, "durum": "hazir", "ses": bool(kayit)})
     print("Reels hazır:", dosya)
     return True
 
