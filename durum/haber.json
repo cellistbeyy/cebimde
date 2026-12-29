@@ -1012,15 +1012,12 @@
   "b219de123c4deb99": "2026-12-29T18:37:13.349358+00:00",
   "9ea7e4a89c096f55": "2026-12-29T18:37:13.349358+00:00",
   "d3807d9463d7ec3f": "2026-12-29T18:37:13.349358+00:00",
-  "180671b5b0dcae95": "2026-12-29T18:37:13.349358+00:00"
+  "180671b5b0dcae95": "2026-12-29T18:37:13.349358+00:00",
+  "2dfc2d42fd008426": "2026-12-29T19:02:33.889315+00:00",
+  "bb366ff1cacd0a3c": "2026-12-29T19:02:33.889315+00:00",
+  "fb0fbc58612f241c": "2026-12-29T19:02:33.889315+00:00"
  },
  "paylasilan": [
-  {
-   "zaman": "2026-12-22T10:01:34.897251+03:00",
-   "baslik": "Antalya'da sıcaklıklar 1 ila 2 derece düşüyor",
-   "kaynak": "Akdeniz Gerçek",
-   "orijinal": "Antalya’da Yağmur Mesaisi! Meteoroloji’den Sağanak Uyarısı: İlçe İlçe Hava Durumu"
-  },
   {
    "zaman": "2026-12-22T11:43:44.718278+03:00",
    "baslik": "Serik Çandır'da servis minibüsü tırla çarpıştı: 3 yaralı",
@@ -1374,6 +1371,12 @@
    "baslik": "TIR Dorsesinin Altında Yakalanmıştı! Antalya Fenomeni Arif Kocabıyık Tahliye Edi",
    "kaynak": "Akdeniz Gerçek",
    "orijinal": "TIR Dorsesinin Altında Yakalanmıştı! Antalya Fenomeni Arif Kocabıyık Tahliye Edildi"
+  },
+  {
+   "zaman": "2026-12-29T22:01:53.820314+03:00",
+   "baslik": "Belek'te sabah ve akşam çift idman",
+   "kaynak": "Habertürk",
+   "orijinal": "Fenerbahçe, Antalya kampında günü çift idmanla tamamladı"
   }
  ],
  "fotolar": [
@@ -1438,6 +1441,7 @@
   "pixabay-7252178",
   "pixabay-3473335",
   "pixabay-5286939",
-  "pixabay-4012396"
+  "pixabay-4012396",
+  "pixabay-488714"
  ]
 }
