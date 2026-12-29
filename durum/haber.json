@@ -986,15 +986,21 @@
   "008f89869394e30f": "2026-12-29T16:04:52.127538+00:00",
   "42fd326d4c3e16b8": "2026-12-29T16:04:52.127538+00:00",
   "9be2188469106b57": "2026-12-29T16:04:52.127538+00:00",
-  "19ae6ad7916e58ee": "2026-12-29T16:04:52.127538+00:00"
+  "19ae6ad7916e58ee": "2026-12-29T16:04:52.127538+00:00",
+  "6500f2f6385d384b": "2026-12-29T16:34:18.032648+00:00",
+  "02f177c5c4712bbe": "2026-12-29T16:34:18.032648+00:00",
+  "a8b7bc8e52bc6972": "2026-12-29T16:34:18.032648+00:00",
+  "71e3f1d985c2a85a": "2026-12-29T16:34:18.032648+00:00",
+  "0f0269318b811bf2": "2026-12-29T16:34:18.032648+00:00",
+  "c33aa5703a8dbad6": "2026-12-29T16:34:18.032648+00:00",
+  "2dce92f01e6ed4ec": "2026-12-29T16:34:18.032648+00:00",
+  "a8c7d33c0a9a43c8": "2026-12-29T16:34:18.032648+00:00",
+  "6ea4e6256406a12f": "2026-12-29T16:34:18.032648+00:00",
+  "1ccf117dfd0a4a10": "2026-12-29T16:34:18.032648+00:00",
+  "caf210e928f966b5": "2026-12-29T16:34:18.032648+00:00",
+  "4c18cf4daeda70ff": "2026-12-29T16:34:18.032648+00:00"
  },
  "paylasilan": [
-  {
-   "zaman": "2026-12-22T08:01:47.044405+03:00",
-   "baslik": "Konyaaltı'nda gazetecinin aracına mermi ve tehdit notu",
-   "kaynak": "Adana Post",
-   "orijinal": "Antalya’da Gazetecinin Aracına Siyah Kurdeleyle Bağlı Mermi ve Tehdit Notu Bırakıldı"
-  },
   {
    "zaman": "2026-12-22T10:01:34.897251+03:00",
    "baslik": "Antalya'da sıcaklıklar 1 ila 2 derece düşüyor",
@@ -1348,6 +1354,12 @@
    "baslik": "Kepez Çankaya Mahallesi'nde saat 13.00'te ev yangını çıktı",
    "kaynak": "Yeni Alanya",
    "orijinal": "Antalya'da yangın: Evdeki fişekler patladı, iki kadın kurtarıldı"
+  },
+  {
+   "zaman": "2026-12-29T19:31:47.861061+03:00",
+   "baslik": "TIR Dorsesinin Altında Yakalanmıştı! Antalya Fenomeni Arif Kocabıyık Tahliye Edi",
+   "kaynak": "Akdeniz Gerçek",
+   "orijinal": "TIR Dorsesinin Altında Yakalanmıştı! Antalya Fenomeni Arif Kocabıyık Tahliye Edildi"
   }
  ],
  "fotolar": [
@@ -1411,6 +1423,7 @@
   "pixabay-2778583",
   "pixabay-7252178",
   "pixabay-3473335",
-  "pixabay-5286939"
+  "pixabay-5286939",
+  "pixabay-4012396"
  ]
 }
