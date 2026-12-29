@@ -628,81 +628,70 @@ class Haber:
 
 
 class Kapanis:
-    """Sayfa sahibinin bitiş tasarımı (assets/bitis): öğeler sırayla, animasyonlu gelir."""
-    # (ad, geliş anı, hareket)
-    SIRA = [("logo", 0.05, "dus"), ("ust", 0.40, "sol"), ("bant", 0.65, "sag"), ("cebinde", 0.95, "pat"),
-            ("buton", 1.35, "alt"), ("bildirim", 1.65, "alt"), ("el", 2.00, "el")]
-    TIK = 2.45          # el butona basar
+    """Bitiş ekranı: sayfa sahibinin verdiği katmanlar (assets/bitis), onun sıra ve zamanlamasıyla."""
+    # ad: (merkez x, merkez y, ölçek, geliş anı, süre)
+    YER = {"logo": (540, 300, 0.94, 0.0, 0.5), "slogan": (540, 765, 0.98, 0.4, 0.7),
+           "buton": (548, 1290, 0.92, 1.0, 0.6), "bildirim": (540, 1510, 0.90, 2.0, 0.5)}
+    TIK = 2.3           # butona basılma anı
+    ZIL = (102, 80)     # zil simgesinin bildirim katmanındaki yeri
 
     def __init__(self, sure_sn):
         self.sure = sure_sn
         klasor = KOK / "assets" / "bitis"
-        yer = json.loads((klasor / "yer.json").read_text())
         self.zemin = Image.open(klasor / "zemin.jpg").convert("RGB")
-        self.kat = {ad: (Image.open(klasor / f"{ad}.png").convert("RGBA"), yer[ad]) for ad, _, _ in self.SIRA}
+        self.kat = {ad: Image.open(klasor / f"{ad}.png").convert("RGBA") for ad in self.YER}
 
     def anlar(self):
         """Ses efektlerinin saniyeleri (sahne başına göre)."""
-        return [(an, "vinlama") for ad, an, _ in self.SIRA if ad != "el"] + [(1.15, "vurus"), (self.TIK, "vurus")]
+        return [(0.0, "vinlama"), (0.4, "vinlama"), (1.0, "vurus"), (2.0, "vinlama"), (self.TIK, "vurus")]
 
     def kare(self, t):
         yak = 1.0 + 0.07 * min(1.0, t / max(self.sure, 0.1))   # zemin yavaşça yaklaşır
-        g, y_ = int(VW / yak), int(VH / yak)
-        x0, y0 = (VW - g) // 2, (VH - y_) // 2
-        im = self.zemin.resize((VW, VH), Image.BILINEAR, box=(x0, y0, x0 + g, y0 + y_)).convert("RGBA")
-        tik = max(0.0, 1 - abs(t - self.TIK) / 0.14)            # 1 = tam basma anı
-        for ad, an, hareket in self.SIRA:
+        g, y_ = VW / yak, VH / yak
+        x0, y0 = (VW - g) / 2, (VH - y_) / 2
+        im = self.zemin.resize((VW, VH), Image.BICUBIC, box=(x0, y0, x0 + g, y0 + y_)).convert("RGBA")
+        tik = max(0.0, 1 - abs(t - self.TIK) / 0.14)
+        for ad, (cx, cy, olcek, an, sure) in self.YER.items():
             if t < an:
                 continue
-            k, (x, y) = self.kat[ad]
-            u = min(1.0, (t - an) / 0.42)
+            u = min(1.0, (t - an) / sure)
             p = 1 - (1 - u) ** 3
             yay = 1 + 2.6 * (u - 1) ** 3 + 1.6 * (u - 1) ** 2      # hafif taşıp oturur
-            cx, cy, olcek = x + k.width / 2, y + k.height / 2, 1.0
-            if hareket == "dus":
-                cy += -620 * (1 - yay)
-            elif hareket == "sol":
-                cx += -900 * (1 - yay)
-            elif hareket == "sag":
-                cx += 1000 * (1 - yay)
-            elif hareket == "alt":
-                cy += 700 * (1 - yay)
-            elif hareket == "pat":
-                olcek = 0.3 + 0.7 * yay
-            else:                                                   # el: sağ alttan gelir
-                cx += 260 * (1 - p)
-                cy += 320 * (1 - p)
-            if u >= 1:                                              # oturduktan sonra canlı kalsın
-                bekleme = t - an - 0.42
-                if ad == "logo":
-                    cy += 9 * math.sin(bekleme * 3.0)
-                elif ad == "buton":
-                    olcek = 1 + 0.035 * math.sin(bekleme * 6.0)
-                elif ad == "cebinde":
-                    olcek = 1 + 0.018 * math.sin(bekleme * 4.0)
-                elif ad == "el" and t > self.TIK + 0.3:
-                    d = max(0.0, math.sin((t - self.TIK) * 6.0))
-                    cx -= 14 * d
-                    cy -= 18 * d
-            if ad in ("buton", "el") and tik:
-                olcek *= 1 - 0.09 * tik
-                if ad == "el":
-                    cx, cy = cx - 34 * tik, cy - 40 * tik
-            s_ = k if abs(olcek - 1) < 0.002 else k.resize((max(1, int(k.width * olcek)), max(1, int(k.height * olcek))),
-                                                        Image.BILINEAR)
-            s_ = saydam(s_, min(1.0, u * 2.5))
+            gecen = max(0.0, t - an - sure)
+            alfa = min(1.0, u * 2.5)
+            if ad == "logo":                                        # büyüyerek gelir, hafif süzülür
+                olcek *= 0.2 + 0.8 * yay
+                cy += 8 * math.sin(gecen * 3.0)
+            elif ad == "slogan":                                    # alttan süzülür
+                cy += 160 * (1 - p)
+                alfa = p
+                olcek *= (0.9 + 0.1 * p) * (1 + 0.012 * math.sin(gecen * 4.0))
+            elif ad == "buton":                                     # patlayarak gelir, nabız, tık
+                olcek *= (0.25 + 0.75 * yay) * (1 + 0.03 * math.sin(gecen * 6.0)) * (1 - 0.09 * tik)
+            else:
+                alfa = p
+                cy += 40 * (1 - p)
+            k = self.kat[ad]
+            boy = (max(1, int(k.width * olcek)), max(1, int(k.height * olcek)))
+            s_ = saydam(k.resize(boy, Image.BICUBIC), alfa)
             kat = Image.new("RGBA", im.size, (0, 0, 0, 0))
-            kat.paste(s_, (int(cx - s_.width / 2), int(cy - s_.height / 2)))
+            sol, ust = int(cx - boy[0] / 2), int(cy - boy[1] / 2)
+            kat.paste(s_, (sol, ust))
             im.alpha_composite(kat)
-        if self.TIK <= t < self.TIK + 0.5:                          # tık halkası
-            u = (t - self.TIK) / 0.5
-            k, (x, y) = self.kat["buton"]
-            cx, cy, r = x + k.width * 0.82, y + k.height * 0.6, 30 + 190 * u
-            halka = Image.new("RGBA", im.size, (0, 0, 0, 0))
-            ImageDraw.Draw(halka).ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 255, 255, int(230 * (1 - u))),
-                                          width=10)
-            im.alpha_composite(halka)
+            if ad == "buton" and self.TIK <= t < self.TIK + 0.5:    # tık halkası
+                self._halka(im, sol + boy[0] * 0.85, ust + boy[1] * 0.68, 30 + 190 * (t - self.TIK) / 0.5,
+                            1 - (t - self.TIK) / 0.5, (255, 255, 255))
+            if ad == "bildirim" and u >= 0.6:                       # zil nabzı
+                v = ((t - an) % 0.6) / 0.6
+                self._halka(im, sol + self.ZIL[0] * olcek, ust + self.ZIL[1] * olcek, 34 + 56 * v, 1 - v,
+                            (255, 176, 30))
         return im.convert("RGB")
+
+    @staticmethod
+    def _halka(im, cx, cy, r, guc, renk):
+        halka = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(halka).ellipse((cx - r, cy - r, cx + r, cy + r), outline=renk + (int(230 * guc),), width=8)
+        im.alpha_composite(halka)
 
 
 # ---------------------------------------------------------------- üretim
