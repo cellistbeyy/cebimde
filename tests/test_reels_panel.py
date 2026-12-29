@@ -43,7 +43,7 @@ class Panel(unittest.TestCase):
             self.assertTrue(p.hazirla(AKSAM))
             self.assertFalse(p.hazirla(AKSAM))
             self.assertEqual(sec.call_count, 1)
-        self.assertEqual(json.loads((self.klasor / "haberler.json").read_text())["kanca"], "Başlık 3")
+        self.assertEqual(json.loads((self.klasor / "haberler.json").read_text())["kanca"], "Başlık 3!")
 
     def test_eksik_fotografla_uretilmez(self):
         self.liste()

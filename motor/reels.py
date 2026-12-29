@@ -109,6 +109,7 @@ JSON:
 {{"uygun": true/false,
  "basliklar": [{{"formul": "kalıp adı", "metin": "ekranda görünecek, en fazla 55 karakter"}}, {{"formul": "...", "metin": "..."}}, {{"formul": "...", "metin": "..."}}],
  "baslik": "adaylardan en iyisi",
+ "giris": "{kanca.GIRIS_KURALI}",
  "detay": "editör için 3-4 cümle: ne oldu, nerede, hangi kurum/bina, kaç kişi, neden; metinde yazan somut bilgiler, sayıları kendin sayma ya da tahmin etme",
  "gorsel_fikri": "editörün kapak/fotoğraf hazırlaması için Türkçe 1-2 cümle: fotoğrafta ne görünmeli (yer, nesne, sahne); fotoğrafın üstünde yazı olmayacak",
  "seslendirme": "spikerin okuyacağı 2 kısa cümle, toplam 12-16 kelime, en önemli bilgi ilk cümlede, konuşma dilinde akıcı Türkçe; rakamları okunuşlarıyla yaz (ör. 'on milyon lira')",
@@ -190,8 +191,8 @@ def main():
     tarih = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
     # En önemli haber sona (seçim önem sırasıyla gelir); açılışta onun başlığı. Sıra: kanca -> tanıtım -> haberler -> slogan
     secilen = secilen[::-1]
-    ekran_kancasi = secilen[-1]["baslik"][:60]
-    metinler = [secilen[-1]["baslik"].rstrip(".!?") + ".", "Antalya cebinde, 30 saniyede günün 3 haberi."]
+    ekran_kancasi = kanca.giris_cumlesi(secilen[-1].get("giris"), secilen[-1]["baslik"])[:63]
+    metinler = [kanca.giris_cumlesi(secilen[-1].get("giris"), secilen[-1]["baslik"]), kanca.TANITIM_CUMLESI]
     metinler += [x["seslendirme"].strip() for x in secilen]
     metinler += [f"{SLOGAN_UST} {SLOGAN_ALT} Takip et."]
     print("Kanca:", ekran_kancasi)

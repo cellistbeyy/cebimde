@@ -44,7 +44,8 @@ def ses_dosyasi(k):
 
 def _liste_yaz(yol, simdi, haberler):
     veri = {"tarih": f"{simdi:%Y%m%d}", "hazirlandi": simdi.isoformat(timespec="seconds"),
-            "kanca": haberler[-1]["baslik"], "haberler": haberler}
+            "kanca": kanca.giris_cumlesi(haberler[-1].get("giris"), haberler[-1]["baslik"]),
+            "haberler": haberler}
     veri["metin"] = seslendirme_metinleri(veri)   # panelde kopyalanıp seslendirilir
     _yaz_json(yol, veri)
 
@@ -100,6 +101,7 @@ def haberleri_sec(simdi):
                         "kategori": icerik.get("kategori") or "", "ilce": icerik.get("ilce") or "",
                         "vurgu": icerik.get("vurgu") or {}, "kaynak": h["kaynak"], "adres": adres,
                         "orijinal": h["baslik"], "temsili": False,
+                        "giris": str(icerik.get("giris") or "").strip(),
                         "detay": str(icerik.get("detay") or "").strip(),
                         "gorsel_fikri": str(icerik.get("gorsel_fikri") or "").strip()})
         print("Seçildi:", secilen[-1]["baslik"])
@@ -167,7 +169,7 @@ def aciklama(tarih, haberler):
 
 def seslendirme_metinleri(veri):
     """Sıra: kanca -> tanıtım -> 3 haber -> slogan."""
-    return ([veri["kanca"].rstrip(".!?") + ".", "Antalya cebinde, 30 saniyede günün 3 haberi."]
+    return ([veri["kanca"].rstrip(".!? ") + ("!" if veri["kanca"].rstrip().endswith("!") else "."), kanca.TANITIM_CUMLESI]
             + [h["seslendirme"] for h in veri["haberler"]]
             + [f"{SLOGAN_UST} {SLOGAN_ALT} Takip et."])
 
@@ -197,7 +199,7 @@ def uret(simdi):
         with tempfile.TemporaryDirectory() as gecici:
             fotolar = [reels_video.serit_ac(y, gecici) for y in yollar[1:]]
             reels_video.uret(tarih, [{**h, "esit": True} for h in haberler], fotolar, ses, metinler, CIKTI / dosya,
-                             ekran_kancasi=veri["kanca"][:60], kapak_foto=reels_video.serit_ac(yollar[0], gecici)[0])
+                             ekran_kancasi=veri["kanca"][:63], kapak_foto=reels_video.serit_ac(yollar[0], gecici)[0])
     except SesYok as e:
         print("Ses alınamadı:", e)
         _yaz_json(durum_yolu, {"imza": yeni, "durum": "hata",

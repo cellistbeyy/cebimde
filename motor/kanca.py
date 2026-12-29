@@ -78,3 +78,32 @@ def anlamli(baslik):
     if re.match(r"^\d{1,2}\s+" + AYLAR_RE, b.lower()):
         return False
     return True
+
+
+# ---------------------------------------------------------------- Reels açılış cümlesi
+TANITIM_CUMLESI = "Sayfamızı takip ettiysen hazırsın, günün 3 haberi geliyor!"
+
+GIRIS_KURALI = ("videonun İLK cümlesi, en önemli kısım: yerle başla, olayı doğrudan ve çarpıcı söyle, ünlemle bitir, "
+                "en fazla 55 karakter (ör. \"Antalya'da jet yakıtı sokaklara aktı!\"). Saat, tarih, 'bugün', 'dün' ile "
+                "BAŞLAMA ve bunları yazma; metinde olmayan şey ekleme, abartma")
+
+_ZAMAN_BASI = re.compile(
+    r"^(?:(?:bugün|dün|bu sabah|bu akşam)\s+(?:saatlerinde\s+)?"
+    r"|(?:sabah|akşam|gece|öğle)\s+saatlerinde\s+"
+    r"|saat\s+\d{1,2}[.:]\d{2}(?:['’]?\w+)?\s+(?:sıralarında\s+)?"
+    r"|\d{1,2}\s+(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)"
+    r"(?:\s+\d{4})?(?:['’]\w+)?\s+(?:günü\s+)?)+[,:]?\s*", re.I)
+
+
+def giris_cumlesi(aday, baslik):
+    """'Saat 15.30'da jet yakıtı sokaklara aktı' -> "Antalya'da jet yakıtı sokaklara aktı!" """
+    for metin in (aday, baslik):
+        m = _ZAMAN_BASI.sub("", (metin or "").strip()).strip().rstrip(".!?… ")
+        if len(m.split()) < 3:
+            continue
+        m = m[0].replace("i", "İ").upper() + m[1:]
+        if not any(re.search(rf"\b{y}", m, re.I) for y in YERLER):
+            m = "Antalya'da " + m[0].replace("I", "ı").replace("İ", "i").lower() + m[1:]
+        if len(m) <= 62 or metin == baslik:
+            return m + "!"
+    return (baslik or "Antalya'da bugün").rstrip(".!?") + "!"
