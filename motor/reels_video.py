@@ -232,6 +232,52 @@ class Giris:
         return im
 
 
+class Tanitim:
+    """"Günün 3 haberi" cümlesinde ekran değişir: büyük 3 ve haber fotoğrafları sırayla kayarak gelir."""
+
+    def __init__(self, sure_sn, haberler, fotolar):
+        self.sure = sure_sn
+        self.zemin = gecis_zemin(KIRMIZI, KOYU_KIRMIZI)
+        self.ust = katman_metin(["ANTALYA'DA"], f("Poppins-Bold.ttf", 76), BEYAZ, 90, ortala=True)
+        self.buyuk = katman_metin(["GÜNÜN", f"{len(haberler)} HABERİ"], f("Poppins-Bold.ttf", 130), SARI, 142, ortala=True)
+        self.kartlar = []
+        gen, yuk = SZ_GEN, 250
+        for i, h in enumerate(haberler):
+            foto = fotolar[i] if i < len(fotolar) else None
+            if isinstance(foto, (list, tuple)):
+                foto = foto[0] if foto else None
+            kart = Image.new("RGB", (gen, yuk), (40, 6, 12))
+            if foto:
+                kart = kapla(Image.open(foto).convert("RGB"), gen, yuk)
+                kart = Image.blend(kart, Image.new("RGB", (gen, yuk), (0, 0, 0)), 0.25)
+            d = ImageDraw.Draw(kart)
+            d.ellipse((34, yuk // 2 - 66, 166, yuk // 2 + 66), fill=BEYAZ)
+            d.text((100, yuk // 2 + 3), str(i + 1), font=f("Poppins-Bold.ttf", 84), fill=KIRMIZI, anchor="mm")
+            yer = tr_buyuk(h.get("ilce") or h.get("kategori") or "Antalya")
+            yf = f("Poppins-Bold.ttf", 52)
+            d.text((203, yuk // 2 + 4), yer, font=yf, fill=(0, 0, 0), anchor="lm")
+            d.text((200, yuk // 2), yer, font=yf, fill=BEYAZ, anchor="lm")
+            maske = Image.new("L", (gen, yuk), 0)
+            ImageDraw.Draw(maske).rounded_rectangle((0, 0, gen - 1, yuk - 1), radius=36, fill=255)
+            self.kartlar.append((kart, maske))
+
+    def kare(self, t):
+        im = self.zemin.copy()
+        cx = VW // 2
+        a = yumusak(t / 0.25)
+        for k, y in ((self.ust, 250), (self.buyuk, 350)):
+            s_ = saydam(k, max(0.2, a))
+            im.paste(s_, (cx - k.width // 2, y + int(60 * (1 - a))), s_)
+        aralik = min(0.45, self.sure / (len(self.kartlar) + 1))
+        for i, (kart, maske) in enumerate(self.kartlar):
+            q = (t - 0.15 - i * aralik) / 0.3
+            if q <= 0:
+                continue
+            kaydir = int((1 - yumusak(min(1.0, q))) * VW) * (1 if i % 2 == 0 else -1)
+            im.paste(kart, (SZ_SOL + kaydir, 700 + i * 285), maske)
+        return im
+
+
 class Haber:
     def __init__(self, sira, toplam, h, fotolar, sure_sn, ses_metni):
         self.sure, self.sira, self.toplam, self.h = sure_sn, sira, toplam, h
@@ -566,7 +612,9 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
     if kapak_foto:   # kapak (hook) için ayrı yüklenen fotoğraf
         kapak = [kapak_foto]
     giris_sn, haber_sn, kapanis_sn = sahne_sureleri(sureler, len(haberler))
-    sahneler = [Giris(tarih, giris_sn + PAD, haberler, kapak, ekran_kancasi or "Antalya'da bugün")]
+    # ses: kanca + boşluk + tanıtım + boşluk; her cümlenin kendi ekranı var
+    sahneler = [Giris(tarih, sureler[0] + PAD, haberler, kapak, ekran_kancasi or "Antalya'da bugün"),
+                Tanitim(sureler[1] + PAD, haberler, fotolar)]
     for i, h in enumerate(haberler):
         fl = fotolar[i] if isinstance(fotolar[i], (list, tuple)) else [fotolar[i]]
         sahneler.append(Haber(i + 1, len(haberler), h, fl, haber_sn[i] + PAD, ses_metinleri[i + 2]))
