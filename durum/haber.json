@@ -978,15 +978,17 @@
   "110ef75249142627": "2026-12-29T14:05:49.870682+00:00",
   "3d17677b6e660866": "2026-12-29T14:05:49.870682+00:00",
   "3b88f59d07249c9b": "2026-12-29T14:05:49.870682+00:00",
-  "8e323c3885fc478c": "2026-12-29T14:05:49.870682+00:00"
+  "8e323c3885fc478c": "2026-12-29T14:05:49.870682+00:00",
+  "2c9ed710742aa558": "2026-12-29T14:32:58.380139+00:00",
+  "8387315d122ed168": "2026-12-29T14:32:58.380139+00:00",
+  "74cdc50cfd0791d4": "2026-12-29T14:32:58.380139+00:00",
+  "ff99e6c86e9ea2b9": "2026-12-29T14:32:58.380139+00:00",
+  "ba8955104a9303bd": "2026-12-29T14:32:58.380139+00:00",
+  "6b9725c608c644da": "2026-12-29T14:32:58.380139+00:00",
+  "1952009afe997f88": "2026-12-29T14:32:58.380139+00:00",
+  "3ea335694baea084": "2026-12-29T14:32:58.380139+00:00"
  },
  "paylasilan": [
-  {
-   "zaman": "2026-12-21T22:18:16.987426+03:00",
-   "baslik": "Manavgat'ta belediye otobüsü kazasında 2 kişi yaralandı",
-   "kaynak": "Haberci TV",
-   "orijinal": "Antalya’da belediye otobüsü ile kamyonet çarpıştı! 1’i ağır 2 yaralı"
-  },
   {
    "zaman": "2026-12-22T08:01:47.044405+03:00",
    "baslik": "Konyaaltı'nda gazetecinin aracına mermi ve tehdit notu",
@@ -1340,6 +1342,12 @@
    "baslik": "Antalya Körfezi'nde fırtına 29 Aralık Salı akşamı başlıyor",
    "kaynak": "Yeni Alanya",
    "orijinal": "Antalya’da akşam saatlerine dikkat! Meteorolojiden fırtına uyarısı"
+  },
+  {
+   "zaman": "2026-12-29T17:31:41.370951+03:00",
+   "baslik": "Kepez Çankaya Mahallesi'nde saat 13.00'te ev yangını çıktı",
+   "kaynak": "Yeni Alanya",
+   "orijinal": "Antalya'da yangın: Evdeki fişekler patladı, iki kadın kurtarıldı"
   }
  ],
  "fotolar": [
@@ -1402,6 +1410,7 @@
   "pixabay-2826990",
   "pixabay-2778583",
   "pixabay-7252178",
-  "pixabay-3473335"
+  "pixabay-3473335",
+  "pixabay-5286939"
  ]
 }
