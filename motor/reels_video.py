@@ -233,49 +233,150 @@ class Giris:
 
 
 class Tanitim:
-    """"Günün 3 haberi" cümlesinde ekran değişir: büyük 3 ve haber fotoğrafları sırayla kayarak gelir."""
+    """"Günün 3 haberi" cümlesinin ekranı: dönen ışınlar, kayan bantlar, dev "3" ve yelpaze gibi çarpan fotoğraf kartları."""
+
+    CIKIS_SN = 0.28   # sonda ilk haberin kartı ekranı doldurur (habere geçiş)
 
     def __init__(self, sure_sn, haberler, fotolar):
         self.sure = sure_sn
-        self.zemin = gecis_zemin(KIRMIZI, KOYU_KIRMIZI)
-        self.ust = katman_metin(["ANTALYA'DA"], f("Poppins-Bold.ttf", 76), BEYAZ, 90, ortala=True)
-        self.buyuk = katman_metin(["GÜNÜN", f"{len(haberler)} HABERİ"], f("Poppins-Bold.ttf", 130), SARI, 142, ortala=True)
-        self.kartlar = []
-        gen, yuk = SZ_GEN, 250
+        n = len(haberler)
+        self.zemin = gecis_zemin((214, 18, 34), (60, 2, 10))
+        ara = max(0.34, min(0.55, (sure_sn - 0.9) / max(1, n)))
+        self.vuruslar = [0.45 + i * ara for i in range(n)]   # kartların çarptığı anlar
+        self.kartlar, self.tam = [], None
         for i, h in enumerate(haberler):
             foto = fotolar[i] if i < len(fotolar) else None
             if isinstance(foto, (list, tuple)):
                 foto = foto[0] if foto else None
-            kart = Image.new("RGB", (gen, yuk), (40, 6, 12))
-            if foto:
-                kart = kapla(Image.open(foto).convert("RGB"), gen, yuk)
-                kart = Image.blend(kart, Image.new("RGB", (gen, yuk), (0, 0, 0)), 0.25)
+            ham = Image.open(foto).convert("RGB") if foto else Image.new("RGB", (600, 900), (40, 6, 12))
+            if i == 0:
+                self.tam = kapla(ham, VW, VH)
+            g, y = 430, 640
+            kart = Image.new("RGBA", (g, y), (255, 255, 255, 255))
+            kart.paste(kapla(ham, g - 28, y - 130), (14, 14))
             d = ImageDraw.Draw(kart)
-            d.ellipse((34, yuk // 2 - 66, 166, yuk // 2 + 66), fill=BEYAZ)
-            d.text((100, yuk // 2 + 3), str(i + 1), font=f("Poppins-Bold.ttf", 84), fill=KIRMIZI, anchor="mm")
             yer = tr_buyuk(h.get("ilce") or h.get("kategori") or "Antalya")
-            yf = f("Poppins-Bold.ttf", 52)
-            d.text((203, yuk // 2 + 4), yer, font=yf, fill=(0, 0, 0), anchor="lm")
-            d.text((200, yuk // 2), yer, font=yf, fill=BEYAZ, anchor="lm")
-            maske = Image.new("L", (gen, yuk), 0)
-            ImageDraw.Draw(maske).rounded_rectangle((0, 0, gen - 1, yuk - 1), radius=36, fill=255)
-            self.kartlar.append((kart, maske))
+            for boyut in (54, 48, 42, 36, 30):
+                yf = f("Poppins-Bold.ttf", boyut)
+                if yazi_genislik(d, yer, yf) <= g - 40:
+                    break
+            d.text((g // 2, y - 60), yer, font=yf, fill=(120, 6, 18), anchor="mm")
+            d.ellipse((24, 24, 140, 140), fill=SARI, outline=BEYAZ, width=7)
+            d.text((82, 85), str(i + 1), font=f("Poppins-Bold.ttf", 76), fill=(60, 4, 12), anchor="mm")
+            self.kartlar.append(kart)
+        # dev rakam (gölgeli) ve yazılar
+        sf = f("Poppins-Bold.ttf", 520)
+        self.uc = Image.new("RGBA", (520, 620), (0, 0, 0, 0))
+        d = ImageDraw.Draw(self.uc)
+        for k in range(18, 0, -3):
+            d.text((260 + k, 310 + k), str(n), font=sf, fill=(70, 0, 8, 255), anchor="mm")
+        d.text((260, 310), str(n), font=sf, fill=SARI, anchor="mm", stroke_width=8, stroke_fill=BEYAZ)
+        self.ust = katman_metin(["GÜNÜN"], f("Poppins-Bold.ttf", 120), BEYAZ, 130, ortala=True)
+        self.alt = katman_metin(["HABERİ"], f("Poppins-Bold.ttf", 120), BEYAZ, 130, ortala=True)
+        # kayan bantlar
+        bf = f("Poppins-Bold.ttf", 46)
+        birim = "ANTALYA GÜNDEMİ  •  SON GELİŞMELER  •  "
+        self.birim_g = int(yazi_genislik(ImageDraw.Draw(Image.new("L", (1, 1))), birim, bf))
+        self.bant = Image.new("RGBA", (self.birim_g * 3 + VW, 92), SARI + (255,))
+        d = ImageDraw.Draw(self.bant)
+        for k in range((self.bant.width // self.birim_g) + 1):
+            d.text((k * self.birim_g, 48), birim, font=bf, fill=(60, 4, 12), anchor="lm")
+
+    def _bant(self, im, t, y, yon, aci):
+        x = int((t * 420) % self.birim_g)
+        if yon < 0:
+            x = self.birim_g - x
+        parca = self.bant.crop((x, 0, x + VW + 160, 92)).rotate(aci, resample=Image.BICUBIC, expand=True)
+        im.paste(parca, (VW // 2 - parca.width // 2, y - parca.height // 2), parca)
 
     def kare(self, t):
         im = self.zemin.copy()
         cx = VW // 2
-        a = yumusak(t / 0.25)
-        for k, y in ((self.ust, 250), (self.buyuk, 350)):
-            s_ = saydam(k, max(0.2, a))
-            im.paste(s_, (cx - k.width // 2, y + int(60 * (1 - a))), s_)
-        aralik = min(0.45, self.sure / (len(self.kartlar) + 1))
-        for i, (kart, maske) in enumerate(self.kartlar):
-            q = (t - 0.15 - i * aralik) / 0.3
+        d = ImageDraw.Draw(im, "RGBA")
+        for i in range(16):   # dönen ışınlar
+            a = i * math.pi / 8 + t * 0.55
+            d.polygon([(cx, 700), (cx + math.cos(a) * 1900, 700 + math.sin(a) * 1900),
+                       (cx + math.cos(a + 0.17) * 1900, 700 + math.sin(a + 0.17) * 1900)], fill=(255, 120, 90, 42))
+        for i in range(34):   # yükselen ışık tanecikleri
+            x = (i * 317) % VW
+            y = VH - ((t * (260 + (i % 5) * 90) + i * 233) % VH)
+            r = 4 + i % 4 * 2
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 214, 90, 120))
+        for v in [0.08] + self.vuruslar:   # her çarpmada şok halkası
+            q = (t - v) / 0.45
+            if 0 <= q < 1:
+                r = 80 + q * 900
+                d.ellipse((cx - r, 700 - r, cx + r, 700 + r), outline=(255, 255, 255, int(190 * (1 - q))), width=int(22 * (1 - q)) + 3)
+        # dev rakam: büyükten çarparak iner, sonra nefes alır
+        q = min(1.0, t / 0.22)
+        olcek = (2.6 - 1.6 * yumusak(q)) * (1 + 0.025 * math.sin(t * 9))
+        uc = self.uc.resize((int(520 * olcek * 0.82), int(620 * olcek * 0.82)), Image.BILINEAR)
+        im.paste(uc, (cx - uc.width // 2, 660 - uc.height // 2), uc)
+        a = yumusak((t - 0.12) / 0.25)
+        if a > 0:
+            im.paste(self.ust, (cx - self.ust.width // 2 - int((1 - a) * 700), 300), saydam(self.ust, a))
+            im.paste(self.alt, (cx - self.alt.width // 2 + int((1 - a) * 700), 880), saydam(self.alt, a))
+        self._bant(im, t, 170, 1, 3)
+        # fotoğraf kartları: aşağıdan dönerek gelip yelpaze olur
+        n = len(self.kartlar)
+        for i, (kart, v) in enumerate(zip(self.kartlar, self.vuruslar)):
+            q = (t - v + 0.18) / 0.3
             if q <= 0:
                 continue
-            kaydir = int((1 - yumusak(min(1.0, q))) * VW) * (1 if i % 2 == 0 else -1)
-            im.paste(kart, (SZ_SOL + kaydir, 700 + i * 285), maske)
+            q = min(1.0, q)
+            e = 1 + 2.7 * (q - 1) ** 3 + 1.7 * (q - 1) ** 2   # hafif taşıp oturur
+            sira = i - (n - 1) / 2
+            x = cx + sira * 345
+            y = 1400 + abs(sira) * 45 + (1 - e) * 900
+            aci = -sira * 9 + (1 - e) * (40 if i % 2 else -40) + math.sin(t * 3 + i) * 1.2
+            k = kart.resize((int(kart.width * 0.8), int(kart.height * 0.8)), Image.BILINEAR)
+            k = k.rotate(aci, resample=Image.BICUBIC, expand=True)
+            golge = Image.new("RGBA", k.size, (0, 0, 0, 0))
+            golge.putalpha(k.getchannel("A").point(lambda u: int(u * 0.45)))
+            im.paste(golge, (int(x - k.width / 2) + 18, int(y - k.height / 2) + 24), golge)
+            im.paste(k, (int(x - k.width / 2), int(y - k.height / 2)), k)
+        self._bant(im, t, 1790, -1, -3)
+        for v in self.vuruslar:   # çarpma: sarsıntı ve kısa parlama
+            u = t - v - 0.08
+            if 0 <= u < 0.18:
+                kuvvet = 1 - u / 0.18
+                buyuk = im.resize((VW + 60, VH + 106), Image.BILINEAR)
+                dx, dy = int(math.sin(u * 110) * 24 * kuvvet), int(math.cos(u * 130) * 24 * kuvvet)
+                im = buyuk.crop((30 + dx, 53 + dy, 30 + dx + VW, 53 + dy + VH))
+                if u < 0.07:
+                    im = Image.blend(im, Image.new("RGB", im.size, BEYAZ), 0.22)
+        u = (t - (self.sure - self.CIKIS_SN)) / self.CIKIS_SN
+        if u > 0 and self.tam:   # ilk haberin fotoğrafı büyüyerek ekranı kaplar
+            e = min(1.0, u) ** 2
+            g, y = int(VW * (0.2 + 0.8 * e)), int(VH * (0.2 + 0.8 * e))
+            im.paste(self.tam.resize((g, y), Image.BILINEAR), (cx - g // 2, int(1400 + (VH / 2 - 1400) * e) - y // 2))
         return im
+
+
+def efekt_ekle(ses_yolu, anlar):
+    """Seslendirme dosyasına açılış efektleri karıştırır. anlar: [(saniye, 'vinlama'|'vurus'), ...]"""
+    import numpy as np
+    with wave.open(str(ses_yolu)) as w:
+        oran = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32)
+    r = np.random.default_rng(3)
+    for an, tur in anlar:
+        if tur == "vurus":
+            u = np.arange(int(oran * 0.4)) / oran
+            e = (np.sin(2 * np.pi * (110 * u - 90 * u ** 2)) * np.exp(-u * 9)
+                 + 0.35 * r.standard_normal(len(u)) * np.exp(-u * 45)) * 9000
+        else:
+            u = np.arange(int(oran * 0.32)) / oran
+            g = np.convolve(r.standard_normal(len(u)), np.ones(6) / 6, "same")
+            e = g * np.sin(np.pi * u / u[-1]) ** 3 * 9000
+        b = max(0, int(an * oran))
+        e = e[: max(0, len(x) - b)]
+        x[b:b + len(e)] += e
+    with wave.open(str(ses_yolu), "wb") as o:
+        o.setnchannels(1)
+        o.setsampwidth(2)
+        o.setframerate(oran)
+        o.writeframes(np.clip(x, -32768, 32767).astype("<i2").tobytes())
 
 
 class Haber:
@@ -619,6 +720,11 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
         fl = fotolar[i] if isinstance(fotolar[i], (list, tuple)) else [fotolar[i]]
         sahneler.append(Haber(i + 1, len(haberler), h, fl, haber_sn[i] + PAD, ses_metinleri[i + 2]))
     sahneler.append(Kapanis(kapanis_sn + PAD + 0.3))
+    t0, tanitim = sahneler[0].sure, sahneler[1]
+    efekt_ekle(ses, [(t0 - 0.2, "vinlama"), (t0 + 0.12, "vurus")]
+               + [(t0 + v - 0.18, "vinlama") for v in tanitim.vuruslar]
+               + [(t0 + v + 0.08, "vurus") for v in tanitim.vuruslar]
+               + [(t0 + tanitim.sure - tanitim.CIKIS_SN, "vinlama")])
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{VW}x{VH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
                           "-crf", "24", "-pix_fmt", "yuv420p", str(sessiz)], stdin=subprocess.PIPE)
