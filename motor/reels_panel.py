@@ -168,7 +168,7 @@ def aciklama(tarih, haberler):
 
 def seslendirme_metinleri(veri):
     """Sıra: kanca -> tanıtım -> 3 haber -> slogan."""
-    return ([veri["kanca"].rstrip(".!? ") + ("!" if veri["kanca"].rstrip().endswith("!") else "."), kanca.TANITIM_CUMLESI]
+    return ([veri["kanca"].rstrip(".!? ") + (veri["kanca"].rstrip()[-1] if veri["kanca"].rstrip().endswith(("!", "?")) else "."), kanca.TANITIM_CUMLESI]
             + [h["seslendirme"] for h in veri["haberler"]]
             + [kanca.KAPANIS_CUMLESI])
 

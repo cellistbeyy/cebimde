@@ -84,9 +84,11 @@ def anlamli(baslik):
 KAPANIS_CUMLESI = "Düşünceni merak ediyoruz, yorumlara yaz. Takip etmeyi de unutma!"
 TANITIM_CUMLESI = "Sayfamızı takip ettiysen hazırsın, günün 3 haberi geliyor!"
 
-GIRIS_KURALI = ("videonun İLK cümlesi, en önemli kısım: yerle başla, olayı doğrudan ve çarpıcı söyle, ünlemle bitir, "
-                "en fazla 55 karakter (ör. \"Antalya'da jet yakıtı sokaklara aktı!\"). Saat, tarih, 'bugün', 'dün' ile "
-                "BAŞLAMA ve bunları yazma; metinde olmayan şey ekleme, abartma")
+GIRIS_KURALI = ("videonun İLK cümlesi, en önemli kısım: haber başlığı DEĞİL, merak uyandıran kısa bir kanca. EN FAZLA 6 kelime "
+                "ve 40 karakter. Olayın en şaşırtıcı yanını söyle ama her şeyi anlatma, izleyici devamını merak etsin; ünlem "
+                "ya da soru işaretiyle bitir (ör. \"Alanya'da o araçta 6 çocuk vardı!\", \"Antalya'da sokaklara jet yakıtı "
+                "aktı!\"). Saat, tarih, 'bugün', 'dün' ile BAŞLAMA; metinde olmayan şey ekleme, abartma")
+GIRIS_EN_UZUN = 40
 
 _ZAMAN_BASI = re.compile(
     r"^(?:(?:bugün|dün|bu sabah|bu akşam)\s+(?:saatlerinde\s+)?"
@@ -96,15 +98,49 @@ _ZAMAN_BASI = re.compile(
     r"(?:\s+\d{4})?(?:['’]\w+)?\s+(?:günü\s+)?)+[,:]?\s*", re.I)
 
 
+_YER_EKI = {"antalya": "Antalya'da", "kepez": "Kepez'de", "muratpaşa": "Muratpaşa'da", "konyaaltı": "Konyaaltı'nda",
+            "aksu": "Aksu'da", "döşemealtı": "Döşemealtı'nda", "alanya": "Alanya'da", "manavgat": "Manavgat'ta",
+            "serik": "Serik'te", "kemer": "Kemer'de", "kaş": "Kaş'ta", "kumluca": "Kumluca'da", "finike": "Finike'de",
+            "demre": "Demre'de", "elmalı": "Elmalı'da", "korkuteli": "Korkuteli'de", "gazipaşa": "Gazipaşa'da",
+            "akseki": "Akseki'de", "gündoğmuş": "Gündoğmuş'ta", "ibradı": "İbradı'da", "kaleiçi": "Kaleiçi'nde",
+            "lara": "Lara'da", "side": "Side'de", "belek": "Belek'te"}
+# uzun başlık gelirse: olayın türüne göre kısa merak cümlesi
+_KISA_KANCA = [(r"\b(kaza|çarpış|devril|takla)", "korkutan kaza!"), (r"\b(yangın|alev)", "korkutan yangın!"),
+               (r"\bdeprem", "deprem oldu!"), (r"\b(sel\b|su baskın|sağanak|fırtına|hortum)", "hava fena bastırdı!"),
+               (r"\b(operasyon|gözaltı|tutuklan)", "polis baskını!")]
+
+
+def _kucuk(s):
+    return s.replace("I", "ı").replace("İ", "i").lower()
+
+
+def _temizle(metin):
+    m = _ZAMAN_BASI.sub("", (metin or "").strip()).strip().rstrip(".!?… ")
+    return m[0].replace("i", "İ").upper() + m[1:] if m else ""
+
+
+def _yer_bul(metin):
+    k = _kucuk(metin)
+    ilceler = [y for y in YERLER if y != "antalya" and re.search(rf"\b{y}(?!\w)", k)]
+    return ilceler[0] if ilceler else "antalya"
+
+
 def giris_cumlesi(aday, baslik):
-    """'Saat 15.30'da jet yakıtı sokaklara aktı' -> "Antalya'da jet yakıtı sokaklara aktı!" """
+    """Videonun ilk cümlesi: en fazla GIRIS_EN_UZUN karakterlik, merak uyandıran kısa kanca."""
     for metin in (aday, baslik):
-        m = _ZAMAN_BASI.sub("", (metin or "").strip()).strip().rstrip(".!?… ")
-        if len(m.split()) < 3:
+        m = _temizle(metin)
+        if len(m.split()) < 3 or len(m) > GIRIS_EN_UZUN:
             continue
-        m = m[0].replace("i", "İ").upper() + m[1:]
-        if not any(re.search(rf"\b{y}", m, re.I) for y in YERLER):
-            m = "Antalya'da " + m[0].replace("I", "ı").replace("İ", "i").lower() + m[1:]
-        if len(m) <= 62 or metin == baslik:
-            return m + "!"
-    return (baslik or "Antalya'da bugün").rstrip(".!?") + "!"
+        son = "?" if (metin or "").strip().endswith("?") else "!"
+        if not any(re.search(rf"\b{y}", _kucuk(m)) for y in YERLER):
+            uzun = "Antalya'da " + _kucuk(m[0]) + m[1:]
+            m = uzun if len(uzun) <= GIRIS_EN_UZUN else m
+        return m + son
+    b = (baslik or "").strip()
+    if len(b.split()) < 3 and len(b) <= GIRIS_EN_UZUN:
+        return (b or "Antalya'da bugün").rstrip(".!?") + "!"
+    yer = _YER_EKI[_yer_bul(b)]
+    for desen, soz in _KISA_KANCA:
+        if re.search(desen, _kucuk(b)):
+            return f"{yer} {soz}"
+    return f"{yer} bunu duydun mu?"
