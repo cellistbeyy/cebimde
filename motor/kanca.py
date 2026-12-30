@@ -81,7 +81,7 @@ def anlamli(baslik):
 
 
 # ---------------------------------------------------------------- Reels açılış cümlesi
-KAPANIS_CUMLESI = "Sence en önemlisi hangisi? Yoruma yaz, takip etmeyi unutma!"
+KAPANIS_CUMLESI = "En çok hangisi seni etkiledi? Yoruma yaz, takip etmeyi unutma!"
 TANITIM_CUMLESI = "Sayfamızı takip ettiysen hazırsın, günün 3 haberi geliyor!"
 
 GIRIS_KURALI = ("videonun İLK cümlesi, en önemli kısım: yerle başla, olayı doğrudan ve çarpıcı söyle, ünlemle bitir, "

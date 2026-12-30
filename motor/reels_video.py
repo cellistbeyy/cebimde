@@ -754,126 +754,280 @@ class Haber:
             y += 78
 
 
-class Kapanis:
-    """Bitiş: "Sence en önemlisi hangisi?" sorusu, sırayla parlayan 3 haber ve "Takip Et" çağrısı."""
+def yayli(q):
+    """Hedefi hafifçe aşıp oturan yay hareketi (0 → 1)."""
+    if q <= 0:
+        return 0.0
+    if q >= 1:
+        return 1.0
+    return 1 - math.exp(-6.5 * q) * math.cos(8.5 * q) * (1 - q)
 
-    KART_G, KART_Y = 940, 225
-    MERKEZ_Y = (725, 970, 1215)
-    BUTON_Y = 1555
-    SECIM = 0.95        # kartların sırayla parlamaya başladığı an
-    ADIM = 0.42         # bir karttan ötekine geçiş
+
+def yuvarlak_maske(g, y, r):
+    """Kenarı pürüzsüz yuvarlak köşeli maske (4 kat çizilip küçültülür)."""
+    m = Image.new("L", (g * 4, y * 4), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, g * 4 - 1, y * 4 - 1), r * 4, fill=255)
+    return m.resize((g, y), Image.LANCZOS)
+
+
+def golgeli(k, bulanik=22, kayma=18, koyuluk=0.6):
+    """Katmanın altına yumuşak gölge ekler; dönen görsel her yanda `pay` kadar büyür."""
+    pay = bulanik * 2 + kayma
+    z = Image.new("RGBA", (k.width + 2 * pay, k.height + 2 * pay), (0, 0, 0, 0))
+    a = Image.new("L", z.size, 0)
+    a.paste(k.getchannel("A").point(lambda v: int(v * koyuluk)), (pay, pay + kayma))
+    z.putalpha(a.filter(ImageFilter.GaussianBlur(bulanik)))
+    z.alpha_composite(k, (pay, pay))
+    return z
+
+
+def gecisli(g, y, ust, alt):
+    z = Image.new("RGB", (1, y))
+    for i in range(y):
+        o = i / max(1, y - 1)
+        z.putpixel((0, i), tuple(int(ust[j] * (1 - o) + alt[j] * o) for j in range(3)))
+    return z.resize((g, y))
+
+
+class Kapanis:
+    """Bitiş: "En çok hangisi seni etkiledi?" sorusu, sırayla öne çıkan 3 haber ve "Takip Et" çağrısı."""
+
+    KART_G, KART_Y = 960, 250
+    MERKEZ_Y = (700, 978, 1256)
+    BUTON_Y = 1600
+    SECIM = 1.0         # kartların sırayla öne çıkmaya başladığı an
+    ADIM = 0.55         # bir karttan ötekine geçiş
     BUTON = 1.15        # takip düğmesinin gelişi
     BAS = 2.05          # parmağın ilk basışı
-    TEKRAR = 0.85
+    TEKRAR = 0.9
 
     def __init__(self, sure_sn, haberler, fotolar):
         self.sure = sure_sn
-        self.zemin = gecis_zemin((16, 40, 84), (3, 8, 22))
-        self.kartlar = [self._kart(i, h, fotolar[i] if i < len(fotolar) else None) for i, h in enumerate(haberler)]
-        bf = f("Poppins-Bold.ttf", 82)
-        self.ust = katman_metin(["SENCE EN ÖNEMLİSİ"], bf, BEYAZ, 100, ortala=True)
-        self.soru = katman_metin(["HANGİSİ?"], f("Poppins-Bold.ttf", 156), SARI, 180, ortala=True)
-        self.yorum = katman_metin(["Yoruma yaz: " + " · ".join(str(i + 1) for i in range(len(haberler)))],
-                                  f("Poppins-Bold.ttf", 52), BEYAZ, 66, ortala=True)
-        self.kacirma = katman_metin(["Yarınkileri kaçırma"], f("Poppins-Bold.ttf", 54), BEYAZ, 70, ortala=True)
-        self.dugme = TakipTanitim._dugme("TAKİP ET", (255, 90, 0), f("Poppins-Bold.ttf", 104))
-        self.el = el_gorseli().resize((300, 280), Image.LANCZOS)
-
-    def _kart(self, i, h, foto):
-        g, y = self.KART_G, self.KART_Y
-        if isinstance(foto, (list, tuple)):
-            foto = foto[0] if foto else None
-        ham = Image.open(foto).convert("RGB") if foto else Image.new("RGB", (600, 600), (40, 6, 12))
-        k = Image.new("RGBA", (g, y), (255, 255, 255, 255))
-        k.paste(kapla(ham, 300, y), (0, 0))
+        n = len(haberler)
+        hamlar = []
+        for i in range(n):
+            foto = fotolar[i] if i < len(fotolar) else None
+            if isinstance(foto, (list, tuple)):
+                foto = foto[0] if foto else None
+            hamlar.append(Image.open(foto).convert("RGB") if foto else gecisli(900, 900, (60, 80, 130), (20, 20, 40)))
+        # arka plan: her haberin bulanık, lacivert karartılmış fotoğrafı
+        lacivert = Image.new("RGB", (VW // 4, VH // 4), (6, 14, 36))
+        self.fonlar = [Image.blend(kapla(h, VW // 4, VH // 4).filter(ImageFilter.GaussianBlur(9)), lacivert, 0.66)
+                       for h in hamlar]
+        golge = Image.linear_gradient("L").resize((VW, VH))      # alta doğru koyulaşma
+        self.karartma = Image.new("RGBA", (VW, VH), (3, 8, 22, 0))
+        self.karartma.putalpha(golge.point(lambda v: int(v * 0.75)))
+        self.fotolar = [kapla(h, int(self.KART_G * 1.14), int(self.KART_Y * 1.14)) for h in hamlar]
+        perde = Image.linear_gradient("L").rotate(-90, expand=True).resize((self.KART_G, self.KART_Y))
+        self.perde = Image.new("RGBA", (self.KART_G, self.KART_Y), (4, 10, 28, 0))
+        self.perde.putalpha(perde.point(lambda v: int(min(245, v * 1.55))))   # solda koyu, sağda saydam
+        self.maske = yuvarlak_maske(self.KART_G, self.KART_Y, 42)
+        self.yazilar = [self._yazi(i, h) for i, h in enumerate(haberler)]
+        # başlık: kelime kelime gelir
+        bf = f("Poppins-Bold.ttf", 72)
+        self.kelimeler = [golgeli(katman_metin([k], bf, BEYAZ, 92, golge=False), 9, 6, 0.8) for k in ("EN", "ÇOK", "HANGİSİ", "SENİ")]
+        self.kelime_g = [int(yazi_genislik(ImageDraw.Draw(Image.new("L", (1, 1))), k, bf)) for k in ("EN", "ÇOK", "HANGİSİ", "SENİ")]
+        vf = f("Poppins-Bold.ttf", 158)
+        yazi = "ETKİLEDİ?"
+        kutu = ImageDraw.Draw(Image.new("L", (1, 1))).textbbox((0, 0), yazi, font=vf)
+        g, y = kutu[2] + 20, kutu[3] + 20
+        harf = Image.new("L", (g, y), 0)
+        ImageDraw.Draw(harf).text((10, 0), yazi, font=vf, fill=255)
+        sari = gecisli(g, y, (255, 244, 130), (255, 164, 0)).convert("RGBA")
+        sari.putalpha(harf)
+        self.vurgu = golgeli(sari, 16, 10, 0.75)
+        # yorum baloncuğu
+        yf = f("Poppins-Bold.ttf", 46)
+        metin = "Yoruma yaz  " + "  ".join(str(i + 1) for i in range(n))
+        g = int(yazi_genislik(ImageDraw.Draw(Image.new("L", (1, 1))), metin, yf)) + 170
+        k = Image.new("RGBA", (g, 92), (0, 0, 0, 0))
         d = ImageDraw.Draw(k)
+        d.rounded_rectangle((0, 0, g - 1, 91), 46, fill=(255, 255, 255, 240))
+        d.rounded_rectangle((34, 26, 90, 62), 14, fill=(10, 22, 48))
+        d.polygon([(46, 60), (46, 76), (64, 60)], fill=(10, 22, 48))
+        d.text((112, 46), metin, font=yf, fill=(10, 22, 48), anchor="lm")
+        self.yorum = golgeli(k, 14, 10, 0.5)
+        self.kacirma = golgeli(katman_metin(["Yarınkileri kaçırma"], f("Poppins-Bold.ttf", 46), (190, 210, 255), 60, golge=False), 8, 4, 0.8)
+        # takip düğmesi: geçişli dolgu
+        g, y = 700, 188
+        dugme = gecisli(g, y, (255, 134, 20), (232, 40, 40)).convert("RGBA")
+        d = ImageDraw.Draw(dugme)
+        d.text((g // 2, y // 2), "TAKİP ET", font=f("Poppins-Bold.ttf", 96), fill=BEYAZ, anchor="mm")
+        d.rounded_rectangle((3, 3, g - 4, y - 4), y // 2 - 3, outline=(255, 255, 255, 150), width=5)
+        dugme.putalpha(yuvarlak_maske(g, y, y // 2))
+        self.dugme = dugme
+        hale = Image.new("L", (g + 240, y + 240), 0)
+        ImageDraw.Draw(hale).rounded_rectangle((120, 120, 120 + g, 120 + y), y // 2, fill=255)
+        self.hale = hale.filter(ImageFilter.GaussianBlur(48))
+        self.el = golgeli(el_gorseli().resize((290, 271), Image.LANCZOS), 14, 16, 0.55)
+        self.el_pay = 14 * 2 + 16
+        nokta = Image.new("L", (64, 64), 0)
+        ImageDraw.Draw(nokta).ellipse((12, 12, 52, 52), fill=255)
+        self.nokta = nokta.filter(ImageFilter.GaussianBlur(9))
+
+    def _yazi(self, i, h):
+        g, y = self.KART_G, self.KART_Y
+        k = Image.new("RGBA", (g, y), (0, 0, 0, 0))
+        d = ImageDraw.Draw(k)
+        d.text((74, y // 2), str(i + 1), font=f("Poppins-Bold.ttf", 130), fill=SARI, anchor="mm")
+        d.line([(142, 46), (142, y - 46)], fill=(255, 255, 255, 80), width=4)
         yer = tr_buyuk(h.get("ilce") or h.get("kategori") or "Antalya")
-        d.text((335, 26), yer, font=f("Poppins-Bold.ttf", 38), fill=(214, 18, 34))
-        yf = f("Poppins-Bold.ttf", 40)
-        satirlar = sar(d, h.get("baslik") or "", yf, g - 360)
+        ef = f("Poppins-Bold.ttf", 30)
+        d.rounded_rectangle((172, 32, 172 + yazi_genislik(d, yer, ef) + 36, 80), 24, fill=(226, 24, 40))
+        d.text((190, 56), yer, font=ef, fill=BEYAZ, anchor="lm")
+        yf = f("Poppins-Bold.ttf", 42)
+        satirlar = sar(d, h.get("baslik") or "", yf, 650)
         if len(satirlar) > 2:
             satirlar = [satirlar[0], satirlar[1].rstrip(" ,;:") + "…"]
-            while yazi_genislik(d, satirlar[1], yf) > g - 360 and len(satirlar[1]) > 2:
+            while yazi_genislik(d, satirlar[1], yf) > 650 and len(satirlar[1]) > 2:
                 satirlar[1] = satirlar[1][:-2].rstrip() + "…"
         for n, satir in enumerate(satirlar):
-            d.text((335, 92 + n * 54), satir, font=yf, fill=(10, 22, 48))
-        d.ellipse((14, 14, 104, 104), fill=SARI, outline=BEYAZ, width=6)
-        d.text((59, 60), str(i + 1), font=f("Poppins-Bold.ttf", 54), fill=(60, 4, 12), anchor="mm")
-        m = Image.new("L", (g, y), 0)
-        ImageDraw.Draw(m).rounded_rectangle((0, 0, g - 1, y - 1), 34, fill=255)
-        k.putalpha(m)
+            d.text((174, 102 + n * 56), satir, font=yf, fill=BEYAZ, stroke_width=1, stroke_fill=(4, 10, 28))
         return k
 
     def anlar(self):
         """Ses efektlerinin saniyeleri (sahne başına göre)."""
-        n = len(self.kartlar)
-        gelis = [(0.0, "vurus")] + [(0.2 + i * 0.16, "vinlama") for i in range(n)]
-        secim = [(self.SECIM + i * self.ADIM, "vinlama") for i in range(int((self.BAS - self.SECIM) / self.ADIM))]
+        n = len(self.fotolar)
+        gelis = [(0.0, "vinlama"), (0.3, "vurus")] + [(0.3 + i * 0.14, "vinlama") for i in range(n)]
+        secim = [(self.SECIM + i * self.ADIM, "vinlama") for i in range(1, int((self.sure - self.SECIM) / self.ADIM))]
         tiklar = [(self.BAS + i * self.TEKRAR, "vurus") for i in range(int(max(0, self.sure - self.BAS) / self.TEKRAR) + 1)]
-        return gelis + secim + tiklar
+        return gelis + [a for a in secim if a[0] < self.BAS] + tiklar
 
-    def kare(self, t):
-        im = self.zemin.copy()
+    def _agirliklar(self, t):
+        """Her kartın o anki "seçilmişlik" oranı; geçişler yumuşaktır."""
+        n = len(self.fotolar)
+        agirlik = [0.0] * n
+        if t < self.SECIM:
+            return agirlik
+        k = int((t - self.SECIM) / self.ADIM)
+        o = yumusak((t - self.SECIM - k * self.ADIM) / 0.22)
+        agirlik[k % n] += o
+        if k:
+            agirlik[(k - 1) % n] += 1 - o
+        return agirlik
+
+    @staticmethod
+    def _koy(im, k, cx, cy, olcek=1.0, alfa=1.0):
+        if alfa <= 0.01 or olcek <= 0.02:
+            return
+        if abs(olcek - 1) > 0.002:
+            k = k.resize((max(1, int(k.width * olcek)), max(1, int(k.height * olcek))), Image.BICUBIC)
+        im.paste(k, (int(cx - k.width / 2), int(cy - k.height / 2)), saydam(k, alfa))
+
+    def _fon(self, t, agirlik):
+        fon = self.fonlar[0]
+        toplam = agirlik[0]
+        for i in range(1, len(self.fonlar)):
+            toplam += agirlik[i]
+            if agirlik[i] > 0:
+                fon = Image.blend(fon, self.fonlar[i], agirlik[i] / toplam)
+        yak = 1.14 - 0.1 * min(1.0, t / max(self.sure, 0.1))
+        g, y = fon.width / yak, fon.height / yak
+        x0, y0 = (fon.width - g) / 2, (fon.height - y) / 2
+        im = fon.resize((VW, VH), Image.BICUBIC, box=(x0, y0, x0 + g, y0 + y)).convert("RGBA")
+        im.alpha_composite(self.karartma)
+        for i in range(22):   # yumuşak ışık tanecikleri
+            x = (i * 353) % VW + 30 * math.sin(t * 1.3 + i)
+            y = VH - ((t * (90 + (i % 5) * 45) + i * 271) % (VH + 100))
+            boy = 26 + i % 5 * 14
+            im.paste((255, 205, 110), (int(x), int(y)), self.nokta.resize((boy, boy)).point(lambda v: v * (70 + i % 3 * 30) // 255))
+        return im
+
+    def _ciz(self, t):
+        agirlik = self._agirliklar(t)
+        im = self._fon(t, agirlik)
         cx = VW // 2
-        d = ImageDraw.Draw(im, "RGBA")
-        for i in range(16):   # dönen ışınlar
-            a = i * math.pi / 8 - t * 0.5
-            d.polygon([(cx, 930), (cx + math.cos(a) * 1900, 930 + math.sin(a) * 1900),
-                       (cx + math.cos(a + 0.17) * 1900, 930 + math.sin(a + 0.17) * 1900)], fill=(70, 150, 255, 26))
-        for i in range(30):
-            x = (i * 317) % VW
-            y = VH - ((t * (200 + (i % 5) * 80) + i * 233) % VH)
-            r = 3 + i % 4 * 2
-            d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 214, 90, 110))
-        a = yumusak(t / 0.22)
-        im.paste(self.ust, (cx - self.ust.width // 2, 200 - int((1 - a) * 260)), saydam(self.ust, a))
-        o = (2.2 - 1.2 * a) * (1 + 0.035 * math.sin(t * 9))
-        h = self.soru.resize((int(self.soru.width * o), int(self.soru.height * o)), Image.BILINEAR)
-        im.paste(h, (cx - h.width // 2, 395 - h.height // 2), saydam(h, a))
-        # kartlar: iki yandan gelir; sonra sırayla biri öne çıkar
-        n = len(self.kartlar)
-        secili = int((t - self.SECIM) / self.ADIM) % n if t >= self.SECIM else -1
-        for i, (kart, y) in enumerate(zip(self.kartlar, self.MERKEZ_Y)):
-            q = (t - 0.2 - i * 0.16) / 0.32
+        # başlık: kelimeler sırayla yükselir, sonra vurgu kelimesi yayla oturur
+        bosluk = 24
+        toplam = sum(self.kelime_g) + bosluk * (len(self.kelime_g) - 1)
+        x = cx - toplam / 2
+        for i, (k, g) in enumerate(zip(self.kelimeler, self.kelime_g)):
+            q = (t - i * 0.07) / 0.45
+            self._koy(im, k, x + g / 2, 245 + (1 - yayli(q)) * 90, 1.0, yumusak(q * 1.8))
+            x += g + bosluk
+        q = (t - 0.28) / 0.6
+        if q > 0:
+            self._koy(im, self.vurgu, cx, 395, 1.7 - 0.7 * yayli(q), yumusak(q * 3))
+            ciz = yumusak((t - 0.6) / 0.4)
+            if ciz > 0:
+                d = ImageDraw.Draw(im, "RGBA")
+                d.line([(cx - 330, 505), (cx - 330 + 660 * ciz, 505)], fill=(226, 24, 40), width=14)
+        # kartlar
+        sira = sorted(range(len(self.fotolar)), key=lambda i: agirlik[i])
+        secili_var = min(1.0, sum(agirlik))
+        for i in sira:
+            q = (t - 0.3 - i * 0.14) / 0.7
             if q <= 0:
                 continue
-            q = min(1.0, q)
-            e = 1 + 2.7 * (q - 1) ** 3 + 1.7 * (q - 1) ** 2
-            x = cx + (1 - e) * (1100 if i % 2 else -1100)
-            vur = min(1.0, (t - self.SECIM - int((t - self.SECIM) / self.ADIM) * self.ADIM) / 0.12) if i == secili else 0
-            olcek = 1 + 0.055 * yumusak(vur)
-            k = kart.resize((int(kart.width * olcek), int(kart.height * olcek)), Image.BILINEAR)
-            if secili >= 0 and i != secili:
-                k = Image.composite(Image.new("RGBA", k.size, (6, 14, 36, 255)), k, Image.new("L", k.size, 105))
-                k.putalpha(kart.getchannel("A").resize(k.size))
-            kutu = (int(x - k.width / 2), int(y - k.height / 2))
-            if i == secili:
-                d.rounded_rectangle((kutu[0] - 12, kutu[1] - 12, kutu[0] + k.width + 12, kutu[1] + k.height + 12), 44, fill=SARI)
-            im.paste(k, kutu, k)
-        a = yumusak((t - self.SECIM) / 0.25)
-        if a > 0:
-            im.paste(self.yorum, (cx - self.yorum.width // 2, 525 + int((1 - a) * 40)), saydam(self.yorum, a))
+            e = yayli(q)
+            w = agirlik[i]
+            k = self.fotolar[i]
+            yak = (t * 0.05 + 0.3 * i) % 1.0   # fotoğraf kart içinde yavaşça kayar
+            ox, oy = int((k.width - self.KART_G) * yak), int((k.height - self.KART_Y) * (1 - yak))
+            kart = k.crop((ox, oy, ox + self.KART_G, oy + self.KART_Y)).convert("RGBA")
+            kart.alpha_composite(self.perde)
+            kart.alpha_composite(self.yazilar[i])
+            los = secili_var * (1 - w)
+            if los > 0.01:
+                kart.alpha_composite(Image.new("RGBA", kart.size, (6, 12, 32, int(120 * los))))
+            d = ImageDraw.Draw(kart)
+            d.rounded_rectangle((1, 1, self.KART_G - 2, self.KART_Y - 2), 41, outline=(255, 255, 255, 70), width=3)
+            if w > 0.01:
+                d.rounded_rectangle((3, 3, self.KART_G - 4, self.KART_Y - 4), 40, outline=(255, 205, 40, int(255 * w)), width=9)
+                px = -200 + (self.KART_G + 400) * yumusak(((t - self.SECIM) % self.ADIM) / 0.45)   # parlama şeridi
+                isik = Image.new("RGBA", kart.size, (0, 0, 0, 0))
+                ImageDraw.Draw(isik).polygon([(px, 0), (px + 70, 0), (px - 30, self.KART_Y), (px - 100, self.KART_Y)],
+                                             fill=(255, 255, 255, int(60 * w)))
+                kart.alpha_composite(isik)
+            kart.putalpha(self.maske)
+            x = cx + (1 - e) * (1150 if i % 2 else -1150)
+            self._koy(im, golgeli(kart, 18, 14, 0.55), x, self.MERKEZ_Y[i], 1 - 0.035 * los + 0.04 * w)
+        q = (t - self.SECIM) / 0.5
+        if q > 0:
+            self._koy(im, self.yorum, cx, 1436 + math.sin(t * 4) * 4, 0.5 + 0.5 * yayli(q), yumusak(q * 2.5))
         u = t - self.BUTON
         if u > 0:
-            a = yumusak(u / 0.25)
-            im.paste(self.kacirma, (cx - self.kacirma.width // 2, 1365), saydam(self.kacirma, a))
             gecti = (t - self.BAS) % self.TEKRAR if t >= self.BAS else 9.0
-            olcek = (0.3 + 0.7 * a) * (1 + 0.04 * math.sin(t * 10))
-            if gecti < 0.16:
-                olcek *= 1 - 0.13 * math.sin(math.pi * gecti / 0.16)
-            if gecti < 0.5:
-                q = gecti / 0.5
-                gx, gy = 390 + q * 140, 115 + q * 140
-                d.rounded_rectangle((cx - gx, self.BUTON_Y - gy, cx + gx, self.BUTON_Y + gy), int(gy),
-                                    outline=(255, 214, 0, int(230 * (1 - q))), width=12)
-            k = self.dugme.resize((int(self.dugme.width * olcek), int(self.dugme.height * olcek)), Image.BILINEAR)
-            im.paste(k, (cx - k.width // 2, self.BUTON_Y - k.height // 2), k)
-            gel = yumusak((t - self.BAS + 0.45) / 0.45)
-            if gel > 0:   # parmak gelir, düğmeye tekrar tekrar basar
-                kalk = math.sin(math.pi * min(1.0, gecti / self.TEKRAR)) if gecti < 9 else 0.0
-                x = cx + 190 + (1 - gel) * 600 + kalk * 55
-                y = self.BUTON_Y + 10 + (1 - gel) * 500 + kalk * 60
-                im.paste(self.el, (int(x) - int(self.el.width * 0.17), int(y) - int(self.el.height * 0.05)), self.el)
+            olcek = (0.4 + 0.6 * yayli(u / 0.6)) * (1 + 0.022 * math.sin(t * 6.5))
+            if gecti < 0.2:
+                olcek *= 1 - 0.1 * math.sin(math.pi * gecti / 0.2)
+            alfa = yumusak(u / 0.2)
+            nabiz = (0.55 + 0.25 * math.sin(t * 6.5)) * alfa
+            im.paste((255, 92, 30), (cx - self.hale.width // 2, self.BUTON_Y - self.hale.height // 2),
+                     self.hale.point(lambda v: int(v * nabiz)))
+            if gecti < 0.6:   # basışta yayılan halka
+                q = gecti / 0.6
+                pay = 150 * yumusak(q)
+                halka = Image.new("RGBA", (1080, 520), (0, 0, 0, 0))
+                ImageDraw.Draw(halka).rounded_rectangle((540 - 350 - pay, 260 - 94 - pay, 540 + 350 + pay, 260 + 94 + pay),
+                                                        int(94 + pay), outline=(255, 214, 90, int(230 * (1 - q))), width=int(12 * (1 - q)) + 2)
+                im.alpha_composite(halka, (0, self.BUTON_Y - 260))
+            k = self.dugme.copy()
+            px = -250 + 1200 * (((t - self.BUTON) % 1.3) / 0.6)
+            isik = Image.new("RGBA", k.size, (0, 0, 0, 0))
+            ImageDraw.Draw(isik).polygon([(px, 0), (px + 90, 0), (px + 10, k.height), (px - 80, k.height)], fill=(255, 255, 255, 95))
+            k.alpha_composite(isik.filter(ImageFilter.GaussianBlur(10)))
+            k.putalpha(self.dugme.getchannel("A"))
+            self._koy(im, golgeli(k, 16, 16, 0.6), cx, self.BUTON_Y, olcek, alfa)
+            self._koy(im, self.kacirma, cx - 90, 1745, 1.0, yumusak((u - 0.25) / 0.3))
+            gel = yumusak((t - self.BAS + 0.55) / 0.55)
+            if gel > 0:   # parmak gelir, düğmeye basıp kalkar
+                kalk = math.sin(math.pi * gecti / self.TEKRAR) if gecti < 9 else 0.0
+                boy = 1 - 0.08 * math.sin(math.pi * gecti / 0.2) if gecti < 0.2 else 1.0
+                x = cx + 205 + (1 - gel) * 640 + kalk * 60
+                y = self.BUTON_Y + 8 + (1 - gel) * 420 + kalk * 62
+                el = self.el if boy == 1.0 else self.el.resize((int(self.el.width * boy), int(self.el.height * boy)), Image.BICUBIC)
+                pay = self.el_pay * boy
+                im.paste(el, (int(x - pay - 290 * boy * 0.17), int(y - pay - 271 * boy * 0.05)), el)
+        return im.convert("RGB")
+
+    def kare(self, t):
+        if t >= 0.95:
+            return self._ciz(t)
+        # hızlı girişlerde hareket bulanıklığı: 5 alt karenin ortalaması
+        im = self._ciz(max(0.0, t - 0.012))
+        for n, d in enumerate((-0.006, 0.0, 0.006, 0.012), 2):
+            im = Image.blend(im, self._ciz(max(0.0, t + d)), 1 / n)
         return im
 
 
@@ -999,7 +1153,7 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
     for i, h in enumerate(haberler):
         fl = fotolar[i] if isinstance(fotolar[i], (list, tuple)) else [fotolar[i]]
         sahneler.append(Haber(i + 1, len(haberler), h, fl, haber_sn[i] + PAD, ses_metinleri[i + 2]))
-    sahneler.append(Kapanis(max(4.2, kapanis_sn + PAD + 0.6), haberler, fotolar))
+    sahneler.append(Kapanis(max(4.6, kapanis_sn + PAD + 0.8), haberler, fotolar))
     t0, tanitim = sahneler[0].sure, sahneler[1]
     bitis_bas = sum(s.sure for s in sahneler[:-1])
     efekt_ekle(ses, [(0.0, "vurus")] + [(z, "vurus") for z in sahneler[0].zamanlar[2::3]]
