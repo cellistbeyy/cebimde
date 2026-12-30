@@ -949,15 +949,21 @@
   "938809e7b3563bf3": "2026-12-30T14:04:48.859576+00:00",
   "f7a37ed589b6e762": "2026-12-30T14:04:48.859576+00:00",
   "b0c0f18bf14d95ef": "2026-12-30T14:04:48.859576+00:00",
-  "c01927983c5b3a63": "2026-12-30T14:04:48.859576+00:00"
+  "c01927983c5b3a63": "2026-12-30T14:04:48.859576+00:00",
+  "30718e31731d2a67": "2026-12-30T14:34:59.327883+00:00",
+  "63a3876181b5c692": "2026-12-30T14:34:59.327883+00:00",
+  "e58c0cfaa15b2f24": "2026-12-30T14:34:59.327883+00:00",
+  "3e5d6a149184fa8b": "2026-12-30T14:34:59.327883+00:00",
+  "96a0b65d99cbf681": "2026-12-30T14:34:59.327883+00:00",
+  "2de019657516a600": "2026-12-30T14:34:59.327883+00:00",
+  "1ebb187e07b0aa25": "2026-12-30T14:34:59.327883+00:00",
+  "4da7b54397443e81": "2026-12-30T14:34:59.327883+00:00",
+  "3fbbb7e34d9396d6": "2026-12-30T14:34:59.327883+00:00",
+  "ebb34df844de642f": "2026-12-30T14:34:59.327883+00:00",
+  "abc65f99812e9b28": "2026-12-30T14:34:59.327883+00:00",
+  "1669b0b6a682b0fc": "2026-12-30T14:34:59.327883+00:00"
  },
  "paylasilan": [
-  {
-   "zaman": "2026-12-22T17:31:23.038005+03:00",
-   "baslik": "Lara ve Kemer'deki otellerde 70 bin veri sızdırıldı",
-   "kaynak": "Yeni Alanya",
-   "orijinal": "Antalya'daki otel zincirine siber saldırı: 70 bin veri sızdırıldı"
-  },
   {
    "zaman": "2026-12-22T19:31:14.638641+03:00",
    "baslik": "Muratpaşa'da 100 metreden 3 bin 30 izmarit çıktı",
@@ -1311,6 +1317,12 @@
    "baslik": "Muratpaşa'da 5 hastaya yerli kanser tedavisi onaylandı",
    "kaynak": "Antalya3T",
    "orijinal": "Antalya’da yerli kanser tedavisinde ilk hasta sağlığına kavuştu"
+  },
+  {
+   "zaman": "2026-12-30T17:31:43.132934+03:00",
+   "baslik": "Antalya Toptancı Hali'nde 3 milyar liralık kayıp iddiası",
+   "kaynak": "Gazete Vatan",
+   "orijinal": "Antalya halinde çiftçinin sabrı taştı! Camlar kırıldı, eşyalar sokağa atıldı"
   }
  ],
  "fotolar": [
@@ -1380,6 +1392,7 @@
   "pixabay-7336789",
   "pixabay-2588146",
   "pixabay-7469015",
-  "pixabay-563423"
+  "pixabay-563423",
+  "pixabay-5538615"
  ]
 }
