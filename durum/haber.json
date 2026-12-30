@@ -1,12 +1,5 @@
 {
  "gorulen": {
-  "5b83f1c6fa12f72f": "2026-12-27T06:31:51.072286+00:00",
-  "dd5f057fc81b5259": "2026-12-27T06:31:51.072286+00:00",
-  "00889384953e5fcc": "2026-12-27T06:31:51.072286+00:00",
-  "440cc79f299c8ded": "2026-12-27T06:31:51.072286+00:00",
-  "980942846a6f6753": "2026-12-27T06:31:51.072286+00:00",
-  "cd11a4dbdaff3ed6": "2026-12-27T06:31:51.072286+00:00",
-  "c2fe3f9c0c94fbfa": "2026-12-27T06:31:51.072286+00:00",
   "0c7530a6e84ab3aa": "2026-12-27T07:02:23.383934+00:00",
   "ca4a167a63484ed7": "2026-12-27T07:02:23.383934+00:00",
   "16c09389188e83f9": "2026-12-27T07:02:23.383934+00:00",
@@ -1013,15 +1006,15 @@
   "a76beea2e64a6789": "2026-12-30T06:05:07.394194+00:00",
   "6092b5840e3057cd": "2026-12-30T06:05:07.394194+00:00",
   "00bbe5cfb360f167": "2026-12-30T06:05:07.394194+00:00",
-  "a6a90f992d0bcf0a": "2026-12-30T06:05:07.394194+00:00"
+  "a6a90f992d0bcf0a": "2026-12-30T06:05:07.394194+00:00",
+  "edb3bdc2fe958152": "2026-12-30T06:33:09.602853+00:00",
+  "e3b907bfa1dfb525": "2026-12-30T06:33:09.602853+00:00",
+  "e906785dfecdc58f": "2026-12-30T06:33:09.602853+00:00",
+  "9823a08d3b74c1d4": "2026-12-30T06:33:09.602853+00:00",
+  "58dceb177b07913b": "2026-12-30T06:33:09.602853+00:00",
+  "f73108a70d582442": "2026-12-30T06:33:09.602853+00:00"
  },
  "paylasilan": [
-  {
-   "zaman": "2026-12-22T12:31:35.030773+03:00",
-   "baslik": "Serik'te sabah saatlerinde tırla servis çarpıştı: 3 yaralı",
-   "kaynak": "Son Dakika",
-   "orijinal": "Antalya'da tırla çarpışan öğrenci servisindeki 3 öğrenci yaralandı"
-  },
   {
    "zaman": "2026-12-22T13:31:31.095191+03:00",
    "baslik": "Manavgat Kızılağaç'ta kaza: 1 kişi hayatını kaybetti",
@@ -1375,6 +1368,12 @@
    "baslik": "Akseki'de yol 7 km kısalacak, 20 dk kazanılacak",
    "kaynak": "Ege Alternatif",
    "orijinal": "Antalya-Konya yolunu kısaltan tünel yarın açılıyor"
+  },
+  {
+   "zaman": "2026-12-30T09:31:39.904692+03:00",
+   "baslik": "Serik'te halı sahada kalp krizi geçiren kişi hayatını kaybetti",
+   "kaynak": "KARAR",
+   "orijinal": "Antalya'da halı sahada kalp krizi: Acı olay kameraya yansıdı"
   }
  ],
  "fotolar": [
@@ -1441,6 +1440,7 @@
   "pixabay-5286939",
   "pixabay-4012396",
   "pixabay-488714",
-  "pixabay-7336789"
+  "pixabay-7336789",
+  "pixabay-2588146"
  ]
 }
