@@ -561,6 +561,17 @@ def efekt_ekle(ses_yolu, anlar):
         o.writeframes(np.clip(x, -32768, 32767).astype("<i2").tobytes())
 
 
+def ilerleme_ciz(d, sira, p, adet):
+    """Üstteki hikâye çizgileri: `sira` (1'den başlar) dolmakta olan çizgi, p onun doluluk oranı."""
+    gen = (SZ_GEN - 12 * (adet - 1)) / adet
+    for i in range(adet):
+        x = SZ_SOL + i * (gen + 12)
+        d.rounded_rectangle((x, SZ_UST, x + gen, SZ_UST + 9), radius=5, fill=(150, 90, 96))
+        dolu = 1.0 if i + 1 < sira else (max(0.0, min(1.0, p)) if i + 1 == sira else 0)
+        if dolu * gen >= 10:
+            d.rounded_rectangle((x, SZ_UST, x + gen * dolu, SZ_UST + 9), radius=5, fill=BEYAZ)
+
+
 class Haber:
     def __init__(self, sira, toplam, h, fotolar, sure_sn, ses_metni):
         self.sure, self.sira, self.toplam, self.h = sure_sn, sira, toplam, h
@@ -701,14 +712,8 @@ class Haber:
         if flas:  # vuruş geçişinde kısa beyaz parlama
             im = Image.blend(im, Image.new("RGB", (VW, VH), BEYAZ), 0.35)
         d = ImageDraw.Draw(im)
-        p = t / self.sure
-        gen = (SZ_GEN - 12 * (self.toplam - 1)) / self.toplam
-        for i in range(self.toplam):
-            x = SZ_SOL + i * (gen + 12)
-            d.rounded_rectangle((x, SZ_UST, x + gen, SZ_UST + 9), radius=5, fill=(150, 90, 96))
-            dolu = 1.0 if i + 1 < self.sira else (min(1.0, p) if i + 1 == self.sira else 0)
-            if dolu > 0:
-                d.rounded_rectangle((x, SZ_UST, x + gen * dolu, SZ_UST + 9), radius=5, fill=BEYAZ)
+        # haber sayısından bir fazla çizgi: sonuncusu bitiş ekranı için, izleyici onu da beklesin
+        ilerleme_ciz(d, self.sira, t / self.sure, self.toplam + 1)
         im.paste(self.rozet, (SZ_SOL, SZ_UST + 28), self.rozet)
         if self.pin:
             px = int(SZ_SOL - 400 * (1 - yumusak(t / 0.35)))
@@ -793,9 +798,9 @@ class Kapanis:
     """Bitiş: "Düşünceni merak ediyoruz", sırayla öne çıkan 3 haber, yazılan yorum kutusu ve "Takip Et"."""
 
     KART_G, KART_Y = 940, 210
-    MERKEZ_Y = (645, 885, 1125)
-    YORUM_Y = 1315
-    BUTON_Y = 1545
+    MERKEZ_Y = (660, 890, 1120)
+    YORUM_Y = 1308
+    BUTON_Y = 1520
     SECIM = 1.0         # kartların sırayla öne çıkmaya başladığı an
     ADIM = 0.55         # bir karttan ötekine geçiş
     BUTON = 1.15        # takip düğmesinin gelişi
@@ -957,14 +962,14 @@ class Kapanis:
         # başlık
         for i, (k, x) in enumerate(self.harfler):
             q = (t - i * 0.035) / 0.45
-            self._koy(im, k, x, 275 + (1 - yayli(q)) * 70, 1.0, yumusak(q * 2))
+            self._koy(im, k, x, 330 + (1 - yayli(q)) * 70, 1.0, yumusak(q * 2))
         q = (t - 0.3) / 0.6
         if q > 0:
-            self._koy(im, self.vurgu, cx, 390, 1.45 - 0.45 * yayli(q), yumusak(q * 3))
+            self._koy(im, self.vurgu, cx, 440, 1.45 - 0.45 * yayli(q), yumusak(q * 3))
             ciz = yumusak((t - 0.65) / 0.4)
             if ciz > 0:
                 d = ImageDraw.Draw(im, "RGBA")
-                d.rounded_rectangle((cx - 300 * ciz, 470, cx + 300 * ciz, 482), 6, fill=(226, 24, 40))
+                d.rounded_rectangle((cx - 300 * ciz, 514, cx + 300 * ciz, 524), 6, fill=(226, 24, 40))
         # kartlar
         sira = sorted(range(len(self.fotolar)), key=lambda i: agirlik[i])
         secili_var = min(1.0, sum(agirlik))
@@ -1034,7 +1039,10 @@ class Kapanis:
         return im.convert("RGB")
 
     def kare(self, t):
-        return self._ciz(t)
+        im = self._ciz(t)
+        adet = len(self.fotolar) + 1
+        ilerleme_ciz(ImageDraw.Draw(im), adet, t / self.sure, adet)   # son çizgi bitiş ekranında dolar
+        return im
 
 
 def ses_birlestir(parcalar, cikis):
