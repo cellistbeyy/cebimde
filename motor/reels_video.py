@@ -408,6 +408,133 @@ class Tanitim:
         return im
 
 
+def el_gorseli():
+    """Bitiş düğmesindeki beyaz eli (koyu çerçeveli) ayırır; parmak ucu sol üsttedir."""
+    ham = Image.open(KOK / "assets" / "bitis" / "buton.png").convert("RGBA").crop((780, 185, 935, 330))
+    r, g, b, a = ham.split()
+    koyu = ImageChops.multiply(ImageChops.multiply(r.point(lambda v: 255 if v < 90 else 0), g.point(lambda v: 255 if v < 90 else 0)),
+                               a.point(lambda v: 255 if v > 150 else 0))
+    # çerçevenin dışını köşeden boya; geri kalan (çerçeve + iç) eldir
+    dolu = Image.new("L", (koyu.width + 2, koyu.height + 2), 0)
+    dolu.paste(koyu, (1, 1))
+    ImageDraw.floodfill(dolu, (0, 0), 128)
+    maske = dolu.point(lambda v: 0 if v == 128 else 255).crop((1, 1, koyu.width + 1, koyu.height + 1))
+    el = ham.copy()
+    el.putalpha(maske.filter(ImageFilter.GaussianBlur(0.6)))
+    el = el.crop(maske.getbbox())
+    return el.resize((el.width * 4, el.height * 4), Image.LANCZOS)
+
+
+class TakipTanitim:
+    """Tanıtım cümlesi: önce parmak "Takip Et"e basar ("hazırsın!"), sonra günün 3 haberi kartları gelir."""
+
+    def __init__(self, sure_sn, haberler, fotolar):
+        self.sure = sure_sn
+        self.gecis = max(1.3, min(2.3, sure_sn * 0.55))          # kartlara geçiş anı
+        self.bas = min(0.85, self.gecis * 0.45)                  # parmağın bastığı an
+        self.devam = Tanitim(sure_sn - self.gecis, haberler, fotolar)
+        self.CIKIS_SN = self.devam.CIKIS_SN
+        self.vuruslar = [self.gecis + v for v in self.devam.vuruslar]
+        self.zemin = self.devam.zemin
+        self.el = el_gorseli().resize((380, 355), Image.LANCZOS)
+        bas_f = f("Poppins-Bold.ttf", 66)
+        self.ust = katman_metin(["SAYFAMIZI", "TAKİP ETTİYSEN"], f("Poppins-Bold.ttf", 92), BEYAZ, 112, ortala=True)
+        self.alt = katman_metin(["HAZIRSIN!"], f("Poppins-Bold.ttf", 150), SARI, 180, ortala=True)
+        self.once = self._dugme("TAKİP ET", (255, 122, 0), f("Poppins-Bold.ttf", 100))
+        self.sonra = self._dugme("TAKİP EDİLİYOR", (22, 163, 74), bas_f, tik=True)
+
+    @staticmethod
+    def _dugme(yazi, renk, font, tik=False):
+        g, y = 760, 220
+        k = Image.new("RGBA", (g + 40, y + 50), (0, 0, 0, 0))
+        golge = Image.new("L", k.size, 0)
+        ImageDraw.Draw(golge).rounded_rectangle((20, 38, 20 + g, 38 + y), y // 2, fill=150)
+        k.paste((0, 0, 0, 255), (0, 0), golge.filter(ImageFilter.GaussianBlur(12)))
+        d = ImageDraw.Draw(k)
+        d.rounded_rectangle((20, 15, 20 + g, 15 + y), y // 2, fill=renk, outline=BEYAZ, width=10)
+        cx, cy = 20 + g // 2, 15 + y // 2
+        if tik:
+            gen = yazi_genislik(d, yazi, font)
+            x = cx - (gen + 90) / 2
+            d.line([(x, cy), (x + 24, cy + 24), (x + 66, cy - 28)], fill=BEYAZ, width=16, joint="curve")
+            d.text((x + 90, cy), yazi, font=font, fill=BEYAZ, anchor="lm")
+        else:
+            d.text((cx, cy), yazi, font=font, fill=BEYAZ, anchor="mm")
+        return k
+
+    def anlar(self):
+        """Tıklama ve geçiş sesleri (sahne başına göre saniye)."""
+        return [(self.bas, "vurus"), (self.bas + 0.45, "vinlama"), (self.gecis - 0.12, "vinlama")]
+
+    def _giris(self, t):
+        im = self.zemin.copy()
+        d = ImageDraw.Draw(im, "RGBA")
+        cx, cy = VW // 2, 1000
+        for i in range(16):
+            a = i * math.pi / 8 + t * 0.55
+            d.polygon([(cx, cy), (cx + math.cos(a) * 1900, cy + math.sin(a) * 1900),
+                       (cx + math.cos(a + 0.17) * 1900, cy + math.sin(a + 0.17) * 1900)], fill=(255, 120, 90, 42))
+        u = t - self.bas
+        if u < 0:   # basılmadan önce dikkat çeken nabız halkaları
+            for i in range(2):
+                q = (t * 1.8 + i * 0.5) % 1.0
+                gx, gy = 390 + q * 130, 115 + q * 130
+                d.rounded_rectangle((cx - gx, cy - gy, cx + gx, cy + gy), int(gy), outline=(255, 214, 0, int(200 * (1 - q))), width=8)
+        else:       # basış: şok halkaları ve konfeti
+            for gec in (0.0, 0.12):
+                q = (u - gec) / 0.5
+                if 0 <= q < 1:
+                    r = 120 + q * 800
+                    d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 255, 255, int(220 * (1 - q))), width=int(26 * (1 - q)) + 3)
+            for i in range(60):
+                a = i * 2.39996
+                hiz = 420 + (i * 97) % 620
+                x = cx + math.cos(a) * hiz * u
+                y = cy + math.sin(a) * hiz * u + 900 * u * u
+                c = (SARI, BEYAZ, (255, 122, 0), TURKUAZ)[i % 4]
+                if u < 1.2:
+                    d.regular_polygon((x, y, 12 + i % 3 * 5), 4, rotation=int(u * 500 + i * 40), fill=c)
+        a = yumusak(t / 0.25)
+        im.paste(self.ust, (cx - self.ust.width // 2, 430 - int((1 - a) * 260)), saydam(self.ust, a))
+        dugme = self.once if u < 0.08 else self.sonra
+        olcek = yumusak(t / 0.22) * 0.4 + 0.6
+        if u < 0:
+            olcek *= 1 + 0.035 * math.sin(t * 11)
+        elif u < 0.16:
+            olcek *= 1 - 0.13 * math.sin(math.pi * u / 0.16)     # düğme içeri çöker
+        elif u < 0.36:
+            olcek *= 1 + 0.09 * math.sin(math.pi * (u - 0.16) / 0.2)
+        k = dugme.resize((int(dugme.width * olcek), int(dugme.height * olcek)), Image.BILINEAR)
+        im.paste(k, (cx - k.width // 2, cy - k.height // 2), k)
+        q = (u - 0.4) / 0.2
+        if q > 0:
+            q = min(1.0, q)
+            o = 2.0 - yumusak(q)
+            h = self.alt.resize((int(self.alt.width * o), int(self.alt.height * o)), Image.BILINEAR)
+            h = h.rotate(4, resample=Image.BICUBIC, expand=True)
+            im.paste(h, (cx - h.width // 2, 1540 - h.height // 2), saydam(h, q))
+        # el: sağ alttan gelir, basar, geri çekilir
+        hedef = (cx + 95, cy + 25)   # parmak ucunun değdiği yer
+        if u < 0:
+            e = yumusak((t - 0.15) / max(0.2, self.bas - 0.2))
+            x, y = hedef[0] + (1 - e) * 560, hedef[1] + (1 - e) * 820
+        else:
+            c = yumusak((u - 0.3) / 0.35)
+            x, y = hedef[0] + c * 200, hedef[1] + c * 40
+        boy = 1 - 0.1 * math.sin(math.pi * u / 0.16) if 0 <= u < 0.16 else 1.0
+        el = self.el.resize((int(self.el.width * boy), int(self.el.height * boy)), Image.BILINEAR)
+        ux, uy = int(el.width * 0.17), int(el.height * 0.05)   # görseldeki parmak ucu
+        im.paste(el, (int(x) - ux, int(y) - uy), el)
+        return im
+
+    def kare(self, t):
+        if t < self.gecis:
+            im = self._giris(t)
+            q = (t - (self.gecis - 0.14)) / 0.14
+            return Image.blend(im, Image.new("RGB", im.size, BEYAZ), 0.55 * q) if q > 0 else im
+        return self.devam.kare(t - self.gecis)
+
+
 def efekt_ekle(ses_yolu, anlar):
     """Seslendirme dosyasına açılış efektleri karıştırır. anlar: [(saniye, 'vinlama'|'vurus'), ...]"""
     import numpy as np
@@ -866,7 +993,7 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
     giris_sn, haber_sn, kapanis_sn = sahne_sureleri(sureler, len(haberler))
     # ses: kanca + boşluk + tanıtım + boşluk; her cümlenin kendi ekranı var
     sahneler = [Giris(tarih, sureler[0] + PAD, haberler, kapak, ekran_kancasi or "Antalya'da bugün"),
-                Tanitim(sureler[1] + PAD, haberler, fotolar)]
+                TakipTanitim(sureler[1] + PAD, haberler, fotolar)]
     for i, h in enumerate(haberler):
         fl = fotolar[i] if isinstance(fotolar[i], (list, tuple)) else [fotolar[i]]
         sahneler.append(Haber(i + 1, len(haberler), h, fl, haber_sn[i] + PAD, ses_metinleri[i + 2]))
@@ -878,6 +1005,7 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
                + [(t0 + v - 0.18, "vinlama") for v in tanitim.vuruslar]
                + [(t0 + v + 0.08, "vurus") for v in tanitim.vuruslar]
                + [(t0 + tanitim.sure - tanitim.CIKIS_SN, "vinlama")]
+               + [(t0 + v, tur) for v, tur in tanitim.anlar()]
                + [(bitis_bas + an, tur) for an, tur in sahneler[-1].anlar()])
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{VW}x{VH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
