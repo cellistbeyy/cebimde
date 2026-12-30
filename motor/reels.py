@@ -23,7 +23,6 @@ import gecmis  # noqa: E402
 import gunluk  # noqa: E402
 import kanca  # noqa: E402
 from ses import SesYok, seslendir  # noqa: E402
-from tasarim import SLOGAN_UST, SLOGAN_ALT  # noqa: E402
 
 
 # Paylaşım kutusundaki aç/kapa düğmesi. Sayfa yükleme servisiyle küçük bir JPEG yazar:
@@ -194,7 +193,7 @@ def main():
     ekran_kancasi = kanca.giris_cumlesi(secilen[-1].get("giris"), secilen[-1]["baslik"])[:63]
     metinler = [kanca.giris_cumlesi(secilen[-1].get("giris"), secilen[-1]["baslik"]), kanca.TANITIM_CUMLESI]
     metinler += [x["seslendirme"].strip() for x in secilen]
-    metinler += [f"{SLOGAN_UST} {SLOGAN_ALT} Takip et."]
+    metinler += [kanca.KAPANIS_CUMLESI]
     print("Kanca:", ekran_kancasi)
     try:
         ses = seslendir(metinler)

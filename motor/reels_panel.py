@@ -22,7 +22,6 @@ import reels_video  # noqa: E402
 import ses_bol  # noqa: E402
 from elektrik import AYLAR, GUNLER  # noqa: E402
 from ses import SesYok, seslendir  # noqa: E402
-from tasarim import SLOGAN_UST, SLOGAN_ALT  # noqa: E402
 
 TR = haber.TR
 KOK = Path(__file__).resolve().parent.parent
@@ -171,7 +170,7 @@ def seslendirme_metinleri(veri):
     """Sıra: kanca -> tanıtım -> 3 haber -> slogan."""
     return ([veri["kanca"].rstrip(".!? ") + ("!" if veri["kanca"].rstrip().endswith("!") else "."), kanca.TANITIM_CUMLESI]
             + [h["seslendirme"] for h in veri["haberler"]]
-            + [f"{SLOGAN_UST} {SLOGAN_ALT} Takip et."])
+            + [kanca.KAPANIS_CUMLESI])
 
 
 def uret(simdi):
