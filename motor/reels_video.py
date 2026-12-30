@@ -790,11 +790,12 @@ def gecisli(g, y, ust, alt):
 
 
 class Kapanis:
-    """Bitiş: "En çok hangisi seni etkiledi?" sorusu, sırayla öne çıkan 3 haber ve "Takip Et" çağrısı."""
+    """Bitiş: "Düşünceni merak ediyoruz", sırayla öne çıkan 3 haber, yazılan yorum kutusu ve "Takip Et"."""
 
-    KART_G, KART_Y = 960, 250
-    MERKEZ_Y = (700, 978, 1256)
-    BUTON_Y = 1600
+    KART_G, KART_Y = 940, 210
+    MERKEZ_Y = (645, 885, 1125)
+    YORUM_Y = 1315
+    BUTON_Y = 1545
     SECIM = 1.0         # kartların sırayla öne çıkmaya başladığı an
     ADIM = 0.55         # bir karttan ötekine geçiş
     BUTON = 1.15        # takip düğmesinin gelişi
@@ -823,31 +824,26 @@ class Kapanis:
         self.perde.putalpha(perde.point(lambda v: int(min(245, v * 1.55))))   # solda koyu, sağda saydam
         self.maske = yuvarlak_maske(self.KART_G, self.KART_Y, 42)
         self.yazilar = [self._yazi(i, h) for i, h in enumerate(haberler)]
-        # başlık: kelime kelime gelir
-        bf = f("Poppins-Bold.ttf", 72)
-        self.kelimeler = [golgeli(katman_metin([k], bf, BEYAZ, 92, golge=False), 9, 6, 0.8) for k in ("EN", "ÇOK", "HANGİSİ", "SENİ")]
-        self.kelime_g = [int(yazi_genislik(ImageDraw.Draw(Image.new("L", (1, 1))), k, bf)) for k in ("EN", "ÇOK", "HANGİSİ", "SENİ")]
-        vf = f("Poppins-Bold.ttf", 158)
-        yazi = "ETKİLEDİ?"
-        kutu = ImageDraw.Draw(Image.new("L", (1, 1))).textbbox((0, 0), yazi, font=vf)
+        # başlık: harf harf yükselen "DÜŞÜNCENİ", altında altın renkli "MERAK EDİYORUZ"
+        bf = f("Poppins-Bold.ttf", 84)
+        olc = ImageDraw.Draw(Image.new("L", (1, 1)))
+        ust = "DÜŞÜNCENİ"
+        bas = VW / 2 - olc.textlength(ust, font=bf) / 2
+        self.harfler = []
+        for i, h in enumerate(ust):
+            g = int(olc.textlength(h, font=bf))
+            k = Image.new("RGBA", (g + 24, 130), (0, 0, 0, 0))
+            ImageDraw.Draw(k).text((12, 10), h, font=bf, fill=BEYAZ)
+            self.harfler.append((golgeli(k, 9, 6, 0.8), bas + olc.textlength(ust[:i], font=bf) + g / 2))
+        vf = f("Poppins-Bold.ttf", 104)
+        yazi = "MERAK EDİYORUZ"
+        kutu = olc.textbbox((0, 0), yazi, font=vf)
         g, y = kutu[2] + 20, kutu[3] + 20
         harf = Image.new("L", (g, y), 0)
         ImageDraw.Draw(harf).text((10, 0), yazi, font=vf, fill=255)
         sari = gecisli(g, y, (255, 244, 130), (255, 164, 0)).convert("RGBA")
         sari.putalpha(harf)
         self.vurgu = golgeli(sari, 16, 10, 0.75)
-        # yorum baloncuğu
-        yf = f("Poppins-Bold.ttf", 46)
-        metin = "Yoruma yaz  " + "  ".join(str(i + 1) for i in range(n))
-        g = int(yazi_genislik(ImageDraw.Draw(Image.new("L", (1, 1))), metin, yf)) + 170
-        k = Image.new("RGBA", (g, 92), (0, 0, 0, 0))
-        d = ImageDraw.Draw(k)
-        d.rounded_rectangle((0, 0, g - 1, 91), 46, fill=(255, 255, 255, 240))
-        d.rounded_rectangle((34, 26, 90, 62), 14, fill=(10, 22, 48))
-        d.polygon([(46, 60), (46, 76), (64, 60)], fill=(10, 22, 48))
-        d.text((112, 46), metin, font=yf, fill=(10, 22, 48), anchor="lm")
-        self.yorum = golgeli(k, 14, 10, 0.5)
-        self.kacirma = golgeli(katman_metin(["Yarınkileri kaçırma"], f("Poppins-Bold.ttf", 46), (190, 210, 255), 60, golge=False), 8, 4, 0.8)
         # takip düğmesi: geçişli dolgu
         g, y = 700, 188
         dugme = gecisli(g, y, (255, 134, 20), (232, 40, 40)).convert("RGBA")
@@ -869,21 +865,42 @@ class Kapanis:
         g, y = self.KART_G, self.KART_Y
         k = Image.new("RGBA", (g, y), (0, 0, 0, 0))
         d = ImageDraw.Draw(k)
-        d.text((74, y // 2), str(i + 1), font=f("Poppins-Bold.ttf", 130), fill=SARI, anchor="mm")
-        d.line([(142, 46), (142, y - 46)], fill=(255, 255, 255, 80), width=4)
+        d.text((76, y // 2), str(i + 1), font=f("Poppins-Bold.ttf", 112), fill=SARI, anchor="mm")
+        d.line([(148, 40), (148, y - 40)], fill=(255, 255, 255, 80), width=4)
         yer = tr_buyuk(h.get("ilce") or h.get("kategori") or "Antalya")
-        ef = f("Poppins-Bold.ttf", 30)
-        d.rounded_rectangle((172, 32, 172 + yazi_genislik(d, yer, ef) + 36, 80), 24, fill=(226, 24, 40))
-        d.text((190, 56), yer, font=ef, fill=BEYAZ, anchor="lm")
-        yf = f("Poppins-Bold.ttf", 42)
-        satirlar = sar(d, h.get("baslik") or "", yf, 650)
+        ef = f("Poppins-Bold.ttf", 28)
+        d.rounded_rectangle((180, 24, 180 + d.textlength(yer, font=ef) + 36, 68), 22, fill=(226, 24, 40))
+        d.text((198, 46), yer, font=ef, fill=BEYAZ, anchor="lm")
+        yf = f("Poppins-Bold.ttf", 38)
+        satirlar = sar(d, h.get("baslik") or "", yf, 700)
         if len(satirlar) > 2:
             satirlar = [satirlar[0], satirlar[1].rstrip(" ,;:") + "…"]
-            while yazi_genislik(d, satirlar[1], yf) > 650 and len(satirlar[1]) > 2:
+            while d.textlength(satirlar[1], font=yf) > 700 and len(satirlar[1]) > 2:
                 satirlar[1] = satirlar[1][:-2].rstrip() + "…"
+        ilk = 112 if len(satirlar) == 2 else 137
         for n, satir in enumerate(satirlar):
-            d.text((174, 102 + n * 56), satir, font=yf, fill=BEYAZ, stroke_width=1, stroke_fill=(4, 10, 28))
+            d.text((180, ilk + n * 52), satir, font=yf, fill=BEYAZ, anchor="lm", stroke_width=1, stroke_fill=(4, 10, 28))
         return k
+
+    def _yorum_kutusu(self, t):
+        """Kendi kendine yazılan yorum satırı ve gönder düğmesi."""
+        g, y = 860, 116
+        k = Image.new("RGBA", (g, y), (0, 0, 0, 0))
+        d = ImageDraw.Draw(k)
+        d.rounded_rectangle((0, 0, g - 1, y - 1), y // 2, fill=(255, 255, 255, 250))
+        yf = f("Poppins-Bold.ttf", 44)
+        metin = "Yorumlara yaz…"
+        gorunen = metin[:max(0, int((t - self.SECIM - 0.15) * 17))]
+        d.text((56, y // 2), gorunen, font=yf, fill=(10, 22, 48), anchor="lm")
+        if int(t * 3) % 2 == 0 or len(gorunen) < len(metin):
+            x = 62 + d.textlength(gorunen, font=yf)
+            d.rectangle((x, 30, x + 5, y - 30), fill=(226, 24, 40))
+        hazir = len(gorunen) == len(metin)
+        r = 46 + (3 * math.sin(t * 9) if hazir else 0)
+        mx, my = g - 62, y // 2
+        d.ellipse((mx - r, my - r, mx + r, my + r), fill=(226, 24, 40) if hazir else (160, 170, 190))
+        d.polygon([(mx - 20, my - 22), (mx + 26, my), (mx - 20, my + 22), (mx - 10, my)], fill=BEYAZ)
+        return golgeli(k, 14, 10, 0.5)
 
     def anlar(self):
         """Ses efektlerinin saniyeleri (sahne başına göre)."""
@@ -937,26 +954,22 @@ class Kapanis:
         agirlik = self._agirliklar(t)
         im = self._fon(t, agirlik)
         cx = VW // 2
-        # başlık: kelimeler sırayla yükselir, sonra vurgu kelimesi yayla oturur
-        bosluk = 24
-        toplam = sum(self.kelime_g) + bosluk * (len(self.kelime_g) - 1)
-        x = cx - toplam / 2
-        for i, (k, g) in enumerate(zip(self.kelimeler, self.kelime_g)):
-            q = (t - i * 0.07) / 0.45
-            self._koy(im, k, x + g / 2, 245 + (1 - yayli(q)) * 90, 1.0, yumusak(q * 1.8))
-            x += g + bosluk
-        q = (t - 0.28) / 0.6
+        # başlık
+        for i, (k, x) in enumerate(self.harfler):
+            q = (t - i * 0.035) / 0.45
+            self._koy(im, k, x, 275 + (1 - yayli(q)) * 70, 1.0, yumusak(q * 2))
+        q = (t - 0.3) / 0.6
         if q > 0:
-            self._koy(im, self.vurgu, cx, 395, 1.7 - 0.7 * yayli(q), yumusak(q * 3))
-            ciz = yumusak((t - 0.6) / 0.4)
+            self._koy(im, self.vurgu, cx, 390, 1.45 - 0.45 * yayli(q), yumusak(q * 3))
+            ciz = yumusak((t - 0.65) / 0.4)
             if ciz > 0:
                 d = ImageDraw.Draw(im, "RGBA")
-                d.line([(cx - 330, 505), (cx - 330 + 660 * ciz, 505)], fill=(226, 24, 40), width=14)
+                d.rounded_rectangle((cx - 300 * ciz, 470, cx + 300 * ciz, 482), 6, fill=(226, 24, 40))
         # kartlar
         sira = sorted(range(len(self.fotolar)), key=lambda i: agirlik[i])
         secili_var = min(1.0, sum(agirlik))
         for i in sira:
-            q = (t - 0.3 - i * 0.14) / 0.7
+            q = (t - 0.35 - i * 0.13) / 0.6
             if q <= 0:
                 continue
             e = yayli(q)
@@ -966,10 +979,10 @@ class Kapanis:
             ox, oy = int((k.width - self.KART_G) * yak), int((k.height - self.KART_Y) * (1 - yak))
             kart = k.crop((ox, oy, ox + self.KART_G, oy + self.KART_Y)).convert("RGBA")
             kart.alpha_composite(self.perde)
-            kart.alpha_composite(self.yazilar[i])
             los = secili_var * (1 - w)
-            if los > 0.01:
-                kart.alpha_composite(Image.new("RGBA", kart.size, (6, 12, 32, int(120 * los))))
+            if los > 0.01:   # yalnız fotoğraf kararır, yazı net kalır
+                kart.alpha_composite(Image.new("RGBA", kart.size, (6, 12, 32, int(90 * los))))
+            kart.alpha_composite(self.yazilar[i])
             d = ImageDraw.Draw(kart)
             d.rounded_rectangle((1, 1, self.KART_G - 2, self.KART_Y - 2), 41, outline=(255, 255, 255, 70), width=3)
             if w > 0.01:
@@ -980,16 +993,11 @@ class Kapanis:
                                              fill=(255, 255, 255, int(60 * w)))
                 kart.alpha_composite(isik)
             kart.putalpha(self.maske)
-            x = cx + (1 - e) * (1150 if i % 2 else -1150)
-            katman = golgeli(kart, 18, 14, 0.55)
-            hiz = abs(yayli(q) - yayli(q - 0.035)) * 1150   # bir karede alınan yol
-            if hiz > 14:   # hızlı girişte yatay hareket bulanıklığı
-                kat = min(14.0, hiz / 9)
-                katman = katman.resize((max(1, int(katman.width / kat)), katman.height), Image.BOX).resize(katman.size, Image.BICUBIC)
-            self._koy(im, katman, x, self.MERKEZ_Y[i], 1 - 0.035 * los + 0.04 * w)
+            self._koy(im, golgeli(kart, 18, 14, 0.55), cx, self.MERKEZ_Y[i] + (1 - e) * 260,
+                      0.86 + 0.14 * e + 0.025 * w, yumusak(q * 2.2))
         q = (t - self.SECIM) / 0.5
         if q > 0:
-            self._koy(im, self.yorum, cx, 1436 + math.sin(t * 4) * 4, 0.5 + 0.5 * yayli(q), yumusak(q * 2.5))
+            self._koy(im, self._yorum_kutusu(t), cx, self.YORUM_Y, 0.7 + 0.3 * yayli(q), yumusak(q * 2.5))
         u = t - self.BUTON
         if u > 0:
             gecti = (t - self.BAS) % self.TEKRAR if t >= self.BAS else 9.0
@@ -1002,7 +1010,7 @@ class Kapanis:
                      self.hale.point(lambda v: int(v * nabiz)))
             if gecti < 0.6:   # basışta yayılan halka
                 q = gecti / 0.6
-                pay = 150 * yumusak(q)
+                pay = 60 * yumusak(q)
                 halka = Image.new("RGBA", (1080, 520), (0, 0, 0, 0))
                 ImageDraw.Draw(halka).rounded_rectangle((540 - 350 - pay, 260 - 94 - pay, 540 + 350 + pay, 260 + 94 + pay),
                                                         int(94 + pay), outline=(255, 214, 90, int(230 * (1 - q))), width=int(12 * (1 - q)) + 2)
@@ -1014,12 +1022,11 @@ class Kapanis:
             k.alpha_composite(isik.filter(ImageFilter.GaussianBlur(10)))
             k.putalpha(self.dugme.getchannel("A"))
             self._koy(im, golgeli(k, 16, 16, 0.6), cx, self.BUTON_Y, olcek, alfa)
-            self._koy(im, self.kacirma, cx - 90, 1745, 1.0, yumusak((u - 0.25) / 0.3))
             gel = yumusak((t - self.BAS + 0.55) / 0.55)
             if gel > 0:   # parmak gelir, düğmeye basıp kalkar
                 kalk = math.sin(math.pi * gecti / self.TEKRAR) if gecti < 9 else 0.0
                 boy = 1 - 0.08 * math.sin(math.pi * gecti / 0.2) if gecti < 0.2 else 1.0
-                x = cx + 205 + (1 - gel) * 640 + kalk * 60
+                x = cx + 245 + (1 - gel) * 640 + kalk * 55
                 y = self.BUTON_Y + 8 + (1 - gel) * 420 + kalk * 62
                 el = self.el if boy == 1.0 else self.el.resize((int(self.el.width * boy), int(self.el.height * boy)), Image.BICUBIC)
                 pay = self.el_pay * boy
@@ -1152,7 +1159,7 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
     for i, h in enumerate(haberler):
         fl = fotolar[i] if isinstance(fotolar[i], (list, tuple)) else [fotolar[i]]
         sahneler.append(Haber(i + 1, len(haberler), h, fl, haber_sn[i] + PAD, ses_metinleri[i + 2]))
-    sahneler.append(Kapanis(max(4.6, kapanis_sn + PAD + 0.8), haberler, fotolar))
+    sahneler.append(Kapanis(max(4.8, kapanis_sn + PAD + 0.8), haberler, fotolar))
     t0, tanitim = sahneler[0].sure, sahneler[1]
     bitis_bas = sum(s.sure for s in sahneler[:-1])
     efekt_ekle(ses, [(0.0, "vurus")] + [(z, "vurus") for z in sahneler[0].zamanlar[2::3]]
