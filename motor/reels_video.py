@@ -981,7 +981,12 @@ class Kapanis:
                 kart.alpha_composite(isik)
             kart.putalpha(self.maske)
             x = cx + (1 - e) * (1150 if i % 2 else -1150)
-            self._koy(im, golgeli(kart, 18, 14, 0.55), x, self.MERKEZ_Y[i], 1 - 0.035 * los + 0.04 * w)
+            katman = golgeli(kart, 18, 14, 0.55)
+            hiz = abs(yayli(q) - yayli(q - 0.035)) * 1150   # bir karede alınan yol
+            if hiz > 14:   # hızlı girişte yatay hareket bulanıklığı
+                kat = min(14.0, hiz / 9)
+                katman = katman.resize((max(1, int(katman.width / kat)), katman.height), Image.BOX).resize(katman.size, Image.BICUBIC)
+            self._koy(im, katman, x, self.MERKEZ_Y[i], 1 - 0.035 * los + 0.04 * w)
         q = (t - self.SECIM) / 0.5
         if q > 0:
             self._koy(im, self.yorum, cx, 1436 + math.sin(t * 4) * 4, 0.5 + 0.5 * yayli(q), yumusak(q * 2.5))
@@ -1022,13 +1027,7 @@ class Kapanis:
         return im.convert("RGB")
 
     def kare(self, t):
-        if t >= 0.95:
-            return self._ciz(t)
-        # hızlı girişlerde hareket bulanıklığı: 5 alt karenin ortalaması
-        im = self._ciz(max(0.0, t - 0.012))
-        for n, d in enumerate((-0.006, 0.0, 0.006, 0.012), 2):
-            im = Image.blend(im, self._ciz(max(0.0, t + d)), 1 / n)
-        return im
+        return self._ciz(t)
 
 
 def ses_birlestir(parcalar, cikis):
