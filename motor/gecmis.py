@@ -121,15 +121,13 @@ def tekrar_bul(*basliklar, link=None, saat=PENCERE_SAAT, haric_id=None):
     for kayit in _kayitlar():
         if kayit.get("id") and kayit.get("id") == haric_id:
             continue
-        if not _engel_mi(kayit):
-            continue
         zaman = _zaman(kayit.get("zaman") or "")
         if zaman is None or zaman < sinir:
             continue
         eski = [b for b in (kayit.get("baslik"), kayit.get("orijinal")) if b]
         for yeni in adaylar:
             for e in eski:
-                if olay.ayni_olay(yeni, e, link, kayit.get("link")):
+                if olay.ayni_olay(yeni, e, link, kayit.get("link")) and _engel_mi(kayit):
                     return kayit
     return None
 
@@ -318,9 +316,11 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
     basliklar = basliklar or [baslik]
     incelemeler = []
     for k in _kayitlar():
-        if k.get("id") == deneme or not _engel_mi(k):
+        if k.get("id") == deneme:
             continue
         seviye = _eslesme(basliklar, k, link)
+        if seviye not in ("ayni", "inceleme") or not _engel_mi(k):
+            continue
         if seviye == "inceleme":
             incelemeler.append(k.get("id") or "eski")   # otomatik engelleme yok; kayda not düşülür
             continue
