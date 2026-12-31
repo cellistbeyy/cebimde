@@ -223,6 +223,9 @@ def main():
     if not onizleme and not (YAYIN_SAATLERI[0] <= simdi.hour < YAYIN_SAATLERI[1]):
         print("Yayın saatleri dışında.")
         return
+    if not onizleme and not os.environ.get("ZORLA_BASLIK", "").strip() and gecmis.reels_saati(simdi):
+        print("Reels saati (18:00-22:00); gönderi paylaşılmıyor.")
+        return
     bugun = simdi.date().isoformat()
     bugunku = [p for p in durum["paylasilan"] if p["zaman"].startswith(bugun)]
     if not onizleme and len(bugunku) >= GUNLUK_SINIR + SON_DAKIKA_EK:

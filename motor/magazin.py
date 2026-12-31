@@ -19,6 +19,7 @@ from urllib.parse import quote
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gecmis  # noqa: E402
 import hikaye  # noqa: E402
 from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 import kanca  # noqa: E402
@@ -195,6 +196,9 @@ def main():
     simdi = datetime.now(TR)
     onizleme = os.environ.get("ONIZLEME") == "1"
     durum = durum_oku()
+    if not onizleme and gecmis.reels_saati(simdi):
+        print("Reels saati (18:00-22:00); gönderi paylaşılmıyor.")
+        return
     if not onizleme:
         if not (YAYIN_SAATLERI[0] <= simdi.hour < YAYIN_SAATLERI[1]):
             print("Yayın saatleri dışında.")
