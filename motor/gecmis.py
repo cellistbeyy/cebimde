@@ -350,3 +350,10 @@ def rezerve(bicim, baslik, kaynak="", link="", ek_basliklar=(), basliklar=None, 
 def yazdir_engel(kayit, baslik):
     print(f"Tekrar engellendi: '{baslik}' ~ {kayit.get('format')} [{kayit.get('durum')}] "
           f"{(kayit.get('zaman') or '')[:16]} '{(kayit.get('baslik') or '')[:60]}'")
+
+
+REELS_SESSIZ = (18, 22)   # 18:00-21:59 (TR): Reels elle paylaşılıyor, araya gönderi girmesin
+
+
+def reels_saati(simdi):
+    return REELS_SESSIZ[0] <= simdi.hour < REELS_SESSIZ[1]

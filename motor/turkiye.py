@@ -144,6 +144,9 @@ def main():
     onizleme = os.environ.get("ONIZLEME") == "1"
     durum = durum_oku()
     bugun = simdi.date().isoformat()
+    if not onizleme and gecmis.reels_saati(simdi):
+        print("Reels saati (18:00-22:00); gönderi paylaşılmıyor.")
+        return
     if not onizleme:
         if not (7 <= simdi.hour <= 23):
             print("Gece saatleri; paylaşılmıyor.")

@@ -33,13 +33,14 @@ DEPO = os.environ.get("GITHUB_REPOSITORY", "cellistbeyy/cebimde")
 TR = ZoneInfo("Europe/Istanbul")
 RSS = "https://news.google.com/rss/search?q=Antalya%20when:1d&hl=tr&gl=TR&ceid=TR:tr"
 
-GUNLUK_SINIR = int(os.environ.get("HABER_GUNLUK_SINIR", "8"))
-ARALIK_DK = 110          # iki haber arası en az süre
+GUNLUK_SINIR = int(os.environ.get("HABER_GUNLUK_SINIR", "3"))
+ARALIK_DK = 240          # iki haber arası en az süre
+SON_DAKIKA_EK = 1        # günlük sınır dolsa da gerçek son dakika için ek hak
 SON_DAKIKA_ARALIK_DK = 30
 ACIL = (r"son dakika|yangın|deprem|sel |kaza|öldü|hayatını kaybet|yaralı|patlama|kapandı|kapatıldı|tahliye|"
         r"fırtına|hortum|kayıp|arama kurtarma|çöktü|uyarı")
 YAYIN_SAATLERI = (8, 23)  # 08:00 - 22:59 arası paylaşım
-EN_DUSUK_PUAN = 6
+EN_DUSUK_PUAN = 8
 KATEGORILER = ["Gündem", "Trafik", "Ulaşım", "Hava", "Ekonomi", "Turizm", "Eğitim", "Sağlık",
                "Etkinlik", "Spor", "Belediye", "Asayiş", "Kültür"]
 ILCELER = ["Akseki", "Aksu", "Alanya", "Demre", "Döşemealtı", "Elmalı", "Finike", "Gazipaşa",
@@ -124,7 +125,10 @@ Kurallar:
 - Aynı olayı anlatan birden fazla başlık varsa yalnız birini seç.
 - Planlı elektrik kesintisi ve nöbetçi eczane duyurularını SEÇME; bunlar için her gün ayrı gönderimiz var.
 - Daha önce paylaşılan haberlerle aynı olayı anlatanları seçme.
-- Puan (1-10): yerel önem, kaç kişiyi ilgilendirdiği, merak uyandırması, yeniliği.
+- Sayfa AZ ve ÖNEMLİ paylaşır. Puan (1-10) verirken çok cimri ol; sıradan bir günde hiçbir haber 8 etmeyebilir:
+  9-10: deprem, sel, büyük yangın, fırtına, ölümlü ya da çok yaralılı kaza, büyük operasyon.
+  8: çok sayıda kişinin günlük hayatını ya da cebini doğrudan etkileyen karar/olay (su kesintisi, ulaşım zammı, yol kapanması, okul tatili).
+  7 ve altı: kurum duyurusu, ihale, mülk satışı, personel alımı ilanı, sektör istatistiği, fiyat tahmini, toplantı, ziyaret, açılış, iddia niteliğinde ya da küçük çaplı olay.
 - son_dakika: yalnızca şu an gelişen, çok sayıda kişiyi ilgilendiren acil olaylar için true (büyük yangın, deprem, sel, ana yolun aniden kapanması gibi). Belediye duyurusu, güzergah/hat değişikliği, planlı çalışma, toplantı, açılış, ihale, istatistik SON DAKİKA DEĞİLDİR.
 
 Daha önce paylaşılanlar:
@@ -219,9 +223,12 @@ def main():
     if not onizleme and not (YAYIN_SAATLERI[0] <= simdi.hour < YAYIN_SAATLERI[1]):
         print("Yayın saatleri dışında.")
         return
+    if not onizleme and not os.environ.get("ZORLA_BASLIK", "").strip() and gecmis.reels_saati(simdi):
+        print("Reels saati (18:00-22:00); gönderi paylaşılmıyor.")
+        return
     bugun = simdi.date().isoformat()
     bugunku = [p for p in durum["paylasilan"] if p["zaman"].startswith(bugun)]
-    if not onizleme and len(bugunku) >= GUNLUK_SINIR:
+    if not onizleme and len(bugunku) >= GUNLUK_SINIR + SON_DAKIKA_EK:
         print("Günlük haber sınırına ulaşıldı.")
         return
     son = max((datetime.fromisoformat(p["zaman"]) for p in durum["paylasilan"]), default=None)
@@ -286,6 +293,9 @@ def main():
         son_dakika = bool(s.get("son_dakika")) and s.get("puan", 0) >= 9
         if gecen_dk < ARALIK_DK and not son_dakika:
             print("Aralık dolmadı ve son dakika değil; sonraki turda tekrar değerlendirilecek.")
+            break
+        if not onizleme and not zorla and len(bugunku) >= GUNLUK_SINIR and not son_dakika:
+            print("Günlük sınır doldu; yalnızca son dakika paylaşılır.")
             break
         h = haberler[no]
         adres, metin = metni_al(h["link"])
