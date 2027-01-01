@@ -43,7 +43,7 @@ def ses_dosyasi(k):
 
 def _liste_yaz(yol, simdi, haberler):
     veri = {"tarih": f"{simdi:%Y%m%d}", "hazirlandi": simdi.isoformat(timespec="seconds"),
-            "kanca": kanca.giris_cumlesi(haberler[-1].get("giris"), haberler[-1]["baslik"]),
+            "kanca": kanca.giris_cumlesi(haberler[0].get("giris"), haberler[0]["baslik"]),
             "haberler": haberler}
     veri["metin"] = seslendirme_metinleri(veri)   # panelde kopyalanıp seslendirilir
     _yaz_json(yol, veri)
@@ -66,7 +66,7 @@ def onceki_basliklar(simdi):
 
 
 def haberleri_sec(simdi):
-    """Günün en önemli 3 haberi; en önemlisi sonda (videodaki sıra ile aynı, kanca ondan)."""
+    """Günün en önemli 3 haberi; en önemlisi başta (videodaki sıra ile aynı, kanca ondan)."""
     dunku = onceki_basliklar(simdi)
     adaylar = [h for h in reels.topla()
                if not re.search(r"elektrik kesinti|nöbetçi eczane", h["baslik"], re.I)
@@ -104,8 +104,8 @@ def haberleri_sec(simdi):
                         "detay": str(icerik.get("detay") or "").strip(),
                         "gorsel_fikri": str(icerik.get("gorsel_fikri") or "").strip()})
         print("Seçildi:", secilen[-1]["baslik"])
-    # seçim önem sırasıyla geliyor; ters çevrilir: en önemli haber en sonda
-    return secilen[::-1] if len(secilen) == 3 else []
+    # seçim önem sırasıyla geliyor; en önemli haber başta kalır
+    return secilen if len(secilen) == 3 else []
 
 
 def hazirla(simdi):
@@ -167,8 +167,8 @@ def aciklama(tarih, haberler):
 
 
 def seslendirme_metinleri(veri):
-    """Sıra: kanca -> tanıtım -> 3 haber -> slogan."""
-    return ([veri["kanca"].rstrip(".!? ") + (veri["kanca"].rstrip()[-1] if veri["kanca"].rstrip().endswith(("!", "?")) else "."), kanca.TANITIM_CUMLESI]
+    """Sıra: kanca -> 3 haber -> slogan."""
+    return ([veri["kanca"].rstrip(".!? ") + (veri["kanca"].rstrip()[-1] if veri["kanca"].rstrip().endswith(("!", "?")) else ".")]
             + [h["seslendirme"] for h in veri["haberler"]]
             + [kanca.KAPANIS_CUMLESI])
 

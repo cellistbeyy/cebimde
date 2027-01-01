@@ -38,12 +38,12 @@ class Panel(unittest.TestCase):
             self.assertFalse(p.hazirla(AKSAM.replace(hour=17)))
             sec.assert_not_called()
 
-    def test_liste_bir_kez_hazirlanir_kanca_son_haber(self):
+    def test_liste_bir_kez_hazirlanir_kanca_ilk_haber(self):
         with mock.patch.object(p, "haberleri_sec", return_value=HABERLER) as sec:
             self.assertTrue(p.hazirla(AKSAM))
             self.assertFalse(p.hazirla(AKSAM))
             self.assertEqual(sec.call_count, 1)
-        self.assertEqual(json.loads((self.klasor / "haberler.json").read_text())["kanca"], "Başlık 3!")
+        self.assertEqual(json.loads((self.klasor / "haberler.json").read_text())["kanca"], "Başlık 1!")
 
     def test_eksik_fotografla_uretilmez(self):
         self.liste()
