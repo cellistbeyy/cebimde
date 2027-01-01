@@ -1,0 +1,65 @@
+{
+ "tarih": "20270101",
+ "hazirlandi": "2027-01-01T18:02:05+03:00",
+ "kanca": "Metrekareye yüz elli kilo yağmur geliyor!",
+ "haberler": [
+  {
+   "baslik": "Metrekareye 150 kilo yağmur bekleniyor",
+   "seslendirme": "Antalya'da metrekareye yüz elli kilo yağmur bekleniyor. Sahillerde sel uyarısı yapılırken belediyeler önlem almaya başladı.",
+   "kategori": "Hava",
+   "ilce": "",
+   "vurgu": {
+    "deger": "150 kilo",
+    "etiket": "beklenen yağış miktarı"
+   },
+   "kaynak": "Antalya Gündem Gazetesi",
+   "adres": "https://www.antalyagundem.com.tr/antalya-icin-siddetli-yagis-uyarisi-metrekareye-150-kilo-yagmur-bekleniyor",
+   "orijinal": "Antalya için şiddetli yağış uyarısı! Metrekareye 150 kilo yağmur bekleniyor",
+   "temsili": false,
+   "giris": "Metrekareye yüz elli kilo yağmur geliyor!",
+   "detay": "Antalya, Muğla ve Mersin için 4-5-6 Ocak tarihlerinde kuvvetli yağış uyarısı yapıldı. Metrekareye elli ila yüz elli kilogram yağış düşmesi, rüzgar hızının ise altmış ila seksen beş kilometreyi bulması bekleniyor. Sahillerde sel ve su baskınlarına karşı belediyeler önlem alırken, yüksek kesimlerde kar yağışı da öngörülüyor.",
+   "gorsel_fikri": "Antalya sahilinde gri bulutlar altında şiddetli yağmur ve dalgalı deniz manzarası."
+  },
+  {
+   "baslik": "Alanya'da tünel yolu yeniden trafiğe açıldı",
+   "seslendirme": "Alanya Tünelleri'nde bir aydır süren asfalt yenileme çalışmaları bitti. Antalya yönü yeniden araç trafiğine açıldı.",
+   "kategori": "Ulaşım",
+   "ilce": "Alanya",
+   "vurgu": {
+    "deger": "1 ay",
+    "etiket": "çalışma süresi"
+   },
+   "kaynak": "Gazete Alanya",
+   "adres": "https://www.gazetealanya.com/alanya-tunellerinde-cile-bitti-antalya-yonu-yeniden-trafige-acildi",
+   "orijinal": "Alanya Tünelleri'nde çile bitti: Antalya yönü yeniden trafiğe açıldı",
+   "temsili": false,
+   "giris": "Alanya Tünelleri'nde trafik çilesi bitti!",
+   "detay": "Antalya-Alanya-Gazipaşa Karayolu'ndaki Alanya Tünelleri'nde asfalt yenileme çalışmaları tamamlandı. Yaklaşık bir ay süren çalışma nedeniyle tek şeritten sağlanan ulaşım, tünelin Antalya istikametinin açılmasıyla normale döndü. Konaklı, Türkler, Avsallar ve Okurcalar güzergahındaki bekleme süreleri sona erdi.",
+   "gorsel_fikri": "Alanya Tünelleri çıkışında çift yönlü seyreden araçların yer aldığı genel yol planı fotoğrafı."
+  },
+  {
+   "baslik": "Acilde her 10 hastadan 7'si pozitif çıktı",
+   "seslendirme": "Antalya'da acile giden her on hastadan yedisi pozitif çıktı. Uzmanlar kapalı alanlarda maske uyarısı yaptı.",
+   "kategori": "Sağlık",
+   "ilce": "",
+   "vurgu": {
+    "deger": "7'si pozitif",
+    "etiket": "acilde virüs testi oranı"
+   },
+   "kaynak": "Yeni Alanya",
+   "adres": "https://www.yenialanya.com/antalyada-virus-yogunlugu-acilde-her-10-hastadan-7si-pozitif",
+   "orijinal": "Antalya'da virüs yoğunluğu: Acilde her 10 hastadan 7'si pozitif",
+   "temsili": false,
+   "giris": "Acilde her 10 hastadan 7'si pozitif!",
+   "detay": "Akdeniz Üniversitesi Hastanesi acil servisine solunum sıkıntısıyla başvuran ve test yapılan her 10 hastadan 7'sinin sonucu pozitif çıkıyor. Vakaların çoğunluğunu influenza, koronavirüs ve rinovirüs vakaları oluşturuyor. Uzmanlar, risk grubundaki vatandaşlara kapalı alanlarda maske kullanımı ve aşı uyarısında bulunuyor.",
+   "gorsel_fikri": "Hastane acil servisinde sıra bekleyen ve koruyucu maske takan vatandaşlar ile sağlık çalışanları görünmelidir."
+  }
+ ],
+ "metin": [
+  "Metrekareye yüz elli kilo yağmur geliyor!",
+  "Antalya'da metrekareye yüz elli kilo yağmur bekleniyor. Sahillerde sel uyarısı yapılırken belediyeler önlem almaya başladı.",
+  "Alanya Tünelleri'nde bir aydır süren asfalt yenileme çalışmaları bitti. Antalya yönü yeniden araç trafiğine açıldı.",
+  "Antalya'da acile giden her on hastadan yedisi pozitif çıktı. Uzmanlar kapalı alanlarda maske uyarısı yaptı.",
+  "Düşünceni merak ediyoruz, yorumlara yaz. Takip etmeyi de unutma!"
+ ]
+}
