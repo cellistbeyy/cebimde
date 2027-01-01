@@ -1126,15 +1126,13 @@ def video_dogrula(yol, beklenen):
 
 
 def sahne_sureleri(sureler, n_haber):
-    """Seslendirme parçaları: [kanca, tanıtım, haber_1 .. haber_n, kapanış_slogan].
-    Dönüş: (giriş süresi = kanca + tanıtım, her haberin süresi, kapanış slogan süresi).
+    """Seslendirme parçaları: [kanca, haber_1 .. haber_n, kapanış_slogan].
+    Dönüş: (kanca süresi, her haberin süresi, kapanış slogan süresi).
     Kapanış logosu yalnızca son haberin sesi bittikten sonra gelir."""
-    beklenen = 2 + n_haber + 1
+    beklenen = 1 + n_haber + 1
     if len(sureler) != beklenen:
         raise ValueError(f"ses parçası sayısı {len(sureler)}, beklenen {beklenen}")
-    giris = sureler[0] + sureler[1]
-    haberler = list(sureler[2:2 + n_haber])
-    return giris, haberler, sureler[-1]
+    return sureler[0], list(sureler[1:1 + n_haber]), sureler[-1]
 
 
 def etkili_sona(haberler):
@@ -1161,21 +1159,16 @@ def uret(tarih, haberler, fotolar, ses_parcalari, ses_metinleri, cikis, ekran_ka
     if kapak_foto:   # kapak (hook) için ayrı yüklenen fotoğraf
         kapak = [kapak_foto]
     giris_sn, haber_sn, kapanis_sn = sahne_sureleri(sureler, len(haberler))
-    # ses: kanca + boşluk + tanıtım + boşluk; her cümlenin kendi ekranı var
-    sahneler = [Giris(tarih, sureler[0] + PAD, haberler, kapak, ekran_kancasi or "Antalya'da bugün"),
-                TakipTanitim(sureler[1] + PAD, haberler, fotolar)]
+    # ses: kanca + boşluk, hemen ardından haberler (arada tanıtım/takip çağrısı yok; takip çağrısı kapanışta)
+    sahneler = [Giris(tarih, sureler[0] + PAD, haberler, kapak, ekran_kancasi or "Antalya'da bugün")]
     for i, h in enumerate(haberler):
         fl = fotolar[i] if isinstance(fotolar[i], (list, tuple)) else [fotolar[i]]
-        sahneler.append(Haber(i + 1, len(haberler), h, fl, haber_sn[i] + PAD, ses_metinleri[i + 2]))
+        sahneler.append(Haber(i + 1, len(haberler), h, fl, haber_sn[i] + PAD, ses_metinleri[i + 1]))
     sahneler.append(Kapanis(max(4.8, kapanis_sn + PAD + 0.8), haberler, fotolar))
-    t0, tanitim = sahneler[0].sure, sahneler[1]
+    t0 = sahneler[0].sure
     bitis_bas = sum(s.sure for s in sahneler[:-1])
     efekt_ekle(ses, [(0.0, "vurus")] + [(z, "vurus") for z in sahneler[0].zamanlar[2::3]]
                + [(t0 - 0.2, "vinlama"), (t0 + 0.12, "vurus")]
-               + [(t0 + v - 0.18, "vinlama") for v in tanitim.vuruslar]
-               + [(t0 + v + 0.08, "vurus") for v in tanitim.vuruslar]
-               + [(t0 + tanitim.sure - tanitim.CIKIS_SN, "vinlama")]
-               + [(t0 + v, tur) for v, tur in tanitim.anlar()]
                + [(bitis_bas + an, tur) for an, tur in sahneler[-1].anlar()])
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{VW}x{VH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",

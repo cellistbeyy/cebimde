@@ -8,9 +8,9 @@ import reels_video  # noqa: E402
 
 
 class SureEslemesi(unittest.TestCase):
-    def test_giris_kanca_ve_tanitim_haberler_sonra_kapanis(self):
-        giris, haberler, kapanis = reels_video.sahne_sureleri([2.0, 3.0, 5.0, 6.0, 7.0, 1.5], 3)
-        self.assertEqual(giris, 5.0)              # kanca + tanıtım
+    def test_kanca_sonra_haberler_sonra_kapanis(self):
+        giris, haberler, kapanis = reels_video.sahne_sureleri([2.0, 5.0, 6.0, 7.0, 1.5], 3)
+        self.assertEqual(giris, 2.0)              # yalnız kanca
         self.assertEqual(haberler, [5.0, 6.0, 7.0])  # her haberin kendi sesi
         self.assertEqual(kapanis, 1.5)            # slogan, son haberden sonra
 

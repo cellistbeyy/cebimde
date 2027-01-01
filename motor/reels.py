@@ -188,10 +188,9 @@ def main():
         return
 
     tarih = f"{simdi.day} {AYLAR[simdi.month - 1]} {GUNLER[simdi.weekday()]}"
-    # En önemli haber sona (seçim önem sırasıyla gelir); açılışta onun başlığı. Sıra: kanca -> tanıtım -> haberler -> slogan
-    secilen = secilen[::-1]
-    ekran_kancasi = kanca.giris_cumlesi(secilen[-1].get("giris"), secilen[-1]["baslik"])[:63]
-    metinler = [kanca.giris_cumlesi(secilen[-1].get("giris"), secilen[-1]["baslik"]), kanca.TANITIM_CUMLESI]
+    # En önemli haber başta (seçim önem sırasıyla gelir). Sıra: kanca -> haberler -> slogan (takip çağrısı yalnız sonda)
+    ekran_kancasi = kanca.giris_cumlesi(secilen[0].get("giris"), secilen[0]["baslik"])[:63]
+    metinler = [kanca.giris_cumlesi(secilen[0].get("giris"), secilen[0]["baslik"])]
     metinler += [x["seslendirme"].strip() for x in secilen]
     metinler += [kanca.KAPANIS_CUMLESI]
     print("Kanca:", ekran_kancasi)

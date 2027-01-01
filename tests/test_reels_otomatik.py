@@ -47,7 +47,7 @@ class OtomatikReels(unittest.TestCase):
                 reels.main()
             finally:
                 mock.patch.stopall()
-            self.assertEqual(len(cagri["metinler"]), 6)
+            self.assertEqual(len(cagri["metinler"]), 5)
             son = json.loads((kok / "son-reels.json").read_text(encoding="utf-8"))
             self.assertTrue(son["paylas"])
             simdi = datetime.now(reels_panel.TR)
