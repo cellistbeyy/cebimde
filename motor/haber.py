@@ -81,11 +81,12 @@ def durum_yaz(d):
 
 
 def haberleri_topla(gorulen, saat=8, rss=None, adet=40):
-    for deneme in range(3):
+    for deneme in range(5):
         r = requests.get(rss or RSS, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
-        if r.status_code < 500:
+        if r.status_code < 500 and r.status_code != 429:   # 429: Google "çok istek" diyor, bekleyip yeniden dene
             break
-        time.sleep(10 * (deneme + 1))
+        if deneme < 4:
+            time.sleep(20 * (deneme + 1))
     r.raise_for_status()
     kok = ET.fromstring(r.content)
     simdi = datetime.now(timezone.utc)

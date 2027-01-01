@@ -27,8 +27,9 @@ from foto import foto_bul, gorsel_kontrolcusu  # noqa: E402
 GUNLUK_SINIR = int(os.environ.get("TURKIYE_GUNLUK_SINIR", "2"))
 ARALIK_DK = 180
 TAZELIK_DK = 150
+SABAH_TAZELIK_DK = 660   # gece olan büyük olaylar sabah turunda kaçmasın
 ANAHTAR = (r"deprem|büyüklüğünde|hayatını kaybet|yaşamını yitir|öldü|vefat|patlama|saldırı|terör|sel felaketi|"
-           r"orman yangını|okullar tatil|asgari ücret|resmi tatil|çığ|tahliye|afad")
+           r"can verdi|can kaybı|facia|zincirleme|orman yangını|okullar tatil|asgari ücret|resmi tatil|çığ|tahliye|afad")
 KAYNAKLAR = [
     "https://news.google.com/rss?hl=tr&gl=TR&ceid=TR:tr",
     "https://news.google.com/rss/search?q=" + quote("son dakika when:3h") + "&hl=tr&gl=TR&ceid=TR:tr",
@@ -71,7 +72,8 @@ def topla(gorulen):
                 zaman = parsedate_to_datetime(item.findtext("pubDate"))
             except Exception:
                 continue
-            if simdi - zaman > timedelta(minutes=TAZELIK_DK):
+            tazelik = SABAH_TAZELIK_DK if simdi.astimezone(TR).hour < 10 else TAZELIK_DK
+            if simdi - zaman > timedelta(minutes=tazelik):
                 continue
             k = kimlik(baslik)
             if k in idler:
@@ -91,7 +93,7 @@ def sec(haberler, onceki):
 Türkiye geneli haberleri YALNIZCA herkesi ilgilendiren, gerçekten önemli bir gelişme olduğunda paylaşır.
 Çok seçici ol: çoğu zaman doğru cevap "hiçbiri"dir. Emin değilsen paylaşma.
 
-PAYLAŞILABİLİR (hepsi şart: son 2 saatte oldu, resmî ya da çok sayıda kaynakta doğrulanmış):
+PAYLAŞILABİLİR (hepsi şart: son 2 saatte (sabah turunda: dün geceden bu yana) oldu, resmî ya da çok sayıda kaynakta doğrulanmış):
 - Türkiye'de 5.0 ve üzeri deprem; can kaybına yol açan büyük afet (sel, büyük yangın, çığ)
 - Terör saldırısı ya da çok sayıda can kaybına yol açan büyük kaza
 - Ülke çapında herkesi doğrudan etkileyen resmî karar: okulların tatil edilmesi, asgari ücretin açıklanması,
@@ -110,7 +112,7 @@ KESİNLİKLE PAYLAŞMA:
 Daha önce paylaşılanlar:
 {once}
 
-Son 2,5 saatin başlıkları:
+Son saatlerin başlıkları:
 {liste}
 
 JSON döndür:
