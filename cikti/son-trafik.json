@@ -1,11 +1,1 @@
-{
-  "paylas": true,
-  "sadece_hikaye": true,
-  "gunluk": "trafik-sabah",
-  "dosya": "cikti/trafik-sabah-20270102-0731-h1.jpg",
-  "hikayeler": [
-    "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/trafik-sabah-20270102-0731-h1.jpg",
-    "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/trafik-sabah-20270102-0731-h2.jpg",
-    "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/trafik-sabah-20270102-0731-h3.jpg"
-  ]
-}
+{"paylas": false}
