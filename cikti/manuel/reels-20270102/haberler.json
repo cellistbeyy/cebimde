@@ -1,0 +1,65 @@
+{
+ "tarih": "20270102",
+ "hazirlandi": "2027-01-02T18:02:25+03:00",
+ "kanca": "Yangın çıkan evde mahsur kaldı!",
+ "haberler": [
+  {
+   "baslik": "Muratpaşa'da 6 katlı binada yangın çıktı",
+   "seslendirme": "Muratpaşa'da evde çıkan yangında Lina isimli köpek kurtarıldı. Elektrik kaynaklı yangın itfaiye tarafından söndürüldü.",
+   "kategori": "Asayiş",
+   "ilce": "Muratpaşa",
+   "vurgu": {
+    "deger": "Köpek Lina",
+    "etiket": "yangından kurtarıldı"
+   },
+   "kaynak": "DHA | Demirören Haber Ajansı",
+   "adres": "https://www.dha.com.tr/yerel-haberler/antalya/yangin-cikan-dairedeki-kopek-kurtarildi-3011194",
+   "orijinal": "Yangın çıkan dairedeki köpek kurtarıldı",
+   "temsili": false,
+   "giris": "Yangın çıkan evde mahsur kaldı!",
+   "detay": "Antalya'nın Muratpaşa ilçesi Memurevleri Mahallesi'nde 6 katlı apartmanın en üst katındaki dairede elektrik kaynaklı yangın çıktı. Ev sahiplerinin dışarıda olduğu sırada başlayan yangına itfaiye ekipleri müdahale ederek alevleri söndürdü. Hasar gören dairede mahsur kalan Lina isimli köpek ekiplerce kurtarıldı.",
+   "gorsel_fikri": "Yangının meydana geldiği apartmanın dış görüntüsü veya itfaiye ekiplerinin müdahale anı."
+  },
+  {
+   "baslik": "Düden Şelalesi'ni 720 bin kişi ziyaret etti",
+   "seslendirme": "Düden Şelalesi'ni yedi yüz yirmi bin turist ziyaret etti. Ziyaretçilerin beş yüz yirmi bini yazın geldi.",
+   "kategori": "Turizm",
+   "ilce": "",
+   "vurgu": {
+    "deger": "720 bin",
+    "etiket": "toplam ziyaretçi"
+   },
+   "kaynak": "Habertürk",
+   "adres": "https://yerel-haberler.haberturk.com/antalya-haberleri/antalyada-duden-selalesi-2026da-720-bin-ziyaretciyi-agirladi-119569345",
+   "orijinal": "Antalya'da Düden Şelalesi 2026'da 720 bin ziyaretçiyi ağırladı",
+   "temsili": false,
+   "giris": "Düden Şelalesi'ni kaç bin kişi gezdi?",
+   "detay": "Antalya Büyükşehir Belediyesi iştiraki ANSET tarafından işletilen Düden Şelalesi, 2026 yılında 720 bin yerli ve yabancı turisti konuk etti. Ziyaretçi yoğunluğunun en fazla yaşandığı mayıs ile eylül ayları arasındaki dönemde şelaleyi 520 bin kişi gezdi. Doğal güzelliği ve huzurlu ortamıyla her mevsim ilgi gören alanın bu yıl daha fazla turist çekmesi bekleniyor.",
+   "gorsel_fikri": "Yeşillikler arasından akan Düden Şelalesi ve çevresindeki seyir terasında yer alan turistler."
+  },
+  {
+   "baslik": "Antalya'da 6 gün boyunca yağış bekleniyor",
+   "seslendirme": "Antalya'da beş gün boyunca sağanak yağış bekleniyor. Haritada on dört ilçe için sel riski açıklandı.",
+   "kategori": "Hava",
+   "ilce": "",
+   "vurgu": {
+    "deger": "14 ilçe",
+    "etiket": "sel riski olan alan"
+   },
+   "kaynak": "Antalya Ekspres",
+   "adres": "https://www.antalyaekspres.com.tr/antalyada-saganak-yeniden-kapida-alti-gun-surecek",
+   "orijinal": "Antalya'da sağanak yeniden kapıda! Altı gün sürecek",
+   "temsili": false,
+   "giris": "Antalya'da sel riski yine kapıda!",
+   "detay": "Antalya'da 2-6 Ocak tarihleri arasında yağışlı havanın etkisini sürdüreceği bildirildi. Meteoroloji raporuna göre kentte sağanak ve gök gürültülü sağanak yağış bekleniyor. Sel tahmin sisteminde ise kentin 14 ilçesi için 5-7 Ocak tarihlerini kapsayan sel riski uyarısı yer alıyor. Sıcaklıkların gündüz 15 ila 18 derece arasında seyredeceği tahmin ediliyor.",
+   "gorsel_fikri": "Yağmur altında ıslanan kent caddesi veya sağanak altında araçların ilerlediği bir yol görüntüsü."
+  }
+ ],
+ "metin": [
+  "Yangın çıkan evde mahsur kaldı!",
+  "Muratpaşa'da evde çıkan yangında Lina isimli köpek kurtarıldı. Elektrik kaynaklı yangın itfaiye tarafından söndürüldü.",
+  "Düden Şelalesi'ni yedi yüz yirmi bin turist ziyaret etti. Ziyaretçilerin beş yüz yirmi bini yazın geldi.",
+  "Antalya'da beş gün boyunca sağanak yağış bekleniyor. Haritada on dört ilçe için sel riski açıklandı.",
+  "Düşünceni merak ediyoruz, yorumlara yaz. Takip etmeyi de unutma!"
+ ]
+}
