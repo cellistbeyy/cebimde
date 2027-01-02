@@ -140,6 +140,7 @@ async function yukle() {
     }));
     kayitlar = kayitlar.filter(Boolean);
     ciz();
+    if (typeof reelsHazir !== "undefined" && reelsHazir) reelsCiz();
   } catch (e) {
     $("ozet").textContent = "Liste alınamadı. Biraz sonra Yenile'ye bas.";
   }
@@ -429,7 +430,7 @@ document.addEventListener("click", async e => {
   if (is === "kopyala") kopyala(k);
   if (is === "indir") indir(k.video || k.gorsel, ad);
   if (is === "hikaye") indir(k.hikaye, ad.replace(".jpg", "-hikaye.jpg"));
-  if (is === "bitti") { const b = bitenler(); if (b[k.id]) delete b[k.id]; else b[k.id] = Date.now(); kaydet(b); ciz(); }
+  if (is === "bitti") { const b = bitenler(); if (b[k.id]) delete b[k.id]; else b[k.id] = Date.now(); kaydet(b); ciz(); reelsCiz(); }
   if (is === "paylas") {
     if (k.caption) await kopyala(k);
     try {
@@ -449,6 +450,8 @@ const EN_FAZLA = 6, KARE_G = 1242, KARE_Y = 2208;
 const rp = {tarih: "", veri: null, mevcut: {}, eski: {}, parca: {}, secilen: {}, durum: null, mesgul: false, bekleme: 0};
 const anahtarOku = () => { try { return localStorage.getItem("yuklemeAnahtari") || ""; } catch { return ""; } };
 const gunKodu = geri => new Date(Date.now() - geri * 864e5).toLocaleDateString("sv-SE", {timeZone: "Europe/Istanbul"}).replace(/-/g, "");
+
+var reelsHazir = false;
 
 async function reelsOku() {
   for (const tarih of [gunKodu(0), gunKodu(1)]) {
@@ -524,6 +527,7 @@ async function reelsYukle() {
       if (rp.mesgul) return;
       Object.assign(rp, y);
     } else rp.veri = null;
+    reelsHazir = true;
     reelsCiz();
     if (rp.durum && rp.bekleme && rp.durum.imza !== rp.eskiImza) { rp.bekleme = 0; reelsCiz(); yukle(); }
   } catch { /* bağlantı yoksa mevcut ekran kalır */ }
@@ -543,8 +547,14 @@ function reelsCiz() {
     kutu.innerHTML = anahtarKarti() + `<div class="kart"><h2>🎬 Bugünün Reels'i</h2><p class="alt">Günün 3 haberi saat 18:00'de burada olacak.</p></div>`;
     return;
   }
+  // Bu listenin videosu "Paylaştım" diye işaretlendiyse kart kapanır, yeni haberler beklenir
+  const b = bitenler();
+  if (rp.durum?.durum === "hazir" && !rp.bekleme && kayitlar.some(k => k.tur === "reels" && b[k.id] && k.id.slice(0, 8) >= rp.tarih)) {
+    kutu.innerHTML = anahtarKarti() + `<div class="kart"><h2>🎬 Bugünün Reels'i</h2><p class="alt">✅ Paylaşıldı. Yeni 3 haber saat 18:00'den sonra burada olacak.</p></div>`;
+    return;
+  }
   const h = rp.veri.haberler;
-  const adimlar = [{ust: "KAPAK (HOOK) FOTOĞRAFI", yazi: rp.veri.kanca, alt: "Üstünde yazı OLMAYAN çarpıcı bir fotoğraf seç; yazıyı sistem ekler.", fikir: h[h.length - 1]?.gorsel_fikri},
+  const adimlar = [{ust: "KAPAK (HOOK) FOTOĞRAFI", yazi: rp.veri.kanca, alt: "Üstünde yazı OLMAYAN çarpıcı bir fotoğraf seç; yazıyı sistem ekler.", fikir: h[0]?.gorsel_fikri},
     ...h.map((x, i) => ({ust: `${i + 1}. HABER`, yazi: x.baslik, alt: `${x.kaynak}${x.ilce ? " · " + x.ilce : ""}`, detay: x.detay || x.seslendirme, fikir: x.gorsel_fikri, adres: x.adres}))];
   const dolu = [0, 1, 2, 3].filter(i => fotolar(i).length).length;
   const yeni = Object.values(rp.secilen).filter(x => x.length).length;
