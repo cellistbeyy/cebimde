@@ -1,1 +1,10 @@
-{"paylas": false}
+{
+  "paylas": true,
+  "sadece_hikaye": true,
+  "gunluk": "trafik-aksam",
+  "dosya": "cikti/trafik-aksam-20270102-1731-h1.jpg",
+  "hikayeler": [
+    "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/trafik-aksam-20270102-1731-h1.jpg",
+    "https://raw.githubusercontent.com/cellistbeyy/cebimde/main/cikti/trafik-aksam-20270102-1731-h2.jpg"
+  ]
+}
